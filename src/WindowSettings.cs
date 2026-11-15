@@ -1,0 +1,75 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.Design;
+using System.Text;
+
+namespace Rozwojowa_Uprawa
+{
+    public enum WindowMode { Windowed, Fullscreen }
+
+    public sealed record WindowSizeOption(int Width, int Height)
+    {
+        public Size Size => new(Width, Height);
+        public override string ToString() => $"{Width} x {Height}";
+    }
+
+    public class WindowSettings
+    {
+        public static readonly WindowSizeOption[] AllSizes =
+        {
+        new(800, 600), new(1024, 768), new(1280, 720),
+        new(1920, 1080), new(2560, 1440)
+    };
+
+        public WindowMode Mode { get; set; } = WindowMode.Windowed;
+        public WindowSizeOption Size { get; set; } = AllSizes[2]; // 1280 x 720
+
+        public void ApplyTo(Form form)
+        {
+            form.TopMost = false;
+            form.WindowState = FormWindowState.Normal;
+
+            if (Mode == WindowMode.Windowed)
+            {
+                form.FormBorderStyle = FormBorderStyle.FixedSingle;
+                form.MaximizeBox = false;
+                form.ClientSize = Size.Size;
+
+                var area = Screen.FromControl(form).WorkingArea;
+                form.Location = new Point(
+                    area.X + (area.Width - form.Width) / 2,
+                    area.Y + (area.Height - form.Height) / 2);
+            }
+            else
+            {
+                form.FormBorderStyle = FormBorderStyle.None;
+                form.Bounds = Screen.FromControl(form).Bounds;
+                form.TopMost = true;
+            }
+        }
+
+        public static WindowSettings Load()
+        {
+            var saved = Properties.Settings.Default;
+            var result = new WindowSettings();
+
+            if (Enum.TryParse(saved.WindowMode, out WindowMode mode))
+                result.Mode = mode;
+
+            var size = new WindowSizeOption(saved.WindowWidth, saved.WindowHeight);
+            if (AllSizes.Contains(size)) // ignore stale or invalid saved values
+                result.Size = size;
+
+            return result;
+        }
+
+        public void Save()
+        {
+            var saved = Properties.Settings.Default;
+            saved.WindowMode = Mode.ToString();
+            saved.WindowWidth = Size.Width;
+            saved.WindowHeight = Size.Height;
+            saved.Save(); // writes user.config
+        }
+    }
+}

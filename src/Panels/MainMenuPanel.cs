@@ -9,10 +9,20 @@ namespace Rozwojowa_Uprawa
         public event EventHandler? OptionsClicked;
         public event EventHandler? AboutClicked;
 
+        protected override void ApplyLanguage()
+        {
+            button_Continue.Text = Loc.Get("menu.continue");
+            button_Start.Text = Loc.Get("menu.start");
+            button_Options.Text = Loc.Get("menu.options");
+            button_About.Text = Loc.Get("menu.about");
+            button_Quit.Text = Loc.Get("menu.quit");
+        }
+
         public MainMenuPanel()
         {
             InitializeComponent();
             SetGroups(new Control[] {button_Continue, button_Start, button_Options,button_About, button_Quit }); // one list group
+            ApplyLanguage();
         }
 
         private void btnContinue_Click(object sender, EventArgs e) => ContinueClicked?.Invoke(this, EventArgs.Empty);

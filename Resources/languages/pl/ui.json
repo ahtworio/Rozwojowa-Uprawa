@@ -1,0 +1,47 @@
+{
+    "menu": {
+        "continue": "Kontynuuj",
+        "start": "Start",
+        "options": "Opcje",
+        "about": "O Grze",
+        "quit": "Wyjdź z Gry"
+    },
+
+    "settings": {
+        "display": {
+            "title": "Wyświetlanie",
+            "windowMode": {
+                "label":"Tryb Wyświetlania",
+                "windowed":"Okienkowy",
+                "fullscreen":"Pełny Ekran"
+            },
+            "resolution":{ "label": "Rozdzielczość" }
+        },
+        "language": {
+            "title": "Język",
+            "label": "Tekst"
+        },
+        "audio": {
+            "title": "Audio",
+            "volume": {
+                "master": { "label": "Ogólna" },
+                "music": { "label": "Muzyka" },
+                "sfx": { "label": "Efekty Dźwiękowe" },
+                "voice": { "label": "Głosy" }
+            }
+        },
+        "buttons": {
+            "apply": "Zastosuj",
+            "return": "Wróć"
+        }
+    },
+
+    "dialog": {
+        "quitGame":{
+            "title": "Ostrzeżenie",
+            "message": "Czy napewno chcesz opuścić Grę",
+            "yes": "Tak",
+            "no": "Nie"
+        }
+    }
+}

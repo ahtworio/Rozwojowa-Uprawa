@@ -21,6 +21,16 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             DoubleBuffered = true;
             BackgroundImageLayout = ImageLayout.Stretch;
+            Loc.Changed += OnLanguageChanged;
+        }
+
+        protected virtual void ApplyLanguage() { }
+        private void OnLanguageChanged(object? s, EventArgs e) => ApplyLanguage();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) Loc.Changed -= OnLanguageChanged; // static event: unsubscribe or the panel leaks
+            base.Dispose(disposing);
         }
 
         // backdrop: null = use the panel's UseBackdrop, true/false = force it for this call

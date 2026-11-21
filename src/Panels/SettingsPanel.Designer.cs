@@ -38,8 +38,18 @@
             button_Apply = new Button();
             button_Return = new Button();
             label_OptionsTitle = new Label();
+            groupBox_LangSettings = new GroupBox();
+            comboBox_Language = new ComboBox();
+            label_Language = new Label();
+            groupBox_AudioSettings = new GroupBox();
+            label_MasterVolume = new Label();
+            label_MusicVolume = new Label();
+            label_SfxVolume = new Label();
+            label_VoiceVolume = new Label();
             groupBox_WindowSettings.SuspendLayout();
             panel_WindowModes.SuspendLayout();
+            groupBox_LangSettings.SuspendLayout();
+            groupBox_AudioSettings.SuspendLayout();
             SuspendLayout();
             // 
             // label_WindowMode
@@ -59,7 +69,7 @@
             groupBox_WindowSettings.Controls.Add(label_WindowMode);
             groupBox_WindowSettings.Location = new Point(3, 23);
             groupBox_WindowSettings.Name = "groupBox_WindowSettings";
-            groupBox_WindowSettings.Size = new Size(294, 103);
+            groupBox_WindowSettings.Size = new Size(294, 91);
             groupBox_WindowSettings.TabIndex = 1;
             groupBox_WindowSettings.TabStop = false;
             groupBox_WindowSettings.Text = "Window";
@@ -148,10 +158,89 @@
             label_OptionsTitle.TabIndex = 4;
             label_OptionsTitle.Text = "Options";
             // 
+            // groupBox_LangSettings
+            // 
+            groupBox_LangSettings.Controls.Add(comboBox_Language);
+            groupBox_LangSettings.Controls.Add(label_Language);
+            groupBox_LangSettings.Location = new Point(3, 120);
+            groupBox_LangSettings.Name = "groupBox_LangSettings";
+            groupBox_LangSettings.Size = new Size(294, 59);
+            groupBox_LangSettings.TabIndex = 100;
+            groupBox_LangSettings.TabStop = false;
+            groupBox_LangSettings.Text = "Languages";
+            // 
+            // comboBox_Language
+            // 
+            comboBox_Language.FormattingEnabled = true;
+            comboBox_Language.Location = new Point(97, 22);
+            comboBox_Language.Name = "comboBox_Language";
+            comboBox_Language.Size = new Size(121, 23);
+            comboBox_Language.TabIndex = 1;
+            // 
+            // label_Language
+            // 
+            label_Language.AutoSize = true;
+            label_Language.Location = new Point(6, 25);
+            label_Language.Name = "label_Language";
+            label_Language.Size = new Size(59, 15);
+            label_Language.TabIndex = 0;
+            label_Language.Text = "Language";
+            // 
+            // groupBox_AudioSettings
+            // 
+            groupBox_AudioSettings.Controls.Add(label_VoiceVolume);
+            groupBox_AudioSettings.Controls.Add(label_SfxVolume);
+            groupBox_AudioSettings.Controls.Add(label_MusicVolume);
+            groupBox_AudioSettings.Controls.Add(label_MasterVolume);
+            groupBox_AudioSettings.Location = new Point(3, 185);
+            groupBox_AudioSettings.Name = "groupBox_AudioSettings";
+            groupBox_AudioSettings.Size = new Size(294, 100);
+            groupBox_AudioSettings.TabIndex = 101;
+            groupBox_AudioSettings.TabStop = false;
+            groupBox_AudioSettings.Text = "Audio";
+            // 
+            // label_MasterVolume
+            // 
+            label_MasterVolume.AutoSize = true;
+            label_MasterVolume.Location = new Point(6, 19);
+            label_MasterVolume.Name = "label_MasterVolume";
+            label_MasterVolume.Size = new Size(86, 15);
+            label_MasterVolume.TabIndex = 0;
+            label_MasterVolume.Text = "Master Volume";
+            // 
+            // label_MusicVolume
+            // 
+            label_MusicVolume.AutoSize = true;
+            label_MusicVolume.Location = new Point(6, 34);
+            label_MusicVolume.Name = "label_MusicVolume";
+            label_MusicVolume.Size = new Size(82, 15);
+            label_MusicVolume.TabIndex = 1;
+            label_MusicVolume.Text = "Music Volume";
+            // 
+            // label_SfxVolume
+            // 
+            label_SfxVolume.AutoSize = true;
+            label_SfxVolume.Location = new Point(6, 49);
+            label_SfxVolume.Name = "label_SfxVolume";
+            label_SfxVolume.Size = new Size(122, 15);
+            label_SfxVolume.TabIndex = 2;
+            label_SfxVolume.Text = "Sound Effects Volume";
+            // 
+            // label_VoiceVolume
+            // 
+            label_VoiceVolume.AutoSize = true;
+            label_VoiceVolume.Location = new Point(6, 64);
+            label_VoiceVolume.Name = "label_VoiceVolume";
+            label_VoiceVolume.Size = new Size(78, 15);
+            label_VoiceVolume.TabIndex = 3;
+            label_VoiceVolume.Text = "Voice Volume";
+            // 
             // SettingsPanel
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(groupBox_AudioSettings);
+            Controls.Add(groupBox_LangSettings);
             Controls.Add(label_OptionsTitle);
             Controls.Add(button_Return);
             Controls.Add(button_Apply);
@@ -162,6 +251,10 @@
             groupBox_WindowSettings.PerformLayout();
             panel_WindowModes.ResumeLayout(false);
             panel_WindowModes.PerformLayout();
+            groupBox_LangSettings.ResumeLayout(false);
+            groupBox_LangSettings.PerformLayout();
+            groupBox_AudioSettings.ResumeLayout(false);
+            groupBox_AudioSettings.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -178,5 +271,13 @@
         private Button button_Return;
         private Label label_OptionsTitle;
         private Panel panel_WindowModes;
+        private GroupBox groupBox_LangSettings;
+        private Label label_Language;
+        private ComboBox comboBox_Language;
+        private GroupBox groupBox_AudioSettings;
+        private Label label_VoiceVolume;
+        private Label label_SfxVolume;
+        private Label label_MusicVolume;
+        private Label label_MasterVolume;
     }
 }

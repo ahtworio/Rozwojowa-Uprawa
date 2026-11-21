@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.Design;
-using System.Text;
+﻿using Rozwojowa_Uprawa.src.Framework;
 
 namespace Rozwojowa_Uprawa
 {
@@ -20,9 +17,10 @@ namespace Rozwojowa_Uprawa
         new(800, 600), new(1024, 768), new(1280, 720),
         new(1920, 1080), new(2560, 1440)
     };
-
+        //property getters and setters
         public WindowMode Mode { get; set; } = WindowMode.Windowed;
         public WindowSizeOption Size { get; set; } = AllSizes[2]; // 1280 x 720
+        public string Language { get; set; } = "en";
 
         public void ApplyTo(Form form)
         {
@@ -60,6 +58,9 @@ namespace Rozwojowa_Uprawa
             if (AllSizes.Contains(size)) // ignore stale or invalid saved values
                 result.Size = size;
 
+            if (!string.IsNullOrEmpty(saved.Language) && Loc.Available().Contains(saved.Language))
+                result.Language = saved.Language;
+
             return result;
         }
 
@@ -69,6 +70,7 @@ namespace Rozwojowa_Uprawa
             saved.WindowMode = Mode.ToString();
             saved.WindowWidth = Size.Width;
             saved.WindowHeight = Size.Height;
+            saved.Language = Language;
             saved.Save(); // writes user.config
         }
     }

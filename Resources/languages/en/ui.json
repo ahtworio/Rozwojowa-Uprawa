@@ -1,0 +1,44 @@
+{
+    "menu": {
+        "continue": "Continue",
+        "start": "Start",
+        "options": "Options",
+        "about": "About",
+        "quit": "Quit"
+    },
+
+    "settings": {
+        "display": {
+            "title": "Display",
+            "windowMode": {
+                "label":"Display Mode",
+                "windowed":"Windowed",
+                "fullscreen":"Fullscreen"
+            },
+            "resolution":{ "label": "Resolution" }
+        },
+        "language": {
+            "title": "Languages",
+            "label": "Text"
+        },
+        "audio": {
+            "title": "Audio",
+            "volume": {
+                "master": { "label": "Master Volume" },
+                "music": { "label": "Music Volume" },
+                "sfx": { "label": "Sound Effects Volume" },
+                "voice": { "label": "Voice Volume" }
+            }
+        },
+        "buttons": {"apply": "Apply", "return": "Return"}
+    },
+
+    "dialog": {
+        "quitGame":{
+            "title": "Notice",
+            "message": "Quit the game?",
+            "yes": "Yes",
+            "no": "No"
+        }
+    }
+}

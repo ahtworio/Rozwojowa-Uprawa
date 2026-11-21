@@ -11,8 +11,36 @@ namespace Rozwojowa_Uprawa
 
         public event EventHandler? ApplyClicked;
 
+        private sealed record LangItem(string Code, string Name)
+        {
+            public override string ToString() => Name;
+        }
+
         private bool HasPendingChanges() =>
-            selectedMode != settings.Mode || (selectedMode == WindowMode.Windowed && comboBox_WindowSizes.SelectedItem is WindowSizeOption size && size != settings.Size);
+            selectedMode != settings.Mode
+            || (selectedMode == WindowMode.Windowed && comboBox_WindowSizes.SelectedItem is WindowSizeOption size && size != settings.Size)
+            || (comboBox_Language.SelectedItem is LangItem lang && lang.Code != settings.Language);
+
+        protected override void ApplyLanguage()
+        {
+            groupBox_WindowSettings.Text = Loc.Get("settings.display.title");
+            label_WindowMode.Text = Loc.Get("settings.display.windowMode.label");
+            radio_WMode_Windowed.Text = Loc.Get("settings.display.windowMode.windowed");
+            radio_WMode_Fullscreen.Text = Loc.Get("settings.display.windowMode.fullscreen");
+            label_WindowSizes.Text = Loc.Get("settings.display.resolution.label");
+
+            groupBox_LangSettings.Text = Loc.Get("settings.language.title");
+            label_Language.Text = Loc.Get("settings.language.label");
+
+            groupBox_AudioSettings.Text = Loc.Get("settings.audio.title");
+            label_MasterVolume.Text = Loc.Get("settings.audio.volume.master.label");
+            label_MusicVolume.Text = Loc.Get("settings.audio.volume.music.label");
+            label_SfxVolume.Text = Loc.Get("settings.audio.volume.sfx.label");
+            label_VoiceVolume.Text = Loc.Get("settings.audio.volume.voice.label");
+
+            button_Apply.Text = Loc.Get("settings.buttons.apply");
+            button_Return.Text = Loc.Get("settings.buttons.return");
+        }
 
         public SettingsPanel()
         {
@@ -23,9 +51,12 @@ namespace Rozwojowa_Uprawa
             radio_WMode_Fullscreen.CheckedChanged += WindowModeRadio_CheckedChanged;
             SetGroups(
             new Control[] { panel_WindowModes, comboBox_WindowSizes },  // group 1: Display
+            new Control[] {comboBox_Language}, //group 2: Language 
+            //new Control[] {}, //Group 3: Audio
             new Control[] { button_Return, button_Apply }         // last group: Apply / Back
             );
             SetGroupEntry(1, () => HasPendingChanges() ? button_Apply : button_Return);
+            ApplyLanguage();
         }
 
         // Call when the panel opens, so it always shows the current applied settings
@@ -44,6 +75,9 @@ namespace Rozwojowa_Uprawa
             radio_WMode_Windowed.Checked = settings.Mode == WindowMode.Windowed;
             radio_WMode_Fullscreen.Checked = settings.Mode == WindowMode.Fullscreen;
             comboBox_WindowSizes.Enabled = selectedMode == WindowMode.Windowed;
+            var langs = Loc.Available().Select(c => new LangItem(c, Loc.NameOf(c))).ToList();
+            comboBox_Language.DataSource = langs;
+            comboBox_Language.SelectedItem = langs.FirstOrDefault(l => l.Code == settings.Language) ?? langs[0];
         }
 
         private void WindowModeRadio_CheckedChanged(object? sender, EventArgs e)
@@ -61,6 +95,8 @@ namespace Rozwojowa_Uprawa
 
             settings.Mode = selectedMode;
             settings.Size = option;
+            if (comboBox_Language.SelectedItem is LangItem language)
+                settings.Language = language.Code;
             ApplyClicked?.Invoke(this, EventArgs.Empty); // the form decides what "apply" does
         }
 

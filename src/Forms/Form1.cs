@@ -1,4 +1,4 @@
-using System.ComponentModel.Design;
+using Rozwojowa_Uprawa.src.Framework;
 
 namespace Rozwojowa_Uprawa
 {
@@ -25,6 +25,12 @@ namespace Rozwojowa_Uprawa
                 windowSettings.ApplyTo(this);
                 windowSettings.Save(); // persist only when the user actually applies
             };
+            settingsPanel.ApplyClicked += (s, e) =>
+            {
+                Loc.Load(windowSettings.Language); // every panel refreshes through Loc.Changed
+                windowSettings.ApplyTo(this);
+                windowSettings.Save();
+            };
             Controls.Add(settingsPanel);
             settingsPanel.BringToFront(); // draws over the other controls
             
@@ -40,7 +46,7 @@ namespace Rozwojowa_Uprawa
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
             mainMenuPanel.AboutClicked += (s, e) => OpenAbout();
             //mainMenuPanel.StartClicked += (s, e) => StartGame();            
-            mainMenuPanel.CloseRequested += (s, e) => Confirm("Quit the game?", Close);
+            mainMenuPanel.CloseRequested += (s, e) => Confirm(Loc.Get("dialog.quitGame.message"), Close);
             Controls.Add(mainMenuPanel);
             mainMenuPanel.SendToBack();
         }

@@ -1,0 +1,47 @@
+{
+    "menu": {
+        "continue": "TRANSLATE ME.ui.3",
+        "start": "TRANSLATE ME.ui.4",
+        "options": "TRANSLATE ME.ui.5",
+        "about": "TRANSLATE ME.ui.6",
+        "quit": "TRANSLATE ME.ui.7"
+    },
+
+    "settings": {
+        "display": {
+            "title": "TRANSLATE ME.ui.12",
+            "windowMode": {
+                "label":"TRANSLATE ME.ui.14",
+                "windowed":"TRANSLATE ME.ui.15",
+                "fullscreen":"TRANSLATE ME.ui.16"
+            },
+            "resolution":{ "label": "TRANSLATE ME.ui.18" }
+        },
+        "language": {
+            "title": "TRANSLATE ME.ui.21",
+            "label": "TRANSLATE ME.ui.22"
+        },
+        "audio": {
+            "title": "TRANSLATE ME.ui.25",
+            "volume": {
+                "master": { "label": "TRANSLATE ME.ui.27" },
+                "music": { "label": "TRANSLATE ME.ui.28" },
+                "sfx": { "label": "TRANSLATE ME.ui.29" },
+                "voice": { "label": "TRANSLATE ME.ui.30" }
+            }
+        },
+        "buttons": {
+            "apply": "TRANSLATE ME.ui.34",
+            "return": "TRANSLATE ME.ui.35"
+        }
+    },
+
+    "dialog": {
+        "quitGame":{
+            "title": "TRANSLATE ME.ui.41",
+            "message": "TRANSLATE ME.ui.42",
+            "yes": "TRANSLATE ME.ui.43",
+            "no": "TRANSLATE ME.ui.44"
+        }
+    }
+}

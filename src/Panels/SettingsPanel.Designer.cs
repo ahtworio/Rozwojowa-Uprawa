@@ -52,6 +52,9 @@
             label_SfxVolume = new Label();
             label_MusicVolume = new Label();
             label_MasterVolume = new Label();
+            panel1 = new Panel();
+            panel2 = new Panel();
+            panel3 = new Panel();
             groupBox_WindowSettings.SuspendLayout();
             panel_WindowModes.SuspendLayout();
             groupBox_LangSettings.SuspendLayout();
@@ -60,6 +63,9 @@
             ((System.ComponentModel.ISupportInitialize)trackBar_SFXVol).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar_MusVol).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar_MstrVol).BeginInit();
+            panel1.SuspendLayout();
+            panel2.SuspendLayout();
+            panel3.SuspendLayout();
             SuspendLayout();
             // 
             // label_WindowMode
@@ -77,7 +83,7 @@
             groupBox_WindowSettings.Controls.Add(label_WindowSizes);
             groupBox_WindowSettings.Controls.Add(comboBox_WindowSizes);
             groupBox_WindowSettings.Controls.Add(label_WindowMode);
-            groupBox_WindowSettings.Location = new Point(3, 23);
+            groupBox_WindowSettings.Location = new Point(26, 12);
             groupBox_WindowSettings.Name = "groupBox_WindowSettings";
             groupBox_WindowSettings.Size = new Size(294, 91);
             groupBox_WindowSettings.TabIndex = 1;
@@ -138,7 +144,7 @@
             // button_Apply
             // 
             button_Apply.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            button_Apply.Location = new Point(153, 464);
+            button_Apply.Location = new Point(188, 7);
             button_Apply.Name = "button_Apply";
             button_Apply.Size = new Size(144, 23);
             button_Apply.TabIndex = 99;
@@ -149,7 +155,7 @@
             // button_Return
             // 
             button_Return.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button_Return.Location = new Point(3, 464);
+            button_Return.Location = new Point(8, 7);
             button_Return.Name = "button_Return";
             button_Return.Size = new Size(144, 23);
             button_Return.TabIndex = 99;
@@ -161,7 +167,7 @@
             // 
             label_OptionsTitle.Anchor = AnchorStyles.Top;
             label_OptionsTitle.AutoSize = true;
-            label_OptionsTitle.Location = new Point(121, 0);
+            label_OptionsTitle.Location = new Point(144, 0);
             label_OptionsTitle.Name = "label_OptionsTitle";
             label_OptionsTitle.Padding = new Padding(0, 5, 0, 0);
             label_OptionsTitle.Size = new Size(49, 20);
@@ -172,7 +178,7 @@
             // 
             groupBox_LangSettings.Controls.Add(comboBox_Language);
             groupBox_LangSettings.Controls.Add(label_Language);
-            groupBox_LangSettings.Location = new Point(3, 120);
+            groupBox_LangSettings.Location = new Point(26, 109);
             groupBox_LangSettings.Name = "groupBox_LangSettings";
             groupBox_LangSettings.Size = new Size(294, 59);
             groupBox_LangSettings.TabIndex = 100;
@@ -208,9 +214,9 @@
             groupBox_AudioSettings.Controls.Add(label_SfxVolume);
             groupBox_AudioSettings.Controls.Add(label_MusicVolume);
             groupBox_AudioSettings.Controls.Add(label_MasterVolume);
-            groupBox_AudioSettings.Location = new Point(3, 185);
+            groupBox_AudioSettings.Location = new Point(26, 174);
             groupBox_AudioSettings.Name = "groupBox_AudioSettings";
-            groupBox_AudioSettings.Size = new Size(294, 276);
+            groupBox_AudioSettings.Size = new Size(294, 259);
             groupBox_AudioSettings.TabIndex = 101;
             groupBox_AudioSettings.TabStop = false;
             groupBox_AudioSettings.Text = "Audio";
@@ -263,7 +269,7 @@
             // 
             checkBox_MOLF.Appearance = Appearance.Button;
             checkBox_MOLF.AutoSize = true;
-            checkBox_MOLF.Location = new Point(250, 242);
+            checkBox_MOLF.Location = new Point(250, 223);
             checkBox_MOLF.Name = "checkBox_MOLF";
             checkBox_MOLF.Size = new Size(38, 25);
             checkBox_MOLF.TabIndex = 5;
@@ -274,7 +280,7 @@
             // label_MuteOnLostFocus
             // 
             label_MuteOnLostFocus.AutoSize = true;
-            label_MuteOnLostFocus.Location = new Point(6, 247);
+            label_MuteOnLostFocus.Location = new Point(6, 228);
             label_MuteOnLostFocus.Name = "label_MuteOnLostFocus";
             label_MuteOnLostFocus.Size = new Size(171, 15);
             label_MuteOnLostFocus.TabIndex = 4;
@@ -316,18 +322,46 @@
             label_MasterVolume.TabIndex = 0;
             label_MasterVolume.Text = "Master Volume";
             // 
+            // panel1
+            // 
+            panel1.Controls.Add(label_OptionsTitle);
+            panel1.Dock = DockStyle.Top;
+            panel1.Location = new Point(0, 0);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(340, 28);
+            panel1.TabIndex = 102;
+            // 
+            // panel2
+            // 
+            panel2.Controls.Add(button_Return);
+            panel2.Controls.Add(button_Apply);
+            panel2.Dock = DockStyle.Bottom;
+            panel2.Location = new Point(0, 452);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(340, 38);
+            panel2.TabIndex = 103;
+            // 
+            // panel3
+            // 
+            panel3.AutoScroll = true;
+            panel3.Controls.Add(groupBox_WindowSettings);
+            panel3.Controls.Add(groupBox_LangSettings);
+            panel3.Controls.Add(groupBox_AudioSettings);
+            panel3.Dock = DockStyle.Fill;
+            panel3.Location = new Point(0, 28);
+            panel3.Name = "panel3";
+            panel3.Size = new Size(340, 424);
+            panel3.TabIndex = 5;
+            // 
             // SettingsPanel
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(groupBox_AudioSettings);
-            Controls.Add(groupBox_LangSettings);
-            Controls.Add(label_OptionsTitle);
-            Controls.Add(button_Return);
-            Controls.Add(button_Apply);
-            Controls.Add(groupBox_WindowSettings);
+            Controls.Add(panel3);
+            Controls.Add(panel1);
+            Controls.Add(panel2);
             Name = "SettingsPanel";
-            Size = new Size(300, 490);
+            Size = new Size(340, 490);
             groupBox_WindowSettings.ResumeLayout(false);
             groupBox_WindowSettings.PerformLayout();
             panel_WindowModes.ResumeLayout(false);
@@ -340,8 +374,11 @@
             ((System.ComponentModel.ISupportInitialize)trackBar_SFXVol).EndInit();
             ((System.ComponentModel.ISupportInitialize)trackBar_MusVol).EndInit();
             ((System.ComponentModel.ISupportInitialize)trackBar_MstrVol).EndInit();
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
+            panel2.ResumeLayout(false);
+            panel3.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
@@ -370,5 +407,8 @@
         private TrackBar trackBar_VoiceVol;
         private TrackBar trackBar_SFXVol;
         private TrackBar trackBar_MusVol;
+        private Panel panel1;
+        private Panel panel3;
+        private Panel panel2;
     }
 }

@@ -17,9 +17,8 @@ namespace Rozwojowa_Uprawa
             DoubleBuffered = true;
             ResizeRedraw = true;
             StartPosition = FormStartPosition.CenterScreen;
-            
+
             //settings panel construction
-            settingsPanel.Dock = DockStyle.Right;
             settingsPanel.Visible = false;
             settingsPanel.CloseRequested += (s, e) => CloseSettings();
             settingsPanel.ApplyClicked += (s, e) =>
@@ -81,11 +80,17 @@ namespace Rozwojowa_Uprawa
 
         private void OpenSettings()
         {
-            if (settingsPanel.Visible) { CloseSettings(); return; }
+            if (settingsPanel.Visible) { settingsPanel.Dismiss(); return; }
             settingsPanel.LoadFrom(windowSettings, Screen.FromControl(this).WorkingArea.Size);
+            PlaceSettingsPanel();   // after LoadFrom, so the content is final
             settingsPanel.Open(this);
         }
-
+        private void PlaceSettingsPanel()
+        {
+            settingsPanel.SetBounds(
+                ClientSize.Width - settingsPanel.Width, 0,
+                settingsPanel.Width, ClientSize.Height);
+        }
         private void CloseSettings()
         {
             windowSettings.ApplyAudio(); // drops any unapplied slider preview
@@ -108,6 +113,11 @@ namespace Rozwojowa_Uprawa
         {
             base.OnActivated(e);
             Audio.SetMuted(false);
+        }
+        protected override void OnClientSizeChanged(EventArgs e)
+        {
+            base.OnClientSizeChanged(e);
+            if (settingsPanel.Visible) PlaceSettingsPanel();
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

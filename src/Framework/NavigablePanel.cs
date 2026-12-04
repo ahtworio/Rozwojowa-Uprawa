@@ -102,7 +102,13 @@ namespace Rozwojowa_Uprawa.src.Framework
 
             foreach (var item in groups.SelectMany(g => g))
             {
-                item.Enter += (s, e) => SetFocused(item);
+                item.Enter += (s, e) =>
+                {
+                    SetFocused(item);
+                    // bring it into view if it sits inside a scrolling container
+                    for (Control? p = item.Parent; p != null && p != this; p = p.Parent)
+                        if (p is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(item); break; }
+                };
                 item.Leave += (s, e) => {
                     if (focusedItem == item) SetFocused(null);
                     if (interactingItem == item) SetInteracting(null);

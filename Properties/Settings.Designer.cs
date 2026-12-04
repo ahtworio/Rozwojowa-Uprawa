@@ -118,5 +118,17 @@ namespace Rozwojowa_Uprawa.Properties {
                 this["VoiceVolume"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MuteOnLostFocus {
+            get {
+                return ((bool)(this["MuteOnLostFocus"]));
+            }
+            set {
+                this["MuteOnLostFocus"] = value;
+            }
+        }
     }
 }

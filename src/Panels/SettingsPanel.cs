@@ -34,7 +34,8 @@ namespace Rozwojowa_Uprawa
             trackBar_MstrVol.Value != settings.MasterVolume
             || trackBar_MusVol.Value != settings.MusicVolume
             || trackBar_SFXVol.Value != settings.SfxVolume
-            || trackBar_VoiceVol.Value != settings.VoiceVolume;
+            || trackBar_VoiceVol.Value != settings.VoiceVolume
+            || checkBox_MOLF.Checked != settings.MuteOnLostFocus;
 
         protected override void ApplyLanguage()
         {
@@ -107,6 +108,7 @@ namespace Rozwojowa_Uprawa
             trackBar_MusVol.Value = settings.MusicVolume;
             trackBar_SFXVol.Value = settings.SfxVolume;
             trackBar_VoiceVol.Value = settings.VoiceVolume;
+            checkBox_MOLF.Checked = settings.MuteOnLostFocus;
             previewPending.Clear();
         }
 
@@ -133,6 +135,7 @@ namespace Rozwojowa_Uprawa
             settings.MusicVolume = trackBar_MusVol.Value;
             settings.SfxVolume = trackBar_SFXVol.Value;
             settings.VoiceVolume = trackBar_VoiceVol.Value;
+            settings.MuteOnLostFocus = checkBox_MOLF.Checked;
             ApplyClicked?.Invoke(this, EventArgs.Empty); // the form decides what "apply" does
         }
 

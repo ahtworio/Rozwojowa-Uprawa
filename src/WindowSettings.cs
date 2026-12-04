@@ -25,6 +25,7 @@ namespace Rozwojowa_Uprawa
         public int MusicVolume { get; set; } = 80;
         public int SfxVolume { get; set; } = 80;
         public int VoiceVolume { get; set; } = 80;
+        public bool MuteOnLostFocus { get; set; } = false;
 
         public void ApplyTo(Form form)
         {
@@ -77,6 +78,7 @@ namespace Rozwojowa_Uprawa
             result.MusicVolume = Math.Clamp(saved.MusicVolume, 0, 100);
             result.SfxVolume = Math.Clamp(saved.SfxVolume, 0, 100);
             result.VoiceVolume = Math.Clamp(saved.VoiceVolume, 0, 100);
+            result.MuteOnLostFocus = saved.MuteOnLostFocus;
 
             return result;
         }
@@ -92,6 +94,7 @@ namespace Rozwojowa_Uprawa
             saved.MusicVolume = MusicVolume;
             saved.SfxVolume = SfxVolume;
             saved.VoiceVolume = VoiceVolume;
+            saved.MuteOnLostFocus = MuteOnLostFocus;
             saved.Save(); // writes user.config
         }
     }

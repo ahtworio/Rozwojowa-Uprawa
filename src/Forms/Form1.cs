@@ -70,7 +70,7 @@ namespace Rozwojowa_Uprawa
         {
             windowSettings.ApplyTo(this); // starting state
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
-            Audio.PlayMusic("music/menu.opus");
+            _=Audio.PlayMusicAsync("music/menu.opus");
         }
 
         private void Confirm(string message, Action onYes)
@@ -98,7 +98,17 @@ namespace Rozwojowa_Uprawa
             aboutPanel.LoadFrom(windowSettings, Screen.FromControl(this).WorkingArea.Size);
             aboutPanel.Open(this);*/
         }
+        protected override void OnDeactivate(EventArgs e)
+        {
+            base.OnDeactivate(e);
+            if (windowSettings.MuteOnLostFocus) Audio.SetMuted(true);
+        }
 
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            Audio.SetMuted(false);
+        }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             background.Dispose();

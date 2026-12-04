@@ -1,4 +1,5 @@
-﻿using Concentus;
+﻿using System.Collections.Concurrent;
+using Concentus;
 using Concentus.Oggfile;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -15,12 +16,14 @@ namespace Rozwojowa_Uprawa.src.Framework
         private sealed record Bus(MixingSampleProvider Mixer, VolumeSampleProvider Volume);
 
         private static readonly Dictionary<AudioBus, Bus> buses = new();
-        private static readonly Dictionary<string, float[]> cache = new();
+        private static readonly ConcurrentDictionary<string, float[]> cache = new();
         private static VolumeSampleProvider masterVolume = null!;
         private static WaveOutEvent? output;
 
         private static string Dir => Path.Combine(AppContext.BaseDirectory, "Resources", "sounds");
 
+        private static int masterPercent = 100;
+        private static bool muted;
         public static void Init()
         {
             if (output != null) return;
@@ -48,8 +51,10 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         // ---------- volume (0..100, matches a TrackBar) ----------
 
-        public static void SetMasterVolume(int percent) => masterVolume.Volume = percent / 100f;
+        public static void SetMasterVolume(int percent) { masterPercent = percent; UpdateMaster(); }
+        public static void SetMuted(bool value) { muted = value; UpdateMaster(); }
         public static void SetVolume(AudioBus bus, int percent) => buses[bus].Volume.Volume = percent / 100f;
+        private static void UpdateMaster() => masterVolume.Volume = muted ? 0f : masterPercent / 100f;
 
         // ---------- playback ----------
 
@@ -66,6 +71,13 @@ namespace Rozwojowa_Uprawa.src.Framework
         }
 
         public static void StopAll(AudioBus bus) => buses[bus].Mixer.RemoveAllMixerInputs();
+
+        // decodes on a background thread, then starts playback back on the caller's (UI) thread
+        public static async Task PlayMusicAsync(string name, float volume = 1f)
+        {
+            await Task.Run(() => GetSamples(name)); // heavy part, off the UI thread
+            PlayMusic(name, volume);                // cache hit now, so this is instant
+        }
 
         // Music: one track at a time
         public static void PlayMusic(string name, float volume = 1f)

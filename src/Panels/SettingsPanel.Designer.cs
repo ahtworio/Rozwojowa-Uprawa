@@ -217,37 +217,45 @@
             // 
             // trackBar_VoiceVol
             // 
+            trackBar_VoiceVol.LargeChange = 10;
             trackBar_VoiceVol.Location = new Point(150, 172);
             trackBar_VoiceVol.Maximum = 100;
             trackBar_VoiceVol.Name = "trackBar_VoiceVol";
             trackBar_VoiceVol.Size = new Size(138, 45);
+            trackBar_VoiceVol.SmallChange = 5;
             trackBar_VoiceVol.TabIndex = 9;
             trackBar_VoiceVol.TickStyle = TickStyle.None;
             // 
             // trackBar_SFXVol
             // 
+            trackBar_SFXVol.LargeChange = 10;
             trackBar_SFXVol.Location = new Point(150, 121);
             trackBar_SFXVol.Maximum = 100;
             trackBar_SFXVol.Name = "trackBar_SFXVol";
             trackBar_SFXVol.Size = new Size(138, 45);
+            trackBar_SFXVol.SmallChange = 5;
             trackBar_SFXVol.TabIndex = 8;
             trackBar_SFXVol.TickStyle = TickStyle.None;
             // 
             // trackBar_MusVol
             // 
+            trackBar_MusVol.LargeChange = 10;
             trackBar_MusVol.Location = new Point(150, 70);
             trackBar_MusVol.Maximum = 100;
             trackBar_MusVol.Name = "trackBar_MusVol";
             trackBar_MusVol.Size = new Size(138, 45);
+            trackBar_MusVol.SmallChange = 5;
             trackBar_MusVol.TabIndex = 7;
             trackBar_MusVol.TickStyle = TickStyle.None;
             // 
             // trackBar_MstrVol
             // 
+            trackBar_MstrVol.LargeChange = 10;
             trackBar_MstrVol.Location = new Point(150, 19);
             trackBar_MstrVol.Maximum = 100;
             trackBar_MstrVol.Name = "trackBar_MstrVol";
             trackBar_MstrVol.Size = new Size(138, 45);
+            trackBar_MstrVol.SmallChange = 5;
             trackBar_MstrVol.TabIndex = 6;
             trackBar_MstrVol.TickStyle = TickStyle.None;
             // 

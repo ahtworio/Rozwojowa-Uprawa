@@ -133,6 +133,7 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private void SetFocused(Control? item)
         {
+            if (item != null) Audio.Play(AudioBus.Sfx, "sfx/click.opus", 0.2f);
             var old = focusedItem;
             focusedItem = item;
             old?.Parent?.Invalidate();

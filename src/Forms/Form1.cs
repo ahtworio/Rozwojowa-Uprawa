@@ -12,6 +12,8 @@ namespace Rozwojowa_Uprawa
         {
             //form init
             InitializeComponent();
+            Audio.Init();
+            windowSettings.ApplyAudio();
             DoubleBuffered = true;
             ResizeRedraw = true;
             StartPosition = FormStartPosition.CenterScreen;
@@ -19,11 +21,12 @@ namespace Rozwojowa_Uprawa
             //settings panel construction
             settingsPanel.Dock = DockStyle.Right;
             settingsPanel.Visible = false;
-            settingsPanel.CloseRequested += (s, e) => settingsPanel.Dismiss();
+            settingsPanel.CloseRequested += (s, e) => CloseSettings();
             settingsPanel.ApplyClicked += (s, e) =>
             {
                 Loc.Load(windowSettings.Language);
                 windowSettings.ApplyTo(this);
+                windowSettings.ApplyAudio();
                 windowSettings.Save();
             };
             Controls.Add(settingsPanel);
@@ -67,6 +70,7 @@ namespace Rozwojowa_Uprawa
         {
             windowSettings.ApplyTo(this); // starting state
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
+            Audio.PlayMusic("music/menu.opus");
         }
 
         private void Confirm(string message, Action onYes)
@@ -77,9 +81,15 @@ namespace Rozwojowa_Uprawa
 
         private void OpenSettings()
         {
-            if (settingsPanel.Visible) { settingsPanel.Dismiss(); return; }
+            if (settingsPanel.Visible) { CloseSettings(); return; }
             settingsPanel.LoadFrom(windowSettings, Screen.FromControl(this).WorkingArea.Size);
             settingsPanel.Open(this);
+        }
+
+        private void CloseSettings()
+        {
+            windowSettings.ApplyAudio(); // drops any unapplied slider preview
+            settingsPanel.Dismiss();
         }
 
         private void OpenAbout()
@@ -92,6 +102,7 @@ namespace Rozwojowa_Uprawa
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             background.Dispose();
+            Audio.Shutdown();
             base.OnFormClosed(e);
         }
     }

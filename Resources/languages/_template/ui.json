@@ -28,20 +28,21 @@
                 "music": { "label": "TRANSLATE ME.ui.28" },
                 "sfx": { "label": "TRANSLATE ME.ui.29" },
                 "voice": { "label": "TRANSLATE ME.ui.30" }
-            }
+            },
+            "MuteOnLostFocus": "TRANSLATE ME.ui.32"
         },
         "buttons": {
-            "apply": "TRANSLATE ME.ui.34",
-            "return": "TRANSLATE ME.ui.35"
+            "apply": "TRANSLATE ME.ui.35",
+            "return": "TRANSLATE ME.ui.36"
         }
     },
 
     "dialog": {
         "quitGame":{
-            "title": "TRANSLATE ME.ui.41",
-            "message": "TRANSLATE ME.ui.42",
-            "yes": "TRANSLATE ME.ui.43",
-            "no": "TRANSLATE ME.ui.44"
+            "title": "TRANSLATE ME.ui.42",
+            "message": "TRANSLATE ME.ui.43",
+            "yes": "TRANSLATE ME.ui.44",
+            "no": "TRANSLATE ME.ui.45"
         }
     }
 }

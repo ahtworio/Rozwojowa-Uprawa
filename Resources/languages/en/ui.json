@@ -28,7 +28,8 @@
                 "music": { "label": "Music Volume" },
                 "sfx": { "label": "Sound Effects Volume" },
                 "voice": { "label": "Voice Volume" }
-            }
+            },
+            "MuteOnLostFocus": "Mute When Window Is Inactive"
         },
         "buttons": {"apply": "Apply", "return": "Return"}
     },

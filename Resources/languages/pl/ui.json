@@ -24,11 +24,12 @@
         "audio": {
             "title": "Audio",
             "volume": {
-                "master": { "label": "Ogólna" },
+                "master": { "label": "Ogólna Głośność" },
                 "music": { "label": "Muzyka" },
                 "sfx": { "label": "Efekty Dźwiękowe" },
                 "voice": { "label": "Głosy" }
-            }
+            },
+            "MuteOnLostFocus": "Wycisz, gdy okno jest nieaktywne"
         },
         "buttons": {
             "apply": "Zastosuj",

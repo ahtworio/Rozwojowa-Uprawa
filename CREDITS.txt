@@ -1,0 +1,11 @@
+menu 
+	music:
+		track: Forest Ambience
+		Author: TinyWorlds
+		From: OpenGameArt.org
+		Copyright: CC0
+	click:
+		track: zipclick
+		Author: dawith
+		From: OpenGameArt.org
+		Copyright: CC0

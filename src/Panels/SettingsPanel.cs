@@ -6,8 +6,11 @@ namespace Rozwojowa_Uprawa
 {
     public partial class SettingsPanel : NavigablePanel
     {
+        private const string PreviewSound = "sfx/test.opus";
         private WindowSettings settings = null!;
         private WindowMode selectedMode; // pending choice, not yet applied
+        // sliders whose value changed since their last preview blip
+        private readonly HashSet<TrackBar> previewPending = new();
 
         public event EventHandler? ApplyClicked;
 
@@ -16,10 +19,22 @@ namespace Rozwojowa_Uprawa
             public override string ToString() => Name;
         }
 
-        private bool HasPendingChanges() =>
+        private bool HasPendingChanges() => DisplayChanged() || LanguageChanged() || AudioChanged();
+
+        private bool DisplayChanged() =>
             selectedMode != settings.Mode
-            || (selectedMode == WindowMode.Windowed && comboBox_WindowSizes.SelectedItem is WindowSizeOption size && size != settings.Size)
-            || (comboBox_Language.SelectedItem is LangItem lang && lang.Code != settings.Language);
+            || (selectedMode == WindowMode.Windowed
+                && comboBox_WindowSizes.SelectedItem is WindowSizeOption size
+                && size != settings.Size);
+
+        private bool LanguageChanged() =>
+            comboBox_Language.SelectedItem is LangItem lang && lang.Code != settings.Language;
+
+        private bool AudioChanged() =>
+            trackBar_MstrVol.Value != settings.MasterVolume
+            || trackBar_MusVol.Value != settings.MusicVolume
+            || trackBar_SFXVol.Value != settings.SfxVolume
+            || trackBar_VoiceVol.Value != settings.VoiceVolume;
 
         protected override void ApplyLanguage()
         {
@@ -37,6 +52,7 @@ namespace Rozwojowa_Uprawa
             label_MusicVolume.Text = Loc.Get("settings.audio.volume.music.label");
             label_SfxVolume.Text = Loc.Get("settings.audio.volume.sfx.label");
             label_VoiceVolume.Text = Loc.Get("settings.audio.volume.voice.label");
+            label_MuteOnLostFocus.Text = Loc.Get("settings.audio.MuteOnLostFocus");
 
             button_Apply.Text = Loc.Get("settings.buttons.apply");
             button_Return.Text = Loc.Get("settings.buttons.return");
@@ -45,6 +61,15 @@ namespace Rozwojowa_Uprawa
         public SettingsPanel()
         {
             InitializeComponent();
+            //signals for audio live preview
+            trackBar_MstrVol.ValueChanged += (s, e) => Audio.SetMasterVolume(trackBar_MstrVol.Value);
+            trackBar_MusVol.ValueChanged += (s, e) => Audio.SetVolume(AudioBus.Music, trackBar_MusVol.Value);
+            trackBar_SFXVol.ValueChanged += (s, e) => Audio.SetVolume(AudioBus.Sfx, trackBar_SFXVol.Value);
+            trackBar_VoiceVol.ValueChanged += (s, e) => Audio.SetVolume(AudioBus.Voice, trackBar_VoiceVol.Value);
+            HookPreview(trackBar_MstrVol, AudioBus.Sfx);   // master has no sound of its own, so use SFX
+            HookPreview(trackBar_SFXVol, AudioBus.Sfx);
+            HookPreview(trackBar_VoiceVol, AudioBus.Voice); // same file for now, so the Voice slider is audible
+            //
             radio_WMode_Windowed.Tag = WindowMode.Windowed;
             radio_WMode_Fullscreen.Tag = WindowMode.Fullscreen;
             radio_WMode_Windowed.CheckedChanged += WindowModeRadio_CheckedChanged;
@@ -78,6 +103,11 @@ namespace Rozwojowa_Uprawa
             var langs = Loc.Available().Select(c => new LangItem(c, Loc.NameOf(c))).ToList();
             comboBox_Language.DataSource = langs;
             comboBox_Language.SelectedItem = langs.FirstOrDefault(l => l.Code == settings.Language) ?? langs[0];
+            trackBar_MstrVol.Value = settings.MasterVolume;
+            trackBar_MusVol.Value = settings.MusicVolume;
+            trackBar_SFXVol.Value = settings.SfxVolume;
+            trackBar_VoiceVol.Value = settings.VoiceVolume;
+            previewPending.Clear();
         }
 
         private void WindowModeRadio_CheckedChanged(object? sender, EventArgs e)
@@ -96,7 +126,13 @@ namespace Rozwojowa_Uprawa
             settings.Mode = selectedMode;
             settings.Size = option;
             if (comboBox_Language.SelectedItem is LangItem language)
+            {
                 settings.Language = language.Code;
+            }
+            settings.MasterVolume = trackBar_MstrVol.Value;
+            settings.MusicVolume = trackBar_MusVol.Value;
+            settings.SfxVolume = trackBar_SFXVol.Value;
+            settings.VoiceVolume = trackBar_VoiceVol.Value;
             ApplyClicked?.Invoke(this, EventArgs.Empty); // the form decides what "apply" does
         }
 
@@ -109,6 +145,20 @@ namespace Rozwojowa_Uprawa
                 checkBox_MOLF.Text = "ON";
             }
             else { checkBox_MOLF.Text = "OFF"; }
+        }
+
+        // plays a sound when the user finishes adjusting a slider, so they can judge the level
+        private void HookPreview(TrackBar bar, AudioBus bus)
+        {
+            void Preview()
+            {
+                if (!previewPending.Remove(bar)) return; // nothing changed, stay silent
+                Audio.Play(bus, PreviewSound);
+            }
+
+            bar.ValueChanged += (s, e) => previewPending.Add(bar);
+            bar.MouseUp += (s, e) => Preview();
+            bar.KeyUp += (s, e) => Preview(); // no key filter needed now, a changed value is the only trigger
         }
     }
 }

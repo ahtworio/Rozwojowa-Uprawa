@@ -18,7 +18,7 @@
             "resolution":{ "label": "Resolution" }
         },
         "language": {
-            "title": "Languages",
+            "title": "Language",
             "label": "Text"
         },
         "audio": {

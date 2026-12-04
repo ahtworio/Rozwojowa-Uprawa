@@ -22,12 +22,7 @@ namespace Rozwojowa_Uprawa
             settingsPanel.CloseRequested += (s, e) => settingsPanel.Dismiss();
             settingsPanel.ApplyClicked += (s, e) =>
             {
-                windowSettings.ApplyTo(this);
-                windowSettings.Save(); // persist only when the user actually applies
-            };
-            settingsPanel.ApplyClicked += (s, e) =>
-            {
-                Loc.Load(windowSettings.Language); // every panel refreshes through Loc.Changed
+                Loc.Load(windowSettings.Language);
                 windowSettings.ApplyTo(this);
                 windowSettings.Save();
             };

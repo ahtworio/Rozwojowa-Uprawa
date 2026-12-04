@@ -50,12 +50,12 @@ namespace Rozwojowa_Uprawa
             radio_WMode_Windowed.CheckedChanged += WindowModeRadio_CheckedChanged;
             radio_WMode_Fullscreen.CheckedChanged += WindowModeRadio_CheckedChanged;
             SetGroups(
-            new Control[] { panel_WindowModes, comboBox_WindowSizes },  // group 1: Display
-            new Control[] {comboBox_Language}, //group 2: Language 
-            //new Control[] {}, //Group 3: Audio
-            new Control[] { button_Return, button_Apply }         // last group: Apply / Back
+            new Control[] { panel_WindowModes, comboBox_WindowSizes },  // group 0: Display
+            new Control[] { comboBox_Language }, //group 1: Language 
+            new Control[] { trackBar_MstrVol, trackBar_MusVol, trackBar_SFXVol, trackBar_VoiceVol, checkBox_MOLF }, //Group 2: Audio
+            new Control[] { button_Return, button_Apply }         // last group: Back / Apply
             );
-            SetGroupEntry(1, () => HasPendingChanges() ? button_Apply : button_Return);
+            SetGroupEntry(3, () => HasPendingChanges() ? button_Apply : button_Return);
             ApplyLanguage();
         }
 
@@ -101,5 +101,14 @@ namespace Rozwojowa_Uprawa
         }
 
         private void btnClose_Click(object sender, EventArgs e) => RaiseCloseRequested();
+
+        private void checkBox_MOLF_CheckedChanged(object sender, EventArgs e)
+        {
+            if (checkBox_MOLF.Checked)
+            {
+                checkBox_MOLF.Text = "ON";
+            }
+            else { checkBox_MOLF.Text = "OFF"; }
+        }
     }
 }

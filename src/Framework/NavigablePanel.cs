@@ -10,6 +10,7 @@ namespace Rozwojowa_Uprawa.src.Framework
         private Control? previousFocus;
         private Control? focusedItem;     // item that currently has focus (drawn with a frame)
         private Control? interactingItem; // item the user has "entered" with Enter
+        private int comboStartIndex;
 
         public event EventHandler? CloseRequested;
 
@@ -102,8 +103,15 @@ namespace Rozwojowa_Uprawa.src.Framework
             foreach (var item in groups.SelectMany(g => g))
             {
                 item.Enter += (s, e) => SetFocused(item);
-                item.Leave += (s, e) => { if (focusedItem == item) SetFocused(null); };
-
+                item.Leave += (s, e) => {
+                    if (focusedItem == item) SetFocused(null);
+                    if (interactingItem == item) SetInteracting(null);
+                };
+                if (item is ComboBox combo)
+                    combo.DropDownClosed += (s, e) =>
+                    {
+                        if (interactingItem == combo) SetInteracting(null);
+                    };
                 // Draw the frame on the item's parent, where the item's Bounds make sense
                 if (item.Parent != null && hookedParents.Add(item.Parent))
                     item.Parent.Paint += Parent_Paint;
@@ -133,7 +141,20 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private void SetInteracting(Control? item)
         {
+            var old = interactingItem;
             interactingItem = item;
+            
+            if (old is ComboBox oldCombo && oldCombo != item)
+            {
+                oldCombo.DroppedDown = false;
+            }
+
+            if (item is ComboBox combo)
+            {
+                comboStartIndex = combo.SelectedIndex;
+                combo.DroppedDown = true;
+            }
+
             focusedItem?.Parent?.Invalidate();
         }
 
@@ -216,11 +237,17 @@ namespace Rozwojowa_Uprawa.src.Framework
             {
                 case Keys.Enter:
                     if (current is Button button) { button.PerformClick(); return true; }
+                    if (current is CheckBox cb) { cb.Checked = !cb.Checked; return true; }
+
                     SetInteracting(interacting ? null : current);
                     return true;
 
                 case Keys.Escape:
-                    if (interacting) { SetInteracting(null); return true; }
+                    if (interacting) {
+                        if (interactingItem is ComboBox c) c.SelectedIndex = comboStartIndex;
+                        SetInteracting(null); 
+                        return true; 
+                    }
 
                     int lastGroup = groupIds[^1];
                     if (group == lastGroup) RaiseCloseRequested();

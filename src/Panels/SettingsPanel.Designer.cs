@@ -42,14 +42,24 @@
             comboBox_Language = new ComboBox();
             label_Language = new Label();
             groupBox_AudioSettings = new GroupBox();
-            label_MasterVolume = new Label();
-            label_MusicVolume = new Label();
-            label_SfxVolume = new Label();
+            trackBar_VoiceVol = new TrackBar();
+            trackBar_SFXVol = new TrackBar();
+            trackBar_MusVol = new TrackBar();
+            trackBar_MstrVol = new TrackBar();
+            checkBox_MOLF = new CheckBox();
+            label_MuteOnLostFocus = new Label();
             label_VoiceVolume = new Label();
+            label_SfxVolume = new Label();
+            label_MusicVolume = new Label();
+            label_MasterVolume = new Label();
             groupBox_WindowSettings.SuspendLayout();
             panel_WindowModes.SuspendLayout();
             groupBox_LangSettings.SuspendLayout();
             groupBox_AudioSettings.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackBar_VoiceVol).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_SFXVol).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_MusVol).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_MstrVol).BeginInit();
             SuspendLayout();
             // 
             // label_WindowMode
@@ -128,7 +138,7 @@
             // button_Apply
             // 
             button_Apply.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            button_Apply.Location = new Point(153, 341);
+            button_Apply.Location = new Point(153, 464);
             button_Apply.Name = "button_Apply";
             button_Apply.Size = new Size(144, 23);
             button_Apply.TabIndex = 99;
@@ -139,7 +149,7 @@
             // button_Return
             // 
             button_Return.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button_Return.Location = new Point(3, 341);
+            button_Return.Location = new Point(3, 464);
             button_Return.Name = "button_Return";
             button_Return.Size = new Size(144, 23);
             button_Return.TabIndex = 99;
@@ -167,7 +177,7 @@
             groupBox_LangSettings.Size = new Size(294, 59);
             groupBox_LangSettings.TabIndex = 100;
             groupBox_LangSettings.TabStop = false;
-            groupBox_LangSettings.Text = "Languages";
+            groupBox_LangSettings.Text = "Language";
             // 
             // comboBox_Language
             // 
@@ -182,22 +192,112 @@
             label_Language.AutoSize = true;
             label_Language.Location = new Point(6, 25);
             label_Language.Name = "label_Language";
-            label_Language.Size = new Size(59, 15);
+            label_Language.Size = new Size(28, 15);
             label_Language.TabIndex = 0;
-            label_Language.Text = "Language";
+            label_Language.Text = "Text";
             // 
             // groupBox_AudioSettings
             // 
+            groupBox_AudioSettings.Controls.Add(trackBar_VoiceVol);
+            groupBox_AudioSettings.Controls.Add(trackBar_SFXVol);
+            groupBox_AudioSettings.Controls.Add(trackBar_MusVol);
+            groupBox_AudioSettings.Controls.Add(trackBar_MstrVol);
+            groupBox_AudioSettings.Controls.Add(checkBox_MOLF);
+            groupBox_AudioSettings.Controls.Add(label_MuteOnLostFocus);
             groupBox_AudioSettings.Controls.Add(label_VoiceVolume);
             groupBox_AudioSettings.Controls.Add(label_SfxVolume);
             groupBox_AudioSettings.Controls.Add(label_MusicVolume);
             groupBox_AudioSettings.Controls.Add(label_MasterVolume);
             groupBox_AudioSettings.Location = new Point(3, 185);
             groupBox_AudioSettings.Name = "groupBox_AudioSettings";
-            groupBox_AudioSettings.Size = new Size(294, 100);
+            groupBox_AudioSettings.Size = new Size(294, 276);
             groupBox_AudioSettings.TabIndex = 101;
             groupBox_AudioSettings.TabStop = false;
             groupBox_AudioSettings.Text = "Audio";
+            // 
+            // trackBar_VoiceVol
+            // 
+            trackBar_VoiceVol.Location = new Point(150, 172);
+            trackBar_VoiceVol.Maximum = 100;
+            trackBar_VoiceVol.Name = "trackBar_VoiceVol";
+            trackBar_VoiceVol.Size = new Size(138, 45);
+            trackBar_VoiceVol.TabIndex = 9;
+            trackBar_VoiceVol.TickStyle = TickStyle.None;
+            // 
+            // trackBar_SFXVol
+            // 
+            trackBar_SFXVol.Location = new Point(150, 121);
+            trackBar_SFXVol.Maximum = 100;
+            trackBar_SFXVol.Name = "trackBar_SFXVol";
+            trackBar_SFXVol.Size = new Size(138, 45);
+            trackBar_SFXVol.TabIndex = 8;
+            trackBar_SFXVol.TickStyle = TickStyle.None;
+            // 
+            // trackBar_MusVol
+            // 
+            trackBar_MusVol.Location = new Point(150, 70);
+            trackBar_MusVol.Maximum = 100;
+            trackBar_MusVol.Name = "trackBar_MusVol";
+            trackBar_MusVol.Size = new Size(138, 45);
+            trackBar_MusVol.TabIndex = 7;
+            trackBar_MusVol.TickStyle = TickStyle.None;
+            // 
+            // trackBar_MstrVol
+            // 
+            trackBar_MstrVol.Location = new Point(150, 19);
+            trackBar_MstrVol.Maximum = 100;
+            trackBar_MstrVol.Name = "trackBar_MstrVol";
+            trackBar_MstrVol.Size = new Size(138, 45);
+            trackBar_MstrVol.TabIndex = 6;
+            trackBar_MstrVol.TickStyle = TickStyle.None;
+            // 
+            // checkBox_MOLF
+            // 
+            checkBox_MOLF.Appearance = Appearance.Button;
+            checkBox_MOLF.AutoSize = true;
+            checkBox_MOLF.Location = new Point(250, 242);
+            checkBox_MOLF.Name = "checkBox_MOLF";
+            checkBox_MOLF.Size = new Size(38, 25);
+            checkBox_MOLF.TabIndex = 5;
+            checkBox_MOLF.Text = "OFF";
+            checkBox_MOLF.UseVisualStyleBackColor = true;
+            checkBox_MOLF.CheckedChanged += checkBox_MOLF_CheckedChanged;
+            // 
+            // label_MuteOnLostFocus
+            // 
+            label_MuteOnLostFocus.AutoSize = true;
+            label_MuteOnLostFocus.Location = new Point(6, 247);
+            label_MuteOnLostFocus.Name = "label_MuteOnLostFocus";
+            label_MuteOnLostFocus.Size = new Size(171, 15);
+            label_MuteOnLostFocus.TabIndex = 4;
+            label_MuteOnLostFocus.Text = "Mute When Window Is Inactive";
+            // 
+            // label_VoiceVolume
+            // 
+            label_VoiceVolume.AutoSize = true;
+            label_VoiceVolume.Location = new Point(6, 172);
+            label_VoiceVolume.Name = "label_VoiceVolume";
+            label_VoiceVolume.Size = new Size(78, 15);
+            label_VoiceVolume.TabIndex = 3;
+            label_VoiceVolume.Text = "Voice Volume";
+            // 
+            // label_SfxVolume
+            // 
+            label_SfxVolume.AutoSize = true;
+            label_SfxVolume.Location = new Point(6, 121);
+            label_SfxVolume.Name = "label_SfxVolume";
+            label_SfxVolume.Size = new Size(122, 15);
+            label_SfxVolume.TabIndex = 2;
+            label_SfxVolume.Text = "Sound Effects Volume";
+            // 
+            // label_MusicVolume
+            // 
+            label_MusicVolume.AutoSize = true;
+            label_MusicVolume.Location = new Point(6, 70);
+            label_MusicVolume.Name = "label_MusicVolume";
+            label_MusicVolume.Size = new Size(82, 15);
+            label_MusicVolume.TabIndex = 1;
+            label_MusicVolume.Text = "Music Volume";
             // 
             // label_MasterVolume
             // 
@@ -207,33 +307,6 @@
             label_MasterVolume.Size = new Size(86, 15);
             label_MasterVolume.TabIndex = 0;
             label_MasterVolume.Text = "Master Volume";
-            // 
-            // label_MusicVolume
-            // 
-            label_MusicVolume.AutoSize = true;
-            label_MusicVolume.Location = new Point(6, 34);
-            label_MusicVolume.Name = "label_MusicVolume";
-            label_MusicVolume.Size = new Size(82, 15);
-            label_MusicVolume.TabIndex = 1;
-            label_MusicVolume.Text = "Music Volume";
-            // 
-            // label_SfxVolume
-            // 
-            label_SfxVolume.AutoSize = true;
-            label_SfxVolume.Location = new Point(6, 49);
-            label_SfxVolume.Name = "label_SfxVolume";
-            label_SfxVolume.Size = new Size(122, 15);
-            label_SfxVolume.TabIndex = 2;
-            label_SfxVolume.Text = "Sound Effects Volume";
-            // 
-            // label_VoiceVolume
-            // 
-            label_VoiceVolume.AutoSize = true;
-            label_VoiceVolume.Location = new Point(6, 64);
-            label_VoiceVolume.Name = "label_VoiceVolume";
-            label_VoiceVolume.Size = new Size(78, 15);
-            label_VoiceVolume.TabIndex = 3;
-            label_VoiceVolume.Text = "Voice Volume";
             // 
             // SettingsPanel
             // 
@@ -246,7 +319,7 @@
             Controls.Add(button_Apply);
             Controls.Add(groupBox_WindowSettings);
             Name = "SettingsPanel";
-            Size = new Size(300, 367);
+            Size = new Size(300, 490);
             groupBox_WindowSettings.ResumeLayout(false);
             groupBox_WindowSettings.PerformLayout();
             panel_WindowModes.ResumeLayout(false);
@@ -255,6 +328,10 @@
             groupBox_LangSettings.PerformLayout();
             groupBox_AudioSettings.ResumeLayout(false);
             groupBox_AudioSettings.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackBar_VoiceVol).EndInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_SFXVol).EndInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_MusVol).EndInit();
+            ((System.ComponentModel.ISupportInitialize)trackBar_MstrVol).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -279,5 +356,11 @@
         private Label label_SfxVolume;
         private Label label_MusicVolume;
         private Label label_MasterVolume;
+        private Label label_MuteOnLostFocus;
+        private CheckBox checkBox_MOLF;
+        private TrackBar trackBar_MstrVol;
+        private TrackBar trackBar_VoiceVol;
+        private TrackBar trackBar_SFXVol;
+        private TrackBar trackBar_MusVol;
     }
 }

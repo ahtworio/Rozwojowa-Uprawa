@@ -10,6 +10,8 @@ namespace Rozwojowa_Uprawa.src.Framework
         private Control? previousFocus;
         private Control? focusedItem;     // item that currently has focus (drawn with a frame)
         private Control? interactingItem; // item the user has "entered" with Enter
+        private Point lastMousePos = new(int.MinValue, int.MinValue);
+        private static Control? pressedItem; // static: the press happens in one panel, the stray hover in another
         private int comboStartIndex;
 
         public event EventHandler? CloseRequested;
@@ -113,6 +115,7 @@ namespace Rozwojowa_Uprawa.src.Framework
                     if (focusedItem == item) SetFocused(null);
                     if (interactingItem == item) SetInteracting(null);
                 };
+                HookHover(item, item);
                 if (item is ComboBox combo)
                     combo.DropDownClosed += (s, e) =>
                     {
@@ -200,6 +203,41 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             var g = items.Where(x => x.Group == group).ToList();
             return g.Count > 1 && g.All(x => x.Item.Top == g[0].Item.Top);
+        }
+
+        private void HookHover(Control control, Control item)
+        {
+            control.MouseMove += (s, e) => Hover(item);
+            control.MouseDown += (s, e) => pressedItem = item;
+            control.MouseLeave += (s, e) =>
+            {
+                // children also raise MouseLeave when the cursor moves between them, so check the real position
+                if (pressedItem != null &&
+                    !pressedItem.RectangleToScreen(pressedItem.ClientRectangle).Contains(Cursor.Position))
+                    pressedItem = null;
+            };
+            foreach (Control child in control.Controls) HookHover(child, item);
+        }
+
+        private void Hover(Control item)
+        {
+            var pos = Cursor.Position;
+            if (pos == lastMousePos) return;
+            lastMousePos = pos;
+
+            if (Control.MouseButtons != MouseButtons.None) return;
+            if (!item.Enabled || !item.Visible) return;
+            if (groups.SelectMany(g => g).OfType<ComboBox>().Any(c => c.DroppedDown)) return;
+
+            // the button that was just clicked is ignored until the cursor leaves it
+            if (item == pressedItem) return;
+            pressedItem = null; // hovering anything else ends the exemption
+
+            var items = Flatten();
+            int i = CurrentIndex(items);
+            if (i >= 0 && items[i].Item == item) return; // already focused, no blip
+
+            FocusItem(item);
         }
 
         private Control? GetFocusedControl()

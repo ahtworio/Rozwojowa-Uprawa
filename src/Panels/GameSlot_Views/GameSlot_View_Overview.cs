@@ -1,0 +1,35 @@
+﻿using Rozwojowa_Uprawa.src.Framework;
+
+namespace Rozwojowa_Uprawa.src.Panels
+{
+    public partial class GameSlot_View_Overview : UserControl
+    {
+        private SaveEntry? shown; // remembered so the text can be rebuilt when the language changes
+        public event EventHandler? DeleteClicked;
+        public event EventHandler? SavesClicked;
+        public event EventHandler? ContinueClicked;
+        public GameSlot_View_Overview()
+        {
+            InitializeComponent();
+        }
+        public void ApplyLanguage(int slot)
+        {
+            label_Slot.Text = Loc.Format("slots.overview.title", slot);
+            button_DeleteSlot.Text = Loc.Get("slots.overview.delete");
+            button_Saves.Text = Loc.Get("slots.overview.saves");
+            button_Continue.Text = Loc.Get("slots.overview.continue");
+            ShowInfo(shown);
+        }
+        
+        public void ShowInfo(SaveEntry? entry)
+        {
+            shown = entry;
+            label_SaveData.Text = entry == null
+                ? ""
+                : Loc.Format("slots.overview.info", entry.Name, entry.SavedAt, entry.Data.Day);
+        }
+        private void btnDelete_Click(object sender, EventArgs e) => DeleteClicked?.Invoke(this, EventArgs.Empty);
+        private void btnSaves_Click(object sender, EventArgs e) => SavesClicked?.Invoke(this, EventArgs.Empty);
+        private void btnContinue_Click(object sender, EventArgs e) => ContinueClicked?.Invoke(this, EventArgs.Empty);
+    }
+}

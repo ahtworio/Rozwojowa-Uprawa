@@ -47,7 +47,7 @@ namespace Rozwojowa_Uprawa
             {
                 form.FormBorderStyle = FormBorderStyle.None;
                 form.Bounds = Screen.FromControl(form).Bounds;
-                form.TopMost = true;
+                form.Activate();
             }
         }
 

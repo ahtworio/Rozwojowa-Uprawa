@@ -37,6 +37,35 @@
         }
     },
 
+    "about": {
+        "title": "Rozwojowa Uprawa",
+        "version": "Wersja {0}",
+        "description": "A short description of the game goes here.",
+        "links": {
+            "github": "Kod Źródłowy (GitHub)",
+            "itch": "Strona Gry (itch.io)"
+        },
+        "buttons": { "return": "Wróć" }
+    },
+
+    "slots": {
+        "empty": {
+          "title": "Slot {0} - Wolny",
+          "start": "Rozpocznij Nową Grę"
+        },
+        "overview": {
+          "title": "Slot {0} - Przegląd",
+          "delete": "Usuń",
+          "saves": "Zapisy",
+          "continue": "Kontynuuj",
+          "info": "{0}\n{1:g}\nDzień {2}"
+        },
+        "saves": {
+          "title": "Slot {0} - Zapisy",
+          "overview": "Przegląd"
+        }
+    },
+
     "dialog": {
         "quitGame":{
             "title": "Ostrzeżenie",

@@ -31,7 +31,39 @@
             },
             "MuteOnLostFocus": "Mute When Window Is Inactive"
         },
-        "buttons": {"apply": "Apply", "return": "Return"}
+        "buttons": {
+            "apply": "Apply",
+            "return": "Return"
+        }
+    },
+
+    "about": {
+        "title": "Rozwojowa Uprawa",
+        "version": "Version {0}",
+        "description": "A short description of the game goes here.",
+        "links": {
+            "github": "Source code (GitHub)",
+            "itch": "Game page (itch.io)"
+        },
+        "buttons": { "return": "Return" }
+    },
+
+    "slots": {
+        "empty": {
+          "title": "Slot {0} - Free",
+          "start": "Start New Game"
+        },
+        "overview": {
+          "title": "Slot {0} - Overview",
+          "delete": "Delete",
+          "saves": "Saves",
+          "continue": "Continue",
+          "info": "{0}\n{1:g}\nDay {2}"
+        },
+        "saves": {
+          "title": "Slot {0} - Saves",
+          "overview": "Overview"
+        }
     },
 
     "dialog": {

@@ -8,6 +8,14 @@ namespace Rozwojowa_Uprawa.src.Panels
         public event EventHandler? DeleteClicked;
         public event EventHandler? SavesClicked;
         public event EventHandler? ContinueClicked;
+
+        public IEnumerable<NavSection> Sections => new[]
+        {
+            // Tab lands on Continue; Delete is only reachable with the arrow keys
+            new NavSection(new Control[] { button_DeleteSlot, button_Saves, button_Continue },() => button_Continue)
+        };
+        public Control DefaultItem => button_Continue; // not Delete, so Enter spam can't wipe a slot
+
         public GameSlot_View_Overview()
         {
             InitializeComponent();

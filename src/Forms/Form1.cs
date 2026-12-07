@@ -10,6 +10,7 @@ namespace Rozwojowa_Uprawa
         private readonly ConfirmPanel confirmPanel = new();
         private readonly MainMenuPanel mainMenuPanel = new();
         private readonly AboutPanel aboutPanel = new();
+        private readonly SaveSlotsPanel slotsPanel = new();
         public Form1()
         {
             //form init
@@ -53,11 +54,32 @@ namespace Rozwojowa_Uprawa
             //main menu panel construction
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
             mainMenuPanel.AboutClicked += (s, e) => OpenAbout();
-            //mainMenuPanel.StartClicked += (s, e) => StartGame();            
+            mainMenuPanel.StartClicked += (s, e) => OpenSlots();
             mainMenuPanel.CloseRequested += (s, e) => Confirm(Loc.Get("dialog.quitGame.message"), Close);
             Controls.Add(mainMenuPanel);
             mainMenuPanel.SendToBack();
 
+            //slots panel construction
+            slotsPanel.UseBackdrop = true;   // dims the menu behind it, like the confirm popup
+            slotsPanel.Visible = false;
+            slotsPanel.CloseRequested += (s, e) => slotsPanel.Dismiss();
+            slotsPanel.StartNewGameRequested += (s, slot) =>
+            {
+                // a slot only counts as used after its first save, so a new game writes one right away
+                SaveManager.Save(slot, "New game", new SaveData(), SaveKind.Auto);
+                slotsPanel.ReloadAll();
+            };
+            slotsPanel.DeleteSlotRequested += (s, slot) =>
+                Confirm(Loc.Format("dialog.deleteSlot.message", slot), () =>
+                {
+                    SaveManager.DeleteSlot(slot);
+                    slotsPanel.ReloadAll();
+                });
+            slotsPanel.ContinueRequested += (s, entry) =>
+                System.Diagnostics.Debug.WriteLine($"Continue: {entry.Name}, day {entry.Data.Day}");
+            slotsPanel.LoadEntryRequested += (s, entry) =>
+                System.Diagnostics.Debug.WriteLine($"Load: {entry.Name}, day {entry.Data.Day}");
+            Controls.Add(slotsPanel);
             //NOTE: this kind of panel construction is tiring to write and could possibly be completely unecessary
             //or at least much smaller if parts of construct sequence could be moved to the related panel.
         }
@@ -84,26 +106,6 @@ namespace Rozwojowa_Uprawa
             windowSettings.ApplyTo(this); // starting state
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
             _=Audio.PlayMusicAsync("music/menu.opus");
-            // TEMP: card test, remove later
-            var card = new GameSlotCard { Location = new Point(50, 50) };
-            Controls.Add(card);
-            card.BringToFront();
-
-            card.StartNewGameRequested += (s, slot) =>
-            {
-                // a slot only counts as used after its first save, so a new game writes one right away
-                SaveManager.Save(slot, "New game", new SaveData(), SaveKind.Auto);
-                card.Reload();
-            };
-            card.DeleteSlotRequested += (s, slot) =>
-            {
-                SaveManager.DeleteSlot(slot);
-                card.Reload();
-            };
-            card.ContinueRequested += (s, entry) =>
-                System.Diagnostics.Debug.WriteLine($"Continue: {entry.Name}, day {entry.Data.Day}");
-
-            card.Bind(1);
         }
 
         private void Confirm(string message, Action onYes)
@@ -132,6 +134,14 @@ namespace Rozwojowa_Uprawa
             PlaceRightPanel(aboutPanel);
             aboutPanel.Open(this);
         }
+        private void OpenSlots()
+        {
+            if (settingsPanel.Visible) CloseSettings();
+            if (aboutPanel.Visible) aboutPanel.Dismiss();
+            slotsPanel.Setup();
+            slotsPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height); // full size, without docking
+            slotsPanel.Open(this);
+        }
         private void PlaceRightPanel(Control panel)
         {
             panel.SetBounds(ClientSize.Width - panel.Width, 0, panel.Width, ClientSize.Height);
@@ -152,6 +162,7 @@ namespace Rozwojowa_Uprawa
             base.OnClientSizeChanged(e);
             if (settingsPanel.Visible) PlaceRightPanel(settingsPanel);
             if (aboutPanel.Visible) PlaceRightPanel(aboutPanel);
+            if (slotsPanel.Visible) slotsPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

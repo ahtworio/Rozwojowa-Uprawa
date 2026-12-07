@@ -5,6 +5,13 @@ namespace Rozwojowa_Uprawa.src.Panels
     public partial class GameSlot_View_Empty : UserControl
     {
         public event EventHandler? StartNewGameClicked;
+
+        public IEnumerable<NavSection> Sections => new[]
+        {
+            new NavSection(new Control[] { button_StartGame })
+        };
+        public Control DefaultItem => button_StartGame;
+
         public GameSlot_View_Empty()
         {
             InitializeComponent();

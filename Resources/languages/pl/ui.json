@@ -62,8 +62,13 @@
         },
         "saves": {
           "title": "Slot {0} - Zapisy",
-          "overview": "Przegląd"
-        }
+          "overview": "Przegląd",
+          "recent": "Najnowszy",
+          "autosave": "Auto Zapis",
+          "manual": "Zapisy Ręczne",
+          "page": "Strona {0}/{1}"
+        },
+        "buttons": { "return": "Wróć" }
     },
 
     "dialog": {
@@ -72,6 +77,7 @@
             "message": "Czy napewno chcesz opuścić Grę",
             "yes": "Tak",
             "no": "Nie"
-        }
+        },
+        "deleteSlot": { "message": "Usunąć slot {0} i wszystkie jego zapisy?" }
     }
 }

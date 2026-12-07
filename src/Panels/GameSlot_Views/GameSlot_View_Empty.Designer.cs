@@ -64,14 +64,15 @@
             // label_Slot
             // 
             label_Slot.AutoSize = true;
-            label_Slot.Dock = DockStyle.Bottom;
+            label_Slot.Dock = DockStyle.Fill;
             label_Slot.Font = new Font("Segoe UI", 11F);
-            label_Slot.Location = new Point(3, 11);
+            label_Slot.Location = new Point(3, 0);
             label_Slot.Name = "label_Slot";
-            label_Slot.Padding = new Padding(3, 0, 0, 9);
-            label_Slot.Size = new Size(334, 29);
+            label_Slot.Padding = new Padding(3, 0, 0, 0);
+            label_Slot.Size = new Size(334, 40);
             label_Slot.TabIndex = 1;
             label_Slot.Text = "Slot {0} - Free";
+            label_Slot.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // GameSlot_View_Empty
             // 

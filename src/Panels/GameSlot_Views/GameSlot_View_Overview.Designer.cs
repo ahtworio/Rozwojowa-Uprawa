@@ -44,14 +44,14 @@
             // label_Slot
             // 
             label_Slot.AutoSize = true;
-            label_Slot.Dock = DockStyle.Bottom;
+            label_Slot.Dock = DockStyle.Fill;
             label_Slot.Font = new Font("Segoe UI", 11F);
-            label_Slot.Location = new Point(3, 8);
+            label_Slot.Location = new Point(3, 0);
             label_Slot.Name = "label_Slot";
-            label_Slot.Padding = new Padding(0, 0, 0, 6);
-            label_Slot.Size = new Size(247, 26);
+            label_Slot.Size = new Size(247, 34);
             label_Slot.TabIndex = 0;
             label_Slot.Text = "Slot {0} - Overview";
+            label_Slot.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // button_Continue
             // 

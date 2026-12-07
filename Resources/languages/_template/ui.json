@@ -62,16 +62,22 @@
         },
         "saves": {
           "title": "TRANSLATE {0} - ME.ui.64",
-          "overview": "TRANSLATE ME.ui.65"
-        }
+          "overview": "TRANSLATE ME.ui.65",
+          "recent": "TRANSLATE ME.ui.66",
+          "autosave": "TRANSLATE ME.ui.67",
+          "manual": "TRANSLATE ME.ui.68",
+          "page": "TRANSLATE ME.ui.69 {0}/{1}"
+        },
+        "buttons": { "return": "TRANSLATE ME.ui.71" }
     },
 
     "dialog": {
         "quitGame":{
-            "title": "TRANSLATE ME.ui.71",
-            "message": "TRANSLATE ME.ui.72",
-            "yes": "TRANSLATE ME.ui.73",
-            "no": "TRANSLATE ME.ui.74"
-        }
+            "title": "TRANSLATE ME.ui.76",
+            "message": "TRANSLATE ME.ui.77",
+            "yes": "TRANSLATE ME.ui.78",
+            "no": "TRANSLATE ME.ui.79"
+        },
+        "deleteSlot": { "message": "TRANSLATE {0} ME.ui.81" }
     }
 }

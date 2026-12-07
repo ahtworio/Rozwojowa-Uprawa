@@ -10,10 +10,20 @@ namespace Rozwojowa_Uprawa.src.Panels
         private readonly GameSlot_View_Overview overviewView = new();
         private readonly GameSlot_View_Saves savesView = new();
         private int slot;
+        private SlotView current = SlotView.Empty;
 
         public event EventHandler<int>? StartNewGameRequested;
         public event EventHandler<int>? DeleteSlotRequested;
         public event EventHandler<SaveEntry>? ContinueRequested;
+        public event EventHandler<SaveEntry>? LoadEntryRequested;
+        public event EventHandler<SaveEntry>? DeleteEntryRequested;
+        public event EventHandler? ViewChanged;
+        public event EventHandler? NavItemsChanged;
+
+        public int FocusedRowIndex() => savesView.FocusedRowIndex();
+
+        public Control ItemAfterDelete(int rowIndex) =>
+            current == SlotView.Saves ? savesView.ItemAfterDelete(rowIndex) : DefaultItem;
 
         public GameSlotCard()
         {
@@ -29,7 +39,10 @@ namespace Rozwojowa_Uprawa.src.Panels
             overviewView.SavesClicked += (s, e) => ShowView(SlotView.Saves);
             savesView.OverviewClicked += (s, e) => ShowView(SlotView.Overview);
             emptyView.StartNewGameClicked += (s, e) => StartNewGameRequested?.Invoke(this, slot);
+            savesView.PlayRequested += (s, entry) => LoadEntryRequested?.Invoke(this, entry);
+            savesView.DeleteRequested += (s, entry) => DeleteEntryRequested?.Invoke(this, entry);
             overviewView.DeleteClicked += (s, e) => DeleteSlotRequested?.Invoke(this, slot);
+            savesView.RowsChanged += (s, e) => NavItemsChanged?.Invoke(this, EventArgs.Empty);
             overviewView.ContinueClicked += (s, e) =>
             {
                 var latest = SaveManager.GetLatest(slot);
@@ -37,6 +50,16 @@ namespace Rozwojowa_Uprawa.src.Panels
             };
             Loc.Changed += (s, e) => ApplyLanguage();
         }
+        // every button of every view; hidden views' buttons are skipped by NavigablePanel automatically
+        public IEnumerable<NavSection> Sections => emptyView.Sections.Concat(overviewView.Sections).Concat(savesView.Sections);
+
+        // where focus should land when arriving at this card
+        public Control DefaultItem => current switch
+        {
+            SlotView.Empty => emptyView.DefaultItem,
+            SlotView.Overview => overviewView.DefaultItem,
+            _ => savesView.DefaultItem
+        };
         private void ApplyLanguage()
         {
             emptyView.ApplyLanguage(slot);
@@ -47,22 +70,31 @@ namespace Rozwojowa_Uprawa.src.Panels
         public void Bind(int slot)
         {
             this.slot = slot;
+            current = SlotView.Empty;
             ApplyLanguage();
             Reload();
         }
 
         public void Reload()
         {
-            var latest = SaveManager.GetLatest(slot);
+            var entries = SaveManager.ListEntries(slot);
+            var latest = entries.FirstOrDefault();
             overviewView.ShowInfo(latest);
-            ShowView(latest == null ? SlotView.Empty : SlotView.Overview);
+            savesView.ShowEntries(entries);
+
+            if (latest == null) ShowView(SlotView.Empty);                     // slot got emptied
+            else if (current == SlotView.Empty) ShowView(SlotView.Overview);  // slot just got its first save
+                                                                              // otherwise stay on whatever view the player is looking at
         }
 
         private void ShowView(SlotView view)
         {
+            bool changed = view != current;
+            current = view;
             emptyView.Visible = view == SlotView.Empty;
             overviewView.Visible = view == SlotView.Overview;
             savesView.Visible = view == SlotView.Saves;
+            if (changed) ViewChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 }

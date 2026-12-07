@@ -2,10 +2,13 @@
 
 namespace Rozwojowa_Uprawa.src.Framework
 {
+    // One Tab stop: its buttons, plus which one gets focus when Tab arrives
+    public sealed record NavSection(Control[] Items, Func<Control?>? Entry = null);
     public class NavigablePanel : UserControl
     {
         private readonly List<List<Control>> groups = new();
         private readonly HashSet<Control> hookedParents = new();
+        private readonly HashSet<Control> hookedItems = new();
         private readonly Dictionary<int, Func<Control?>> entryChoosers = new();
         private Control? previousFocus;
         private Control? focusedItem;     // item that currently has focus (drawn with a frame)
@@ -13,12 +16,16 @@ namespace Rozwojowa_Uprawa.src.Framework
         private Point lastMousePos = new(int.MinValue, int.MinValue);
         private static Control? pressedItem; // static: the press happens in one panel, the stray hover in another
         private int comboStartIndex;
+        private static long clickQueuedAt = -1; // static: the stray focus can land in another panel
 
         public event EventHandler? CloseRequested;
 
         // Default for this panel. Shows up in the designer's property grid.
         [DefaultValue(false)]
         public bool UseBackdrop { get; set; }
+        // Opt-in: arrow keys jump to the nearest item in that direction (by screen position)
+        // instead of walking the groups in order. For panels laid out as columns or cards.
+        protected bool SpatialNavigation { get; set; }
 
         public NavigablePanel()
         {
@@ -97,6 +104,7 @@ namespace Rozwojowa_Uprawa.src.Framework
             }
         }
 
+        // Safe to call again after the items changed: items that already have handlers are skipped.
         protected void SetGroups(params Control[][] newGroups)
         {
             groups.Clear();
@@ -104,27 +112,49 @@ namespace Rozwojowa_Uprawa.src.Framework
 
             foreach (var item in groups.SelectMany(g => g))
             {
-                item.Enter += (s, e) =>
-                {
-                    SetFocused(item);
-                    // bring it into view if it sits inside a scrolling container
-                    for (Control? p = item.Parent; p != null && p != this; p = p.Parent)
-                        if (p is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(item); break; }
-                };
-                item.Leave += (s, e) => {
-                    if (focusedItem == item) SetFocused(null);
-                    if (interactingItem == item) SetInteracting(null);
-                };
-                HookHover(item, item);
-                if (item is ComboBox combo)
-                    combo.DropDownClosed += (s, e) =>
-                    {
-                        if (interactingItem == combo) SetInteracting(null);
-                    };
-                // Draw the frame on the item's parent, where the item's Bounds make sense
-                if (item.Parent != null && hookedParents.Add(item.Parent))
-                    item.Parent.Paint += Parent_Paint;
+                if (hookedItems.Add(item)) HookItem(item);
             }
+        }
+
+        private void HookItem(Control item)
+        {
+            item.Enter += (s, e) =>
+            {
+                SetFocused(item);
+                // bring it into view if it sits inside a scrolling container
+                for (Control? p = item.Parent; p != null && p != this; p = p.Parent)
+                    if (p is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(item); break; }
+            };
+            item.Leave += (s, e) =>
+            {
+                if (focusedItem == item) SetFocused(null);
+                if (interactingItem == item) SetInteracting(null);
+            };
+            HookHover(item, item);
+            if (item is ComboBox combo)
+                combo.DropDownClosed += (s, e) =>
+                {
+                    if (interactingItem == combo) SetInteracting(null);
+                };
+
+            // Draw the frame on the item's parent, where the item's Bounds make sense
+            var parent = item.Parent;
+            if (parent != null && hookedParents.Add(parent))
+            {
+                parent.Paint += Parent_Paint;
+                parent.Disposed += (s, e) => hookedParents.Remove(parent);
+            }
+
+            item.Disposed += (s, e) => ForgetItem(item);
+        }
+
+        // a removed control must not stay referenced, focused or "pressed"
+        private void ForgetItem(Control item)
+        {
+            hookedItems.Remove(item);
+            if (focusedItem == item) focusedItem = null;
+            if (interactingItem == item) interactingItem = null;
+            if (pressedItem == item) pressedItem = null;
         }
 
         // Optional: decides which item of a group gets focus when the user arrives from outside it
@@ -142,13 +172,29 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private void SetFocused(Control? item)
         {
-            if (item != null) Audio.Play(AudioBus.Sfx, "sfx/click.opus", 0.2f);
+            System.Diagnostics.Debug.WriteLine($"focus -> {item?.Name} ({item?.GetType().Name})");
+            if (item != null) QueueFocusClick();
             var old = focusedItem;
             focusedItem = item;
             old?.Parent?.Invalidate();
             item?.Parent?.Invalidate();
         }
+        // Focus changes from one user action all happen inside the same event.
+        // Queueing the click lets them share a single sound.
+        private void QueueFocusClick()
+        {
+            if (!IsHandleCreated) return;
 
+            long now = Environment.TickCount64;
+            if (clickQueuedAt >= 0 && now - clickQueuedAt < 200) return; // one is already on its way
+
+            clickQueuedAt = now;
+            BeginInvoke(() =>
+            {
+                clickQueuedAt = -1;
+                Audio.Play(AudioBus.Sfx, "sfx/click.opus", 0.2f);
+            });
+        }
         private void SetInteracting(Control? item)
         {
             var old = interactingItem;
@@ -182,6 +228,66 @@ namespace Rozwojowa_Uprawa.src.Framework
         }
 
         // ---------- helpers ----------
+
+        private const int NotLinedUpPenalty = 10000; // any lined-up item beats any item that isn't
+
+        private static Point Center(Rectangle r) => new(r.Left + r.Width / 2, r.Top + r.Height / 2);
+
+        // Nearest item in the pressed direction.
+        //  - Items lined up with the current one win (same row for left/right, same column for up/down).
+        //  - If nothing is lined up, the nearest item by position is used instead.
+        private static Control? FindNeighbor(List<(int Group, Control Item)> items, Control from, Keys key)
+        {
+            bool vertical = key is Keys.Up or Keys.Down;
+            int sign = key is Keys.Down or Keys.Right ? 1 : -1;
+            var a = from.RectangleToScreen(from.ClientRectangle);
+
+            Control? best = null;
+            int bestScore = int.MaxValue;
+            int bestAcross = int.MaxValue;
+
+            foreach (var (_, item) in items)
+            {
+                if (item == from) continue;
+                var b = item.RectangleToScreen(item.ClientRectangle);
+
+                // along = distance in the pressed direction, across = how far off to the side
+                int along, across;
+                if (vertical)
+                {
+                    along = Center(b).Y - Center(a).Y;
+                    across = Math.Abs(Center(b).X - Center(a).X);
+                }
+                else
+                {
+                    along = Center(b).X - Center(a).X;
+                    across = Math.Abs(Center(b).Y - Center(a).Y);
+                }
+                along *= sign;
+                if (along <= 0) continue; // not in that direction
+
+                bool sameColumn = a.Left < b.Right && b.Left < a.Right;
+                bool sameRow = a.Top < b.Bottom && b.Top < a.Bottom;
+                bool lined = vertical ? sameColumn : sameRow;
+
+                // an item above or below us belongs to up/down, never to left/right
+                if (!vertical && sameColumn) continue;
+
+                int score;
+                if (lined) score = along;
+                else if (vertical) score = NotLinedUpPenalty + along + across;
+                else score = NotLinedUpPenalty + along * 3 + across; // weigh distance more, so the next card beats the one after it
+
+                // on a tie, the item closer sideways wins (otherwise the first in the list would)
+                if (score < bestScore || (score == bestScore && across < bestAcross))
+                {
+                    bestScore = score;
+                    bestAcross = across;
+                    best = item;
+                }
+            }
+            return best;
+        }
 
         private List<(int Group, Control Item)> Flatten() =>
             groups.SelectMany((g, gi) => g.Where(c => c.Enabled && c.Visible).Select(c => (gi, c)))
@@ -254,7 +360,7 @@ namespace Rozwojowa_Uprawa.src.Framework
             return items.FindIndex(x => x.Item == focused || x.Item.Contains(focused));
         }
 
-        private void FocusItem(Control item)
+        protected void FocusItem(Control item)
         {
             SetInteracting(null);
 
@@ -271,13 +377,19 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             var items = Flatten();
             int i = CurrentIndex(items);
+            System.Diagnostics.Debug.WriteLine($"key {keyData}, index {i}, items {items.Count}");
             if (i < 0) return base.ProcessCmdKey(ref msg, keyData);
 
             var current = items[i].Item;
             int group = items[i].Group;
             bool interacting = interactingItem != null;
             var groupIds = items.Select(x => x.Group).Distinct().ToList();
-
+            if (SpatialNavigation && !interacting && keyData is (Keys.Up or Keys.Down or Keys.Left or Keys.Right))
+            {
+                var target = FindNeighbor(items, current, keyData);
+                if (target != null) FocusItem(target);
+                return true;
+            }
             switch (keyData)
             {
                 case Keys.Enter:

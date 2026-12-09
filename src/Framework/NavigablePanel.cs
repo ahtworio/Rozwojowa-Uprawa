@@ -1,55 +1,91 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics;
 
 namespace Rozwojowa_Uprawa.src.Framework
 {
     // One Tab stop: its buttons, plus which one gets focus when Tab arrives
     public sealed record NavSection(Control[] Items, Func<Control?>? Entry = null);
+
+    // Base class for every menu panel. Keyboard and mouse navigation over "groups" of controls:
+    //   Tab / Shift+Tab  jump between groups
+    //   Up / Down        move inside a list group; a row group (items side by side) is one step
+    //   Left / Right     move inside a row group, swallowed everywhere else so values can't change by accident
+    //   Enter            press a button, toggle a checkbox, or "enter" anything else (arrows then edit it)
+    //   Escape           leave an entered control (combos revert); else jump to the last group; on it, close
     public class NavigablePanel : UserControl
     {
+        // ---------- types ----------
+
+        private readonly record struct NavItem(int Group, Control Control);
+
+        // What ProcessCmdKey should do after a key handler has looked at the key
+        private enum KeyResult
+        {
+            Consumed,      // handled here, stop
+            PassToControl, // the control itself must get the key (arrows inside an entered trackbar, combo...)
+            Ignored        // not ours, default handling
+        }
+
+        // The navigable items right now, in order, and which of them has focus (Index -1 = none)
+        private readonly record struct Nav(List<NavItem> Items, int Index)
+        {
+            public NavItem Current => Items[Index];
+            public int Group => Current.Group;
+
+            public List<int> GroupIds() => Items.Select(x => x.Group).Distinct().ToList();
+            public int FirstIndexOf(int group) => Items.FindIndex(x => x.Group == group);
+            public int LastIndexOf(int group) => Items.FindLastIndex(x => x.Group == group);
+
+            // A group is a "row" when its items sit side by side (same Top)
+            public bool IsRow(int group)
+            {
+                var g = Items.Where(x => x.Group == group).ToList();
+                return g.Count > 1 && g.All(x => x.Control.Top == g[0].Control.Top);
+            }
+        }
+
+        // ---------- state ----------
+
+        // layout of the navigation
         private readonly List<List<Control>> groups = new();
-        private readonly HashSet<Control> hookedParents = new();
-        private readonly HashSet<Control> hookedItems = new();
         private readonly Dictionary<int, Func<Control?>> entryChoosers = new();
-        private Control? previousFocus;
-        private Control? focusedItem;     // item that currently has focus (drawn with a frame)
-        private Control? interactingItem; // item the user has "entered" with Enter
+        private readonly HashSet<Control> hookedItems = new();   // items that already have our handlers
+        private readonly HashSet<Control> hookedParents = new(); // parents that already draw our focus frame
+
+        // focus: 'focused' gets the blue frame, 'interacting' (entered with Enter) gets the orange one
+        private Control? focusedItem;
+        private Control? interactingItem;
+        private int comboStartIndex; // selection when a combo was entered, so Escape can revert it
+
+        private Control? previousFocus; // where the user was before Open
         private Point lastMousePos = new(int.MinValue, int.MinValue);
-        private static Control? pressedItem; // static: the press happens in one panel, the stray hover in another
-        private int comboStartIndex;
-        private static long clickQueuedAt = -1; // static: the stray focus can land in another panel
+
+        // static on purpose: the press happens in one panel, the stray hover/focus lands in another
+        private static Control? pressedItem;
+        private static long clickQueuedAt = -1;
+
+        private const string FocusSound = "sfx/click.opus";
+        private const float FocusSoundVolume = 0.1f;
+
+        // ---------- public surface ----------
 
         public event EventHandler? CloseRequested;
 
         // Default for this panel. Shows up in the designer's property grid.
         [DefaultValue(false)]
         public bool UseBackdrop { get; set; }
+
         // Opt-in: arrow keys jump to the nearest item in that direction (by screen position)
         // instead of walking the groups in order. For panels laid out as columns or cards.
         protected bool SpatialNavigation { get; set; }
-
-        public NavigablePanel()
-        {
-            DoubleBuffered = true;
-            BackgroundImageLayout = ImageLayout.Stretch;
-            Loc.Changed += OnLanguageChanged;
-        }
-
-        protected virtual void ApplyLanguage() { }
-        private void OnLanguageChanged(object? s, EventArgs e) => ApplyLanguage();
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) Loc.Changed -= OnLanguageChanged; // static event: unsubscribe or the panel leaks
-            base.Dispose(disposing);
-        }
 
         // backdrop: null = use the panel's UseBackdrop, true/false = force it for this call
         public void Open(Form host, bool? backdrop = null)
         {
             if (!Visible)
             {
-                previousFocus = GetLeaf(host);                 // remember where the user was
-                if (backdrop ?? UseBackdrop) CaptureBackdrop(host); // must happen before Visible = true
+                previousFocus = DeepActiveControl(host);                 // remember where the user was
+                if (backdrop ?? UseBackdrop) ShowBackdrop(host);         // must happen before Visible = true
                 Visible = true;
             }
             BringToFront();
@@ -64,45 +100,17 @@ namespace Rozwojowa_Uprawa.src.Framework
             previousFocus = null;
         }
 
-        private static Control? GetLeaf(ContainerControl container)
+        public void FocusFirst()
         {
-            Control? c = container;
-            while (c is ContainerControl cc && cc.ActiveControl != null) c = cc.ActiveControl;
-            return c == container ? null : c;
+            var items = VisibleItems();
+            if (items.Count > 0) FocusItem(EntryItem(items, items[0].Group));
         }
 
-        private void CaptureBackdrop(Form host)
-        {
-            var size = host.ClientSize;
+        // ---------- for derived panels ----------
 
-            // full-size capture is temporary, scaled copy is what we keep
-            using var full = new Bitmap(size.Width, size.Height);
-            using (var g = Graphics.FromImage(full))
-                g.CopyFromScreen(host.PointToScreen(Point.Empty), Point.Empty, size);
+        protected virtual void ApplyLanguage() { }
 
-            var small = new Bitmap(size.Width / 2, size.Height / 2);
-            using (var g = Graphics.FromImage(small))
-            {
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear;
-                g.DrawImage(full, 0, 0, small.Width, small.Height);
-
-                using var shade = new SolidBrush(Color.FromArgb(160, 0, 0, 0));
-                g.FillRectangle(shade, 0, 0, small.Width, small.Height);
-            }
-
-            BackgroundImage?.Dispose();
-            BackgroundImage = small; // Stretch layout scales it back up
-        }
-
-        protected override void OnVisibleChanged(EventArgs e)
-        {
-            base.OnVisibleChanged(e);
-            if (!Visible)
-            {
-                BackgroundImage?.Dispose();
-                BackgroundImage = null;
-            }
-        }
+        protected void RaiseCloseRequested() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
         // Safe to call again after the items changed: items that already have handlers are skipped.
         protected void SetGroups(params Control[][] newGroups)
@@ -111,41 +119,93 @@ namespace Rozwojowa_Uprawa.src.Framework
             foreach (var g in newGroups) groups.Add(g.ToList());
 
             foreach (var item in groups.SelectMany(g => g))
-            {
                 if (hookedItems.Add(item)) HookItem(item);
-            }
         }
+
+        // Optional: decides which item of a group gets focus when the user arrives from outside it
+        protected void SetGroupEntry(int groupIndex, Func<Control?> chooser) => entryChoosers[groupIndex] = chooser;
+
+        protected void FocusItem(Control item)
+        {
+            SetInteracting(null);
+
+            if (item.CanSelect) { item.Focus(); return; }
+
+            // containers (like the window-mode radio panel) hand focus to their checked radio, else the first selectable child
+            var inner = item.Controls.OfType<RadioButton>().FirstOrDefault(r => r.Checked)
+                     ?? item.Controls.Cast<Control>().FirstOrDefault(c => c.CanSelect);
+            inner?.Focus();
+        }
+
+        // ---------- lifecycle ----------
+
+        public NavigablePanel()
+        {
+            DoubleBuffered = true;
+            BackgroundImageLayout = ImageLayout.Stretch;
+            Loc.Changed += OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(object? s, EventArgs e) => ApplyLanguage();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) Loc.Changed -= OnLanguageChanged; // static event: unsubscribe or the panel leaks
+            base.Dispose(disposing);
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!Visible) ClearBackdrop();
+        }
+
+        // ---------- backdrop ----------
+
+        private void ShowBackdrop(Form host)
+        {
+            var shot = BackdropCapture.Create(host);
+            BackgroundImage?.Dispose();
+            BackgroundImage = shot; // Stretch layout scales it back up
+        }
+
+        private void ClearBackdrop()
+        {
+            BackgroundImage?.Dispose();
+            BackgroundImage = null;
+        }
+
+        // ---------- hooking items ----------
 
         private void HookItem(Control item)
         {
             item.Enter += (s, e) =>
             {
                 SetFocused(item);
-                // bring it into view if it sits inside a scrolling container
-                for (Control? p = item.Parent; p != null && p != this; p = p.Parent)
-                    if (p is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(item); break; }
+                ScrollIntoView(item);
             };
             item.Leave += (s, e) =>
             {
                 if (focusedItem == item) SetFocused(null);
                 if (interactingItem == item) SetInteracting(null);
             };
-            HookHover(item, item);
             if (item is ComboBox combo)
                 combo.DropDownClosed += (s, e) =>
                 {
-                    if (interactingItem == combo) SetInteracting(null);
+                    if (interactingItem == combo) SetInteracting(null); // closed by mouse or click-away
                 };
 
-            // Draw the frame on the item's parent, where the item's Bounds make sense
-            var parent = item.Parent;
-            if (parent != null && hookedParents.Add(parent))
-            {
-                parent.Paint += Parent_Paint;
-                parent.Disposed += (s, e) => hookedParents.Remove(parent);
-            }
-
+            HookHover(item, item);
+            HookFrame(item.Parent);
             item.Disposed += (s, e) => ForgetItem(item);
+        }
+
+        // Draw the focus frame on the item's parent, where the item's Bounds make sense
+        private void HookFrame(Control? parent)
+        {
+            if (parent == null || !hookedParents.Add(parent)) return;
+            parent.Paint += Parent_Paint;
+            parent.Disposed += (s, e) => hookedParents.Remove(parent);
         }
 
         // a removed control must not stay referenced, focused or "pressed"
@@ -157,28 +217,43 @@ namespace Rozwojowa_Uprawa.src.Framework
             if (pressedItem == item) pressedItem = null;
         }
 
-        // Optional: decides which item of a group gets focus when the user arrives from outside it
-        protected void SetGroupEntry(int groupIndex, Func<Control?> chooser) => entryChoosers[groupIndex] = chooser;
-
-        protected void RaiseCloseRequested() => CloseRequested?.Invoke(this, EventArgs.Empty);
-
-        public void FocusFirst()
+        // bring the item into view if it sits inside a scrolling container
+        private void ScrollIntoView(Control item)
         {
-            var items = Flatten();
-            if (items.Count > 0) FocusItem(EntryItem(items, items[0].Group));
+            for (Control? p = item.Parent; p != null && p != this; p = p.Parent)
+                if (p is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(item); break; }
         }
 
-        // ---------- visible focus ----------
+        // ---------- focus and interaction ----------
 
         private void SetFocused(Control? item)
         {
-            System.Diagnostics.Debug.WriteLine($"focus -> {item?.Name} ({item?.GetType().Name})");
+            Log($"focus -> {item?.Name} ({item?.GetType().Name})");
             if (item != null) QueueFocusClick();
             var old = focusedItem;
             focusedItem = item;
             old?.Parent?.Invalidate();
             item?.Parent?.Invalidate();
         }
+
+        // "Interacting" = the user pressed Enter on the item: arrows now edit it instead of moving focus.
+        private void SetInteracting(Control? item)
+        {
+            var old = interactingItem;
+            interactingItem = item; // assigned first: closing a combo fires DropDownClosed, which calls back in here
+
+            if (old is ComboBox oldCombo && oldCombo != item)
+                oldCombo.DroppedDown = false;
+
+            if (item is ComboBox combo)
+            {
+                comboStartIndex = combo.SelectedIndex;
+                combo.DroppedDown = true;
+            }
+
+            focusedItem?.Parent?.Invalidate();
+        }
+
         // Focus changes from one user action all happen inside the same event.
         // Queueing the click lets them share a single sound.
         private void QueueFocusClick()
@@ -192,26 +267,8 @@ namespace Rozwojowa_Uprawa.src.Framework
             BeginInvoke(() =>
             {
                 clickQueuedAt = -1;
-                Audio.Play(AudioBus.Sfx, "sfx/click.opus", 0.2f);
+                Audio.Play(AudioBus.Sfx, FocusSound, FocusSoundVolume);
             });
-        }
-        private void SetInteracting(Control? item)
-        {
-            var old = interactingItem;
-            interactingItem = item;
-            
-            if (old is ComboBox oldCombo && oldCombo != item)
-            {
-                oldCombo.DroppedDown = false;
-            }
-
-            if (item is ComboBox combo)
-            {
-                comboStartIndex = combo.SelectedIndex;
-                combo.DroppedDown = true;
-            }
-
-            focusedItem?.Parent?.Invalidate();
         }
 
         private void Parent_Paint(object? sender, PaintEventArgs e)
@@ -227,89 +284,7 @@ namespace Rozwojowa_Uprawa.src.Framework
             e.Graphics.DrawRectangle(pen, rect);
         }
 
-        // ---------- helpers ----------
-
-        private const int NotLinedUpPenalty = 10000; // any lined-up item beats any item that isn't
-
-        private static Point Center(Rectangle r) => new(r.Left + r.Width / 2, r.Top + r.Height / 2);
-
-        // Nearest item in the pressed direction.
-        //  - Items lined up with the current one win (same row for left/right, same column for up/down).
-        //  - If nothing is lined up, the nearest item by position is used instead.
-        private static Control? FindNeighbor(List<(int Group, Control Item)> items, Control from, Keys key)
-        {
-            bool vertical = key is Keys.Up or Keys.Down;
-            int sign = key is Keys.Down or Keys.Right ? 1 : -1;
-            var a = from.RectangleToScreen(from.ClientRectangle);
-
-            Control? best = null;
-            int bestScore = int.MaxValue;
-            int bestAcross = int.MaxValue;
-
-            foreach (var (_, item) in items)
-            {
-                if (item == from) continue;
-                var b = item.RectangleToScreen(item.ClientRectangle);
-
-                // along = distance in the pressed direction, across = how far off to the side
-                int along, across;
-                if (vertical)
-                {
-                    along = Center(b).Y - Center(a).Y;
-                    across = Math.Abs(Center(b).X - Center(a).X);
-                }
-                else
-                {
-                    along = Center(b).X - Center(a).X;
-                    across = Math.Abs(Center(b).Y - Center(a).Y);
-                }
-                along *= sign;
-                if (along <= 0) continue; // not in that direction
-
-                bool sameColumn = a.Left < b.Right && b.Left < a.Right;
-                bool sameRow = a.Top < b.Bottom && b.Top < a.Bottom;
-                bool lined = vertical ? sameColumn : sameRow;
-
-                // an item above or below us belongs to up/down, never to left/right
-                if (!vertical && sameColumn) continue;
-
-                int score;
-                if (lined) score = along;
-                else if (vertical) score = NotLinedUpPenalty + along + across;
-                else score = NotLinedUpPenalty + along * 3 + across; // weigh distance more, so the next card beats the one after it
-
-                // on a tie, the item closer sideways wins (otherwise the first in the list would)
-                if (score < bestScore || (score == bestScore && across < bestAcross))
-                {
-                    bestScore = score;
-                    bestAcross = across;
-                    best = item;
-                }
-            }
-            return best;
-        }
-
-        private List<(int Group, Control Item)> Flatten() =>
-            groups.SelectMany((g, gi) => g.Where(c => c.Enabled && c.Visible).Select(c => (gi, c)))
-                  .ToList();
-
-        private Control EntryItem(List<(int Group, Control Item)> items, int group)
-        {
-            if (entryChoosers.TryGetValue(group, out var chooser))
-            {
-                var preferred = chooser();
-                if (preferred != null && items.Any(x => x.Group == group && x.Item == preferred))
-                    return preferred; // only if it is currently enabled and visible
-            }
-            return items.First(x => x.Group == group).Item; // default: first item of the group
-        }
-
-        // A group is a "row" when its items sit side by side (same Top)
-        private static bool IsRow(List<(int Group, Control Item)> items, int group)
-        {
-            var g = items.Where(x => x.Group == group).ToList();
-            return g.Count > 1 && g.All(x => x.Item.Top == g[0].Item.Top);
-        }
+        // ---------- mouse ----------
 
         private void HookHover(Control control, Control item)
         {
@@ -328,145 +303,206 @@ namespace Rozwojowa_Uprawa.src.Framework
         private void Hover(Control item)
         {
             var pos = Cursor.Position;
-            if (pos == lastMousePos) return;
+            if (pos == lastMousePos) return; // only real movement, not events caused by layout or scrolling
             lastMousePos = pos;
 
             if (Control.MouseButtons != MouseButtons.None) return;
             if (!item.Enabled || !item.Visible) return;
-            if (groups.SelectMany(g => g).OfType<ComboBox>().Any(c => c.DroppedDown)) return;
+            if (AnyComboOpen()) return;
 
             // the button that was just clicked is ignored until the cursor leaves it
             if (item == pressedItem) return;
             pressedItem = null; // hovering anything else ends the exemption
 
-            var items = Flatten();
-            int i = CurrentIndex(items);
-            if (i >= 0 && items[i].Item == item) return; // already focused, no blip
-
+            if (HasFocus(item)) return; // already focused, no blip
             FocusItem(item);
         }
 
-        private Control? GetFocusedControl()
+        private bool AnyComboOpen() =>
+            groups.SelectMany(g => g).OfType<ComboBox>().Any(c => c.DroppedDown);
+
+        // ---------- looking things up ----------
+
+        // The deepest control that has focus inside a container, or null
+        private static Control? DeepActiveControl(ContainerControl container)
         {
-            Control? c = ActiveControl;
+            Control? c = container.ActiveControl;
             while (c is ContainerControl cc && cc.ActiveControl != null) c = cc.ActiveControl;
             return c;
         }
 
-        private int CurrentIndex(List<(int Group, Control Item)> items)
+        // an item "has focus" when it, or something inside it (a radio in a panel), does
+        private bool HasFocus(Control item)
         {
-            var focused = GetFocusedControl();
-            if (focused == null) return -1;
-            return items.FindIndex(x => x.Item == focused || x.Item.Contains(focused));
+            var focused = DeepActiveControl(this);
+            return focused != null && (focused == item || item.Contains(focused));
         }
 
-        protected void FocusItem(Control item)
+        private List<NavItem> VisibleItems() =>
+            groups.SelectMany((g, gi) => g.Where(c => c.Enabled && c.Visible).Select(c => new NavItem(gi, c)))
+                  .ToList();
+
+        private Nav Snapshot()
         {
-            SetInteracting(null);
+            var items = VisibleItems();
+            var focused = DeepActiveControl(this);
+            var index = -1;
 
-            if (item.CanSelect) { item.Focus(); return; }
+            if (focused is not null) index = items.FindIndex(x => x.Control == focused || x.Control.Contains(focused));
 
-            var inner = item.Controls.OfType<RadioButton>().FirstOrDefault(r => r.Checked)
-                     ?? item.Controls.Cast<Control>().FirstOrDefault(c => c.CanSelect);
-            inner?.Focus();
+            return new Nav(items, index);
         }
 
-        // ---------- key handling ----------
+        private Control EntryItem(List<NavItem> items, int group)
+        {
+            if (entryChoosers.TryGetValue(group, out var chooser))
+            {
+                var preferred = chooser();
+                if (preferred != null && items.Any(x => x.Group == group && x.Control == preferred))
+                    return preferred; // only if it is currently enabled and visible
+            }
+            return items.First(x => x.Group == group).Control; // default: first item of the group
+        }
+
+        // ---------- keys ----------
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            var items = Flatten();
-            int i = CurrentIndex(items);
-            System.Diagnostics.Debug.WriteLine($"key {keyData}, index {i}, items {items.Count}");
-            if (i < 0) return base.ProcessCmdKey(ref msg, keyData);
+            var nav = Snapshot();
+            Log($"key {keyData}, index {nav.Index}, items {nav.Items.Count}");
+            if (nav.Index < 0) return RecoverFocus(keyData) || base.ProcessCmdKey(ref msg, keyData);
 
-            var current = items[i].Item;
-            int group = items[i].Group;
-            bool interacting = interactingItem != null;
-            var groupIds = items.Select(x => x.Group).Distinct().ToList();
-            if (SpatialNavigation && !interacting && keyData is (Keys.Up or Keys.Down or Keys.Left or Keys.Right))
+            switch (HandleKey(nav, keyData))
             {
-                var target = FindNeighbor(items, current, keyData);
-                if (target != null) FocusItem(target);
-                return true;
+                case KeyResult.Consumed: return true;
+                case KeyResult.PassToControl: return false;
+                default: return base.ProcessCmdKey(ref msg, keyData);
             }
-            switch (keyData)
-            {
-                case Keys.Enter:
-                    if (current is Button button) { button.PerformClick(); return true; }
-                    if (current is CheckBox cb) { cb.Checked = !cb.Checked; return true; }
-
-                    SetInteracting(interacting ? null : current);
-                    return true;
-
-                case Keys.Escape:
-                    if (interacting) {
-                        if (interactingItem is ComboBox c) c.SelectedIndex = comboStartIndex;
-                        SetInteracting(null); 
-                        return true; 
-                    }
-
-                    int lastGroup = groupIds[^1];
-                    if (group == lastGroup) RaiseCloseRequested();
-                    else FocusItem(EntryItem(items, lastGroup));
-                    return true;
-
-                case Keys.Tab:
-                case Keys.Tab | Keys.Shift:
-                    {
-                        int step = keyData.HasFlag(Keys.Shift) ? -1 : 1;
-                        int next = (groupIds.IndexOf(group) + step + groupIds.Count) % groupIds.Count;
-                        FocusItem(EntryItem(items, groupIds[next]));
-                        return true;
-                    }
-
-                case Keys.Up:
-                case Keys.Down:
-                    {
-                        if (interacting) return false;
-                        int dir = keyData == Keys.Up ? -1 : 1;
-
-                        int target;
-                        if (IsRow(items, group))
-                        {
-                            // a row is one step: leave it entirely
-                            int first = items.FindIndex(x => x.Group == group);
-                            int last = items.FindLastIndex(x => x.Group == group);
-                            target = dir < 0 ? first - 1 : last + 1;
-                        }
-                        else target = i + dir;
-
-                        if (target >= 0 && target < items.Count)
-                        {
-                            var t = items[target];
-
-                            if (t.Group == group)
-                                FocusItem(t.Item);                          // same group: just move
-                            else if (dir > 0 || IsRow(items, t.Group))
-                                FocusItem(EntryItem(items, t.Group));       // going down, or into a row: group's entry rule
-                            else
-                                FocusItem(t.Item);                          // going up into a list: its last item
-                        }
-                        return true;
-                    }
-
-                case Keys.Left:
-                case Keys.Right:
-                    {
-                        if (interacting) return false;
-
-                        // only rows move sideways; elsewhere the key is swallowed so it can't change values
-                        if (IsRow(items, group))
-                        {
-                            int side = i + (keyData == Keys.Left ? -1 : 1);
-                            if (side >= 0 && side < items.Count && items[side].Group == group)
-                                FocusItem(items[side].Item);
-                        }
-                        return true;
-                    }
-            }
-
-            return base.ProcessCmdKey(ref msg, keyData);
         }
+
+        private KeyResult HandleKey(Nav nav, Keys key)
+        {
+            if (SpatialNavigation && interactingItem == null && IsArrow(key))
+                return OnSpatialArrow(nav, key);
+
+            switch (key)
+            {
+                case Keys.Enter: return OnEnter(nav);
+                case Keys.Escape: return OnEscape(nav);
+                case Keys.Tab:
+                case Keys.Tab | Keys.Shift: return OnTab(nav, key);
+                case Keys.Up:
+                case Keys.Down: return OnUpDown(nav, key);
+                case Keys.Left:
+                case Keys.Right: return OnLeftRight(nav, key);
+                default: return KeyResult.Ignored;
+            }
+        }
+
+        private static bool IsArrow(Keys key) => key is Keys.Up or Keys.Down or Keys.Left or Keys.Right;
+
+        // Focus is inside this panel but not on any of its items (the focused item got disabled, hidden or removed).
+        // The first navigation key puts focus back instead of doing nothing. It never acts on the item it lands on,
+        // so mashing Enter or Escape can't press a button the player didn't see.
+        private bool RecoverFocus(Keys key)
+        {
+            bool navKey = IsArrow(key) || key is Keys.Tab or Keys.Enter or Keys.Escape || key == (Keys.Tab | Keys.Shift);
+            if (!navKey || VisibleItems().Count == 0) return false;
+
+            FocusFirst();
+            return true;
+        }
+
+        private KeyResult OnSpatialArrow(Nav nav, Keys key)
+        {
+            var target = SpatialFinder.FindNeighbor(nav.Items.Select(x => x.Control), nav.Current.Control, key);
+            if (target != null) FocusItem(target);
+            return KeyResult.Consumed;
+        }
+
+        private KeyResult OnEnter(Nav nav)
+        {
+            switch (nav.Current.Control)
+            {
+                case Button button:
+                    button.PerformClick();
+                    break;
+                case CheckBox checkBox: // nothing for arrows to adjust, so toggle instead of "entering"
+                    checkBox.Checked = !checkBox.Checked;
+                    break;
+                default: // trackbar, combo, radio panel: enter it, or leave it if already inside
+                    SetInteracting(interactingItem != null ? null : nav.Current.Control);
+                    break;
+            }
+            return KeyResult.Consumed;
+        }
+
+        private KeyResult OnEscape(Nav nav)
+        {
+            if (interactingItem != null)
+            {
+                if (interactingItem is ComboBox combo) combo.SelectedIndex = comboStartIndex; // cancel the pick
+                SetInteracting(null);
+                return KeyResult.Consumed;
+            }
+
+            int lastGroup = nav.GroupIds()[^1];
+            if (nav.Group == lastGroup) RaiseCloseRequested();
+            else FocusItem(EntryItem(nav.Items, lastGroup));
+            return KeyResult.Consumed;
+        }
+
+        private KeyResult OnTab(Nav nav, Keys key)
+        {
+            var ids = nav.GroupIds();
+            int step = key.HasFlag(Keys.Shift) ? -1 : 1;
+            int next = (ids.IndexOf(nav.Group) + step + ids.Count) % ids.Count;
+            FocusItem(EntryItem(nav.Items, ids[next]));
+            return KeyResult.Consumed;
+        }
+
+        private KeyResult OnUpDown(Nav nav, Keys key)
+        {
+            if (interactingItem != null) return KeyResult.PassToControl;
+
+            int dir = key == Keys.Up ? -1 : 1;
+            int group = nav.Group;
+
+            // a row is one step: leave it entirely
+            int target = (nav.Index + dir);
+            if (nav.IsRow(group)) { target = (dir < 0) ? (nav.FirstIndexOf(group) - 1) : (nav.LastIndexOf(group) + 1); }
+
+            if (target >= 0 && target < nav.Items.Count)
+            {
+                var t = nav.Items[target];
+
+                if (t.Group == group)
+                    FocusItem(t.Control);                       // same group: just move
+                else if (dir > 0 || nav.IsRow(t.Group))
+                    FocusItem(EntryItem(nav.Items, t.Group));   // going down, or into a row: group's entry rule
+                else
+                    FocusItem(t.Control);                       // going up into a list: its last item
+            }
+            return KeyResult.Consumed;
+        }
+
+        private KeyResult OnLeftRight(Nav nav, Keys key)
+        {
+            if (interactingItem != null) return KeyResult.PassToControl;
+
+            // only rows move sideways; elsewhere the key is swallowed so it can't change values
+            if (nav.IsRow(nav.Group))
+            {
+                int side = nav.Index + (key == Keys.Left ? -1 : 1);
+                if (side >= 0 && side < nav.Items.Count && nav.Items[side].Group == nav.Group)
+                    FocusItem(nav.Items[side].Control);
+            }
+            return KeyResult.Consumed;
+        }
+
+        // ---------- debugging ----------
+
+        [Conditional("DEBUG")]
+        private static void Log(string message) => Debug.WriteLine($"[nav] {message}");
     }
 }

@@ -14,6 +14,7 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
+            RespectNullableAnnotations = true,
             WriteIndented = true,
             Converters = { new JsonStringEnumConverter() }
         };
@@ -130,8 +131,7 @@ namespace Rozwojowa_Uprawa.src.Framework
             {
                 var entry = GetLatest(slot);
 
-                if (entry is not null &&
-                    (latest is null || entry.SavedAt > latest.SavedAt))
+                if (entry is not null && (latest is null || entry.SavedAt > latest.SavedAt))
                 {
                     latest = entry;
                 }

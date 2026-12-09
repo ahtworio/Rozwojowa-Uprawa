@@ -27,13 +27,21 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         public static IEnumerable<string> Available()
         {
-            var list = Directory.Exists(Dir)
-                ? Directory.GetDirectories(Dir)
-                    .Select(d => Path.GetFileName(d)!)
-                    .Where(n => !n.StartsWith('_'))   // _template etc. are hidden
-                    .ToList()
-                : new List<string>();
-            if (list.Count == 0) list.Add(DefaultCode); // the picker is never empty
+            var list = new List<string>();
+            var dirList = Directory.GetDirectories(Dir);
+            if (Directory.Exists(Dir))
+            {
+                //this is for hiding the template file
+                foreach (var directory in dirList)
+                {
+                    var name = Path.GetFileName(directory)!;
+                    if (!name.StartsWith('_'))
+                        list.Add(name);
+                }
+            }
+
+            if (list.Count == 0) list.Add(DefaultCode); // The picker is never empty.
+
             return list;
         }
 

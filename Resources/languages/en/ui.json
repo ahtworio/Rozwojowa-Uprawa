@@ -58,7 +58,7 @@
           "delete": "Delete",
           "saves": "Saves",
           "continue": "Continue",
-          "info": "{0}\n{1:g}\nDay {2}"
+          "info": "{0}\n{1}\nDay {2}"
         },
         "saves": {
           "title": "Slot {0} - Saves",
@@ -78,6 +78,9 @@
             "yes": "Yes",
             "no": "No"
         },
-        "deleteSlot": { "message": "Delete slot {0} and all its saves?" }
+        "deleteSlot": {
+            "title": "Warning",
+            "message": "Delete slot {0} and all its saves?"
+        }
     }
 }

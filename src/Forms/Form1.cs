@@ -5,14 +5,16 @@ namespace Rozwojowa_Uprawa
 {
     public partial class Form1 : Form
     {
-        private readonly WindowSettings windowSettings = WindowSettings.Load();
+        private readonly WindowSettings windowSettings;
         private readonly SettingsPanel settingsPanel = new();
         private readonly ConfirmPanel confirmPanel = new();
         private readonly MainMenuPanel mainMenuPanel = new();
         private readonly AboutPanel aboutPanel = new();
         private readonly SaveSlotsPanel slotsPanel = new();
-        public Form1()
+        public Form1(WindowSettings settings)
         {
+            windowSettings = settings;
+            
             //form init
             InitializeComponent();
             Audio.Init();
@@ -55,14 +57,22 @@ namespace Rozwojowa_Uprawa
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
             mainMenuPanel.AboutClicked += (s, e) => OpenAbout();
             mainMenuPanel.StartClicked += (s, e) => OpenSlots();
-            mainMenuPanel.CloseRequested += (s, e) => Confirm(Loc.Get("dialog.quitGame.message"), Close);
+            mainMenuPanel.ContinueClicked += (s, e) =>
+            {
+                if (SaveManager.GetLatestOverall() is { } latest) StartGame(latest);
+            };
+            mainMenuPanel.CloseRequested += (s, e) => Confirm(Loc.Get("dialog.quitGame.title"),Loc.Get("dialog.quitGame.message"), Close);
             Controls.Add(mainMenuPanel);
             mainMenuPanel.SendToBack();
 
             //slots panel construction
             slotsPanel.UseBackdrop = true;   // dims the menu behind it, like the confirm popup
             slotsPanel.Visible = false;
-            slotsPanel.CloseRequested += (s, e) => slotsPanel.Dismiss();
+            slotsPanel.CloseRequested += (s, e) =>
+            {
+                slotsPanel.Dismiss();
+                mainMenuPanel.setContinueEnabled();
+            };
             slotsPanel.StartNewGameRequested += (s, slot) =>
             {
                 // a slot only counts as used after its first save, so a new game writes one right away
@@ -70,7 +80,7 @@ namespace Rozwojowa_Uprawa
                 slotsPanel.ReloadAll();
             };
             slotsPanel.DeleteSlotRequested += (s, slot) =>
-                Confirm(Loc.Format("dialog.deleteSlot.message", slot), () =>
+                Confirm(Loc.Get("dialog.deleteSlot.title"),Loc.Format("dialog.deleteSlot.message", slot), () =>
                 {
                     SaveManager.DeleteSlot(slot);
                     slotsPanel.ReloadAll();
@@ -104,16 +114,20 @@ namespace Rozwojowa_Uprawa
         private void Form1_Load(object sender, EventArgs e)
         {
             windowSettings.ApplyTo(this); // starting state
+            mainMenuPanel.setContinueEnabled();
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
             _=Audio.PlayMusicAsync("music/menu.opus");
         }
 
-        private void Confirm(string message, Action onYes)
+        private void Confirm(string title, string message, Action onYes)
         {
-            confirmPanel.Ask(message, onYes);
+            confirmPanel.Ask(title, message, onYes);
             confirmPanel.Open(this);
         }
-
+        private void StartGame(SaveEntry entry)
+        {
+            System.Diagnostics.Debug.WriteLine($"Start: {entry.Name}, day {entry.Data.Day}");
+        }
         private void OpenSettings()
         {
             if (settingsPanel.Visible) { settingsPanel.Dismiss(); return; }

@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 namespace Rozwojowa_Uprawa.src.Framework
 {
     // Disk layout:
-    //   %AppData%/Rozwojowa-Uprawa/saves/slot_1/20261202_153000_123.json   <- one save entry
-    //                                         /20261202_160500_456.json
+    //   %AppData%/Rozwojowa-Uprawa/saves/slot_1/20261202_153000_123_a1b2c3.json   <- one save entry
+    //                                         /20261202_153000_456_a1b2c3.json
     //                                   slot_2/...
     public static class SaveManager
     {
@@ -38,21 +38,23 @@ namespace Rozwojowa_Uprawa.src.Framework
             var dir = SlotDir(slot);
             Directory.CreateDirectory(dir);
 
+            var now = DateTime.UtcNow;                              // captured once: timestamp and file name agree
+            var unique = Guid.NewGuid().ToString("N")[..6];         // keeps two saves from the same millisecond apart
             var entry = new SaveEntry
             {
                 Kind = kind,
                 Name = name,
-                SavedAt = DateTime.Now,
+                SavedAt = now,
                 Data = data,
                 Slot = slot,
-                FilePath = Path.Combine(dir, $"{DateTime.Now:yyyyMMdd_HHmmss_fff}.json")
+                FilePath = Path.Combine(dir, $"{now:yyyyMMdd_HHmmss_fff}_{unique}.json")
             };
 
             // Write to a temp file first, then move it into place.
-            // If the game crashes mid-write, the real file is never half-written.
+            // overwrite: false, so an impossible collision fails loudly instead of eating a save.
             var temp = entry.FilePath + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(entry, JsonOptions));
-            File.Move(temp, entry.FilePath, overwrite: true);
+            File.Move(temp, entry.FilePath, overwrite: false);
             return entry;
         }
 
@@ -80,24 +82,63 @@ namespace Rozwojowa_Uprawa.src.Framework
         public static List<SaveEntry> ListEntries(int slot)
         {
             var dir = SlotDir(slot);
-            if (!Directory.Exists(dir)) return new List<SaveEntry>();
+            if (!Directory.Exists(dir))
+                return new List<SaveEntry>();
 
-            return Directory.GetFiles(dir, "*.json")
-                .Select(path => TryRead(path, slot))
-                .OfType<SaveEntry>() // drops the nulls
-                .OrderByDescending(e => e.SavedAt)
-                .ToList();
+            var entries = new List<SaveEntry>();
+            var files = Directory.GetFiles(dir, "*.json");
+
+            foreach (var path in files)
+            {
+                var entry = TryRead(path, slot);
+                if (entry is not null)
+                    entries.Add(entry);
+            }
+
+            entries.Sort((a, b) => b.SavedAt.CompareTo(a.SavedAt));
+            return entries;
         }
 
-        public static SaveEntry? GetLatest(int slot) => ListEntries(slot).FirstOrDefault();
+        // File names start with a timestamp, so the newest file sorts last.
+        // Parse from the newest and stop at the first one that is readable.
+        public static SaveEntry? GetLatest(int slot)
+        {
+            var dir = SlotDir(slot);
+            if (!Directory.Exists(dir))
+                return null;
+
+            var files = Directory.GetFiles(dir, "*.json");
+            Array.Sort(files, StringComparer.Ordinal);
+            Array.Reverse(files);
+
+            foreach (var path in files)
+            {
+                var entry = TryRead(path, slot);
+                if (entry is not null)
+                    return entry;
+            }
+
+            return null;
+        }
 
         // Newest entry across all slots - for a "Continue" button
-        public static SaveEntry? GetLatestOverall() =>
-            Enumerable.Range(1, SlotCount)
-                .Select(GetLatest)
-                .OfType<SaveEntry>()
-                .OrderByDescending(e => e.SavedAt)
-                .FirstOrDefault();
+        public static SaveEntry? GetLatestOverall()
+        {
+            SaveEntry? latest = null;
+
+            for (var slot = 1; slot <= SlotCount; slot++)
+            {
+                var entry = GetLatest(slot);
+
+                if (entry is not null &&
+                    (latest is null || entry.SavedAt > latest.SavedAt))
+                {
+                    latest = entry;
+                }
+            }
+
+            return latest;
+        }
 
         public static bool SlotIsEmpty(int slot) => GetLatest(slot) == null;
 
@@ -110,7 +151,8 @@ namespace Rozwojowa_Uprawa.src.Framework
 
                 // saved by a newer version of the game: we can't know what's in it
                 if (entry.Version > CurrentVersion) return null;
-
+                if (!IsUsable(entry)) return null;
+                entry.SavedAt = entry.SavedAt.ToUniversalTime(); // one clock for sorting, whatever the file says
                 entry = Migrate(entry);
                 entry.FilePath = path;
                 entry.Slot = slot;
@@ -122,7 +164,16 @@ namespace Rozwojowa_Uprawa.src.Framework
                 return null;
             }
         }
-
+        // The serializer accepts "Data": null even though the property is not nullable, and a missing
+        // "SavedAt" would silently become "now". Repair what is harmless, reject what is not.
+        private static bool IsUsable(SaveEntry entry)
+        {
+            if (entry.Data == null) return false;          // nothing to load
+            if (entry.SavedAt == default) return false;    // can't be ordered, so it can't be trusted
+            entry.Name ??= "";
+            entry.Data.Inventory ??= new();
+            return true;
+        }
         // Upgrades old saves step by step. Add a block here whenever you bump CurrentVersion.
         private static SaveEntry Migrate(SaveEntry entry)
         {

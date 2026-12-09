@@ -1,4 +1,5 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using System.Configuration;
 
 namespace Rozwojowa_Uprawa
 {
@@ -60,6 +61,17 @@ namespace Rozwojowa_Uprawa
         }
 
         public static WindowSettings Load()
+        {
+            try { return ReadSaved(); }
+            catch (ConfigurationErrorsException ex)
+            {
+                // corrupted user.config: start with defaults instead of not starting at all
+                System.Diagnostics.Debug.WriteLine($"Bad settings file: {ex.Message}");
+                return new WindowSettings();
+            }
+        }
+
+        public static WindowSettings ReadSaved()
         {
             var saved = Properties.Settings.Default;
             var result = new WindowSettings();

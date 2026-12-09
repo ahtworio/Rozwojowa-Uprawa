@@ -58,7 +58,7 @@
           "delete": "Usuń",
           "saves": "Zapisy",
           "continue": "Kontynuuj",
-          "info": "{0}\n{1:g}\nDzień {2}"
+          "info": "{0}\n{1}\nDzień {2}"
         },
         "saves": {
           "title": "Slot {0} - Zapisy",
@@ -73,11 +73,14 @@
 
     "dialog": {
         "quitGame":{
-            "title": "Ostrzeżenie",
-            "message": "Czy napewno chcesz opuścić Grę",
+            "title": "Informacja",
+            "message": "Czy napewno chcesz opuścić grę?",
             "yes": "Tak",
             "no": "Nie"
         },
-        "deleteSlot": { "message": "Usunąć slot {0} i wszystkie jego zapisy?" }
+        "deleteSlot": {
+            "title": "Ostrzeżenie",
+            "message": "Usunąć slot {0} i wszystkie jego zapisy?"
+        }
     }
 }

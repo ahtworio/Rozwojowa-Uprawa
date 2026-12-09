@@ -58,7 +58,7 @@
           "delete": "TRANSLATE ME.ui.58",
           "saves": "TRANSLATE ME.ui.59",
           "continue": "TRANSLATE ME.ui.60",
-          "info": "{0}\n{1:g}\nTRANSLATE ME.ui.61 {2}"
+          "info": "{0}\n{1}\nTRANSLATE ME.ui.61 {2}"
         },
         "saves": {
           "title": "TRANSLATE {0} - ME.ui.64",
@@ -78,6 +78,9 @@
             "yes": "TRANSLATE ME.ui.78",
             "no": "TRANSLATE ME.ui.79"
         },
-        "deleteSlot": { "message": "TRANSLATE {0} ME.ui.81" }
+        "deleteSlot": {
+            "title":"TRANSLATE ME.ui.82",
+            "message": "TRANSLATE {0} ME.ui.83"
+        }
     }
 }

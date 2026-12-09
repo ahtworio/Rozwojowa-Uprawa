@@ -1,4 +1,4 @@
-﻿namespace Rozwojowa_Uprawa
+﻿namespace Rozwojowa_Uprawa.src.Panels
 {
     partial class MainMenuPanel
     {

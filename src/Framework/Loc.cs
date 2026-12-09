@@ -94,6 +94,9 @@ namespace Rozwojowa_Uprawa.src.Framework
             }
             return Get(key);
         }
+        // General date and time in the game language's format (the same one Format uses)
+        // Loc.cs
+        public static string Date(DateTime value) => value.ToLocalTime().ToString("g", culture);
 
         public static string Plural(string key, int n)
         {

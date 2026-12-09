@@ -7,7 +7,10 @@ namespace Rozwojowa_Uprawa.src.Panels
     // The full-screen slot picker: three cards side by side plus a Return button
     public class SaveSlotsPanel : NavigablePanel
     {
-        private const int CardGap = 30;
+        private const int SideMargin = 10;
+        private const int CardGap = 20;
+        private const int MinCardWidth = 200;   // below this the views might run into issues
+        private const int BottomStrip = 80;     // room for the Return button
 
         private readonly GameSlotCard[] cards = new GameSlotCard[SaveManager.SlotCount];
         private readonly Button button_Return = new();
@@ -81,25 +84,36 @@ namespace Rozwojowa_Uprawa.src.Panels
 
             // one group per section, Return last (Tab cycles the groups, Esc goes to the last one)
             SetGroups(sections.Select(s => s.Items)
-                              .Append(new Control[] { button_Return })
+                              .Append( [ button_Return ] )
                               .ToArray());
 
             for (int i = 0; i < sections.Count; i++)
                 SetGroupEntry(i, sections[i].Entry ?? (() => null));
         }
 
-        // cards centered as one group, Return in the bottom-left corner
+        // cards fill the width up to their design size, centered as one group, Return in the bottom-left corner
         private void LayoutContents()
         {
             if (cards[0] == null) return; // resize can fire before the constructor finished
 
-            int cardWidth = cards[0].Width;
-            int total = cards.Length * cardWidth + (cards.Length - 1) * CardGap;
+            var design = GameSlotCard.maxSize;
+            int gaps = (cards.Length - 1) * CardGap;
+
+            int fitWidth = (Width - 2 * SideMargin - gaps) / cards.Length;
+            int fitHeight = Height - BottomStrip - SideMargin;
+            var size = new Size(Math.Clamp(fitWidth, MinCardWidth, design.Width),
+                                Math.Min(design.Height, fitHeight));
+
+            int total = cards.Length * size.Width + gaps;
             int left = (Width - total) / 2;
-            int top = (Height - cards[0].Height) / 2;
+            // centered when there is room, otherwise pushed up so the cards stay clear of the Return strip
+            int top = Math.Min((Height - size.Height) / 2, Height - BottomStrip - size.Height);
 
             for (int i = 0; i < cards.Length; i++)
-                cards[i].Location = new Point(left + i * (cardWidth + CardGap), top);
+            {
+                cards[i].Size = size;
+                cards[i].Location = new Point(left + i * (size.Width + CardGap), top);
+            }
 
             button_Return.Location = new Point(20, Height - button_Return.Height - 20);
         }

@@ -9,11 +9,11 @@ namespace Rozwojowa_Uprawa.src.Panels
         public event EventHandler? SavesClicked;
         public event EventHandler? ContinueClicked;
 
-        public IEnumerable<NavSection> Sections => new[]
-        {
+        public IEnumerable<NavSection> Sections =>
+        [
             // Tab lands on Continue; Delete is only reachable with the arrow keys
-            new NavSection(new Control[] { button_DeleteSlot, button_Saves, button_Continue },() => button_Continue)
-        };
+            new NavSection([button_DeleteSlot, button_Saves, button_Continue],() => button_Continue)
+        ];
         public Control DefaultItem => button_Continue; // not Delete, so Enter spam can't wipe a slot
 
         public GameSlot_View_Overview()
@@ -28,13 +28,17 @@ namespace Rozwojowa_Uprawa.src.Panels
             button_Continue.Text = Loc.Get("slots.overview.continue");
             ShowInfo(shown);
         }
-        
+
         public void ShowInfo(SaveEntry? entry)
         {
             shown = entry;
-            label_SaveData.Text = entry == null
-                ? ""
-                : Loc.Format("slots.overview.info", entry.Name, entry.SavedAt, entry.Data.Day);
+            if (entry == null)
+            {
+                label_SaveData.Text = "";
+                return;
+            }
+
+            label_SaveData.Text = Loc.Format("slots.overview.info", entry.Name, Loc.Date(entry.SavedAt), entry.Data.Day);
         }
         private void btnDelete_Click(object sender, EventArgs e) => DeleteClicked?.Invoke(this, EventArgs.Empty);
         private void btnSaves_Click(object sender, EventArgs e) => SavesClicked?.Invoke(this, EventArgs.Empty);

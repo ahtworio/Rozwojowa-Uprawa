@@ -12,7 +12,7 @@ using Rozwojowa_Uprawa.src.Framework;
  * as well as shoutouts and thank yous
  * with the line to the player themselves at the end 
  */
-namespace Rozwojowa_Uprawa
+namespace Rozwojowa_Uprawa.src.Panels
 {
     public class AboutPanel : NavigablePanel
     {
@@ -21,7 +21,7 @@ namespace Rozwojowa_Uprawa
         // add or remove links here, the rest builds itself
         private static readonly LinkItem[] Links =
         {
-            new("about.links.itch",   "https://your-name.itch.io/rozwojowa-uprawa"),
+            
             new("about.links.github", "https://github.com/ahtworio/Rozwojowa-Uprawa"),
         };
 
@@ -102,7 +102,7 @@ namespace Rozwojowa_Uprawa
 
             SetGroups(
                 linkButtons.Select(x => (Control)x.Button).ToArray(), // group 0: links, one list
-                [button_Return]  //this shit was proposed to me by the IDE... what how does it work?? // last group: Return
+                [button_Return]  // last group: Return
             );
             ApplyLanguage();
         }

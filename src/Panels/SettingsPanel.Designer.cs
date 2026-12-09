@@ -1,4 +1,4 @@
-﻿namespace Rozwojowa_Uprawa
+﻿namespace Rozwojowa_Uprawa.src.Panels
 {
     partial class SettingsPanel
     {
@@ -30,9 +30,9 @@
         {
             label_WindowMode = new Label();
             groupBox_WindowSettings = new GroupBox();
-            panel_WindowModes = new Panel();
-            radio_WMode_Fullscreen = new RadioButton();
+            panel_WindowModes = new FlowLayoutPanel();
             radio_WMode_Windowed = new RadioButton();
+            radio_WMode_Fullscreen = new RadioButton();
             label_WindowSizes = new Label();
             comboBox_WindowSizes = new ComboBox();
             button_Apply = new Button();
@@ -92,36 +92,40 @@
             // 
             // panel_WindowModes
             // 
-            panel_WindowModes.Controls.Add(radio_WMode_Fullscreen);
             panel_WindowModes.Controls.Add(radio_WMode_Windowed);
-            panel_WindowModes.Location = new Point(97, 19);
+            panel_WindowModes.Controls.Add(radio_WMode_Fullscreen);
+            panel_WindowModes.FlowDirection = FlowDirection.RightToLeft;
+            panel_WindowModes.Location = new Point(118, 19);
+            panel_WindowModes.Margin = new Padding(3, 3, 0, 3);
             panel_WindowModes.Name = "panel_WindowModes";
-            panel_WindowModes.Size = new Size(156, 31);
-            panel_WindowModes.TabIndex = 1;
-            // 
-            // radio_WMode_Fullscreen
-            // 
-            radio_WMode_Fullscreen.Appearance = Appearance.Button;
-            radio_WMode_Fullscreen.AutoSize = true;
-            radio_WMode_Fullscreen.Location = new Point(3, 3);
-            radio_WMode_Fullscreen.Name = "radio_WMode_Fullscreen";
-            radio_WMode_Fullscreen.Size = new Size(70, 25);
-            radio_WMode_Fullscreen.TabIndex = 3;
-            radio_WMode_Fullscreen.TabStop = true;
-            radio_WMode_Fullscreen.Text = "Fullscreen";
-            radio_WMode_Fullscreen.UseVisualStyleBackColor = true;
+            panel_WindowModes.Size = new Size(170, 31);
+            panel_WindowModes.TabIndex = 5;
+            panel_WindowModes.WrapContents = false;
             // 
             // radio_WMode_Windowed
             // 
             radio_WMode_Windowed.Appearance = Appearance.Button;
             radio_WMode_Windowed.AutoSize = true;
-            radio_WMode_Windowed.Location = new Point(79, 3);
+            radio_WMode_Windowed.Location = new Point(96, 3);
+            radio_WMode_Windowed.Margin = new Padding(3, 3, 0, 3);
             radio_WMode_Windowed.Name = "radio_WMode_Windowed";
             radio_WMode_Windowed.Size = new Size(74, 25);
             radio_WMode_Windowed.TabIndex = 2;
             radio_WMode_Windowed.TabStop = true;
             radio_WMode_Windowed.Text = "Windowed";
             radio_WMode_Windowed.UseVisualStyleBackColor = true;
+            // 
+            // radio_WMode_Fullscreen
+            // 
+            radio_WMode_Fullscreen.Appearance = Appearance.Button;
+            radio_WMode_Fullscreen.AutoSize = true;
+            radio_WMode_Fullscreen.Location = new Point(20, 3);
+            radio_WMode_Fullscreen.Name = "radio_WMode_Fullscreen";
+            radio_WMode_Fullscreen.Size = new Size(70, 25);
+            radio_WMode_Fullscreen.TabIndex = 3;
+            radio_WMode_Fullscreen.TabStop = true;
+            radio_WMode_Fullscreen.Text = "Fullscreen";
+            radio_WMode_Fullscreen.UseVisualStyleBackColor = true;
             // 
             // label_WindowSizes
             // 
@@ -136,7 +140,7 @@
             // 
             comboBox_WindowSizes.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox_WindowSizes.FormattingEnabled = true;
-            comboBox_WindowSizes.Location = new Point(100, 56);
+            comboBox_WindowSizes.Location = new Point(167, 56);
             comboBox_WindowSizes.Name = "comboBox_WindowSizes";
             comboBox_WindowSizes.Size = new Size(121, 23);
             comboBox_WindowSizes.TabIndex = 4;
@@ -188,7 +192,7 @@
             // comboBox_Language
             // 
             comboBox_Language.FormattingEnabled = true;
-            comboBox_Language.Location = new Point(97, 22);
+            comboBox_Language.Location = new Point(167, 22);
             comboBox_Language.Name = "comboBox_Language";
             comboBox_Language.Size = new Size(121, 23);
             comboBox_Language.TabIndex = 1;
@@ -392,7 +396,6 @@
         private Button button_Apply;
         private Button button_Return;
         private Label label_OptionsTitle;
-        private Panel panel_WindowModes;
         private GroupBox groupBox_LangSettings;
         private Label label_Language;
         private ComboBox comboBox_Language;
@@ -410,5 +413,6 @@
         private Panel panel1;
         private Panel panel3;
         private Panel panel2;
+        private FlowLayoutPanel panel_WindowModes;
     }
 }

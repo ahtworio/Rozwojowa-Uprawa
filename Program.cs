@@ -13,8 +13,9 @@ namespace Rozwojowa_Uprawa
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Loc.Load(WindowSettings.Load().Language);
-            Application.Run(new Form1());
+            var settings = WindowSettings.Load();
+            Loc.Load(settings.Language);
+            Application.Run(new Form1(settings));
         }
     }
 }

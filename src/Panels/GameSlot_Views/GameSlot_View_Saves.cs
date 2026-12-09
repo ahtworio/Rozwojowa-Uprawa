@@ -8,8 +8,6 @@ namespace Rozwojowa_Uprawa.src.Panels
         public event EventHandler<SaveEntry>? PlayRequested;
         public event EventHandler<SaveEntry>? DeleteRequested;
         public event EventHandler? RowsChanged;
-
-        private readonly List<SaveEntryRow> rows = new(); // Most recent, AutoSave, then the manual rows on screen
         private List<SaveEntry> shown = new();            // all entries, remembered so texts can be rebuilt
         private List<SaveEntry> manual = new();           // all manual entries, newest first
         private SaveEntryRow? recentRow, autoRow;
@@ -21,6 +19,20 @@ namespace Rozwojowa_Uprawa.src.Panels
         private int PageCount => Math.Max(1, (manual.Count + PageSize - 1) / PageSize);
         private int Page => firstIndex / PageSize;
 
+        private readonly List<SaveEntryRow> manualRows = new();
+
+        // all rows in display order: Most recent, AutoSave, then the manual page
+        private List<SaveEntryRow> Rows
+        {
+            get
+            {
+                var all = new List<SaveEntryRow>();
+                if (recentRow != null) all.Add(recentRow);
+                if (autoRow != null) all.Add(autoRow);
+                all.AddRange(manualRows);
+                return all;
+            }
+        }
         public GameSlot_View_Saves()
         {
             InitializeComponent();
@@ -30,37 +42,42 @@ namespace Rozwojowa_Uprawa.src.Panels
 
         // ---------- keyboard navigation ----------
 
-        public IEnumerable<NavSection> Sections => new[]
-        {
+        public IEnumerable<NavSection> Sections =>
+        [
             RowSection(recentRow),
             RowSection(autoRow),
-            RowSection(rows.Where(r => r.Parent == flow_Manual).ToArray()),
+            RowSection(manualRows.ToArray()),
             // Next first, since going forward is the more common move
-            new NavSection(new Control[] { button_PagePrev, button_PageNext },
+            new NavSection( [ button_PagePrev, button_PageNext],
                    () => button_PageNext.Enabled ? button_PageNext : button_PagePrev),
-            new NavSection(new Control[] { button_Overview })
-        };
+            new NavSection( [ button_Overview ] )
+        ];
 
         // a section of rows: P and D buttons in order, entry = the first P
         private static NavSection RowSection(params SaveEntryRow?[] list)
         {
-            var items = list.OfType<SaveEntryRow>()
-                            .SelectMany(r => new[] { r.PlayButton, r.DeleteButton })
-                            .ToArray();
-            return new NavSection(items, () => items.FirstOrDefault());
+            var items = new List<Control>();
+            foreach (var row in list)
+            {
+                if (row == null) continue;
+                items.Add(row.PlayButton);
+                items.Add(row.DeleteButton);
+            }
+            return new NavSection(items.ToArray(), () => items.FirstOrDefault());
         }
 
         // the first P, not a D, so mashing Enter can't delete anything
-        public Control DefaultItem => rows.Count > 0 ? rows[0].PlayButton : button_Overview;
+        public Control DefaultItem => Rows.FirstOrDefault()?.PlayButton ?? button_Overview;
 
         // which row has focus right now, or -1. Call it before the rows are rebuilt.
-        public int FocusedRowIndex() => rows.FindIndex(r => r.ContainsFocus);
+        public int FocusedRowIndex() => Rows.FindIndex(r => r.ContainsFocus);
 
         // Where focus goes after a delete: the same position, so deleting can continue.
         public Control ItemAfterDelete(int rowIndex)
         {
-            if (rows.Count == 0) return button_Overview;
-            return rows[Math.Clamp(rowIndex, 0, rows.Count - 1)].DeleteButton;
+            var all = Rows;
+            if (all.Count == 0) return button_Overview;
+            return all[Math.Clamp(rowIndex, 0, all.Count - 1)].DeleteButton;
         }
 
         // ---------- texts ----------
@@ -80,10 +97,10 @@ namespace Rozwojowa_Uprawa.src.Panels
         public void ShowEntries(List<SaveEntry> entries)
         {
             shown = entries;
-            rows.Clear();
 
-            recentRow = SetSingle(panel_Recent, entries.FirstOrDefault());
-            autoRow = SetSingle(panel_Auto, entries.FirstOrDefault(e => e.Kind == SaveKind.Auto),Loc.Get("slots.saves.autosave"));
+            recentRow = UpdateSingle(panel_Recent, recentRow, entries.FirstOrDefault());
+            autoRow = UpdateSingle(panel_Auto, autoRow, entries.FirstOrDefault(e => e.Kind == SaveKind.Auto),
+                                   Loc.Get("slots.saves.autosave"));
 
             manual = entries.Where(e => e.Kind == SaveKind.Manual).ToList();
             ShowPage(); // also raises RowsChanged
@@ -97,16 +114,30 @@ namespace Rozwojowa_Uprawa.src.Panels
                 firstIndex = Math.Max(0, manual.Count - 1);
             firstIndex = firstIndex / size * size;        // snap to the start of its page
 
-            rows.RemoveAll(r => r.Parent == flow_Manual); // forget the old manual rows (Most recent and AutoSave stay)
-            Clear(flow_Manual.Controls);
+            var page = manual.Skip(firstIndex).Take(size).ToList();
 
-            foreach (var entry in manual.Skip(firstIndex).Take(size))
+            flow_Manual.SuspendLayout();
+
+            // only the difference is created or removed, every other row is just rebound
+            while (manualRows.Count < page.Count)
             {
-                var row = MakeRow(entry);
+                var row = MakeRow();
                 row.Margin = Padding.Empty;
-                row.Width = flow_Manual.ClientSize.Width; // no scrollbar anymore, so the full width
                 flow_Manual.Controls.Add(row);
+                manualRows.Add(row);
             }
+            while (manualRows.Count > page.Count)
+            {
+                manualRows[^1].Dispose(); // disposing also removes it from the panel
+                manualRows.RemoveAt(manualRows.Count - 1);
+            }
+            for (int i = 0; i < page.Count; i++)
+            {
+                manualRows[i].Width = flow_Manual.ClientSize.Width;
+                manualRows[i].Bind(page[i]);
+            }
+
+            flow_Manual.ResumeLayout();
 
             UpdatePager();
             RowsChanged?.Invoke(this, EventArgs.Empty);
@@ -137,36 +168,31 @@ namespace Rozwojowa_Uprawa.src.Panels
             if (hadPrev && !canPrev) button_PageNext.Focus();
         }
 
-        private SaveEntryRow MakeRow(SaveEntry entry, string? nameOverride = null)
+        // The row now reads its entry from itself, so rebinding it to another entry needs no new handlers
+        private SaveEntryRow MakeRow()
         {
             var row = new SaveEntryRow();
-            row.Bind(entry, nameOverride);
-            row.PlayClicked += (s, e) => PlayRequested?.Invoke(this, entry);
-            row.DeleteClicked += (s, e) => DeleteRequested?.Invoke(this, entry);
-            rows.Add(row);
+            row.PlayClicked += (s, e) => { if (row.Entry != null) PlayRequested?.Invoke(this, row.Entry); };
+            row.DeleteClicked += (s, e) => { if (row.Entry != null) DeleteRequested?.Invoke(this, row.Entry); };
             return row;
         }
 
-        // a host panel holds zero or one row
-        private SaveEntryRow? SetSingle(Panel host, SaveEntry? entry, string? nameOverride = null)
+        // Keeps a single row in sync with an entry: created when one appears, removed when it's gone
+        private SaveEntryRow? UpdateSingle(Panel host, SaveEntryRow? row, SaveEntry? entry, string? nameOverride = null)
         {
-            Clear(host.Controls);
-            if (entry == null) return null;
-
-            var row = MakeRow(entry, nameOverride);
-            row.Dock = DockStyle.Fill;
-            host.Controls.Add(row);
-            return row;
-        }
-
-        // Remove + Dispose, so old rows don't pile up in memory
-        private static void Clear(Control.ControlCollection controls)
-        {
-            foreach (var c in controls.Cast<Control>().ToList())
+            if (entry == null)
             {
-                controls.Remove(c);
-                c.Dispose();
+                row?.Dispose();
+                return null;
             }
+            if (row == null)
+            {
+                row = MakeRow();
+                row.Dock = DockStyle.Fill;
+                host.Controls.Add(row);
+            }
+            row.Bind(entry, nameOverride);
+            return row;
         }
 
         // ---------- clicks ----------

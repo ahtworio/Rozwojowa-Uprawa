@@ -21,13 +21,14 @@ namespace Rozwojowa_Uprawa.src.Panels
         public event EventHandler? NavItemsChanged;
 
         public int FocusedRowIndex() => savesView.FocusedRowIndex();
+        public static readonly Size maxSize = new(340, 470);
 
         public Control ItemAfterDelete(int rowIndex) =>
             current == SlotView.Saves ? savesView.ItemAfterDelete(rowIndex) : DefaultItem;
 
         public GameSlotCard()
         {
-            Size = new Size(340, 470);
+            Size = maxSize;
             foreach (var view in new UserControl[] { emptyView, overviewView, savesView })
             {
                 view.Dock = DockStyle.Fill;  // each view fills the card
@@ -48,7 +49,7 @@ namespace Rozwojowa_Uprawa.src.Panels
                 var latest = SaveManager.GetLatest(slot);
                 if (latest != null) ContinueRequested?.Invoke(this, latest);
             };
-            Loc.Changed += (s, e) => ApplyLanguage();
+            Loc.Changed += OnLanguageChanged;
         }
         // every button of every view; hidden views' buttons are skipped by NavigablePanel automatically
         public IEnumerable<NavSection> Sections => emptyView.Sections.Concat(overviewView.Sections).Concat(savesView.Sections);
@@ -95,6 +96,13 @@ namespace Rozwojowa_Uprawa.src.Panels
             overviewView.Visible = view == SlotView.Overview;
             savesView.Visible = view == SlotView.Saves;
             if (changed) ViewChanged?.Invoke(this, EventArgs.Empty);
+        }
+        private void OnLanguageChanged(object? s, EventArgs e) => ApplyLanguage();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) Loc.Changed -= OnLanguageChanged; // static event: unsubscribe or the card leaks
+            base.Dispose(disposing);
         }
     }
 }

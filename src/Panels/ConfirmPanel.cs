@@ -1,6 +1,6 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
 
-namespace Rozwojowa_Uprawa
+namespace Rozwojowa_Uprawa.src.Panels
 {
     public partial class ConfirmPanel : NavigablePanel
     {
@@ -21,16 +21,17 @@ namespace Rozwojowa_Uprawa
             ApplyLanguage();
         }
 
-        public void Ask(string message, Action onYes)
+        public void Ask(string title,string message, Action onYes)
         {
+            label_Title.Text = title;
             label_Message.Text = message;
             this.onYes = onYes;
         }
 
         private void btnYes_Click(object sender, EventArgs e)
         {
-            onYes?.Invoke();
             RaiseCloseRequested();
+            onYes?.Invoke();
         }
 
         private void btnNo_Click(object sender, EventArgs e) => RaiseCloseRequested();

@@ -1,8 +1,6 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
-using System.Data;
 
-
-namespace Rozwojowa_Uprawa
+namespace Rozwojowa_Uprawa.src.Panels
 {
     public partial class SettingsPanel : NavigablePanel
     {
@@ -76,10 +74,10 @@ namespace Rozwojowa_Uprawa
             radio_WMode_Windowed.CheckedChanged += WindowModeRadio_CheckedChanged;
             radio_WMode_Fullscreen.CheckedChanged += WindowModeRadio_CheckedChanged;
             SetGroups(
-            new Control[] { panel_WindowModes, comboBox_WindowSizes },  // group 0: Display
-            new Control[] { comboBox_Language }, //group 1: Language 
-            new Control[] { trackBar_MstrVol, trackBar_MusVol, trackBar_SFXVol, trackBar_VoiceVol, checkBox_MOLF }, //Group 2: Audio
-            new Control[] { button_Return, button_Apply }         // last group: Back / Apply
+                [ panel_WindowModes, comboBox_WindowSizes ],  // group 0: Display
+                [ comboBox_Language ], //group 1: Language 
+                [ trackBar_MstrVol, trackBar_MusVol, trackBar_SFXVol, trackBar_VoiceVol, checkBox_MOLF ], //Group 2: Audio
+                [ button_Return, button_Apply ]         // last group: Back / Apply
             );
             SetGroupEntry(3, () => HasPendingChanges() ? button_Apply : button_Return);
             ApplyLanguage();

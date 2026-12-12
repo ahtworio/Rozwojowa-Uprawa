@@ -22,7 +22,7 @@ namespace Rozwojowa_Uprawa.src.Panels
         private static readonly LinkItem[] Links =
         {
             
-            new("about.links.github", "https://github.com/ahtworio/Rozwojowa-Uprawa"),
+            new("about.links.github", "add this before final release"),
         };
 
         private readonly Label label_Title = new();

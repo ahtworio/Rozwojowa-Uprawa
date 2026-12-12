@@ -1,5 +1,8 @@
 using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Game;
+using Rozwojowa_Uprawa.src.Panels.Gameplay;
 using Rozwojowa_Uprawa.src.Panels;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 
 namespace Rozwojowa_Uprawa
 {
@@ -10,7 +13,7 @@ namespace Rozwojowa_Uprawa
         private readonly ConfirmPanel confirmPanel = new();
         private readonly MainMenuPanel mainMenuPanel = new();
         private readonly AboutPanel aboutPanel = new();
-        private readonly SaveSlotsPanel slotsPanel = new();
+        private readonly GameSlotsPanel slotsPanel = new();
         private readonly HudPanel hudPanel = new();
         private readonly YardPanel yardPanel = new();
         private readonly LocationPanel locationPanel = new();
@@ -140,20 +143,11 @@ namespace Rozwojowa_Uprawa
         //background bullshit
         private readonly Image background = Properties.Resources.MMenu_BG;
 
-        protected override void OnPaint(PaintEventArgs e)
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            base.OnPaint(e);
-
-            float scale = Math.Max((float)ClientSize.Width / background.Width,
-                                   (float)ClientSize.Height / background.Height);
-            float w = background.Width * scale;
-            float h = background.Height * scale;
-
+            RectangleF bounds = ImageFit.Cover(ClientSize, background.Size);
             e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            e.Graphics.DrawImage(background,
-                (ClientSize.Width - w) / 2f,
-                (ClientSize.Height - h) / 2f,
-                w, h);
+            e.Graphics.DrawImage(background,bounds);
         }
         private void Form1_Load(object sender, EventArgs e)
         {

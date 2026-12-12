@@ -1,4 +1,4 @@
-﻿namespace Rozwojowa_Uprawa.src.Panels
+﻿namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     partial class LocationPanel
     {

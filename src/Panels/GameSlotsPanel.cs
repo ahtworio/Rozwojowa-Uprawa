@@ -1,11 +1,13 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Panels.GameSlot;
 /*This File doesn't need a Designer as it it lays down three GameSlotCards and a return button
  * most of this is just math so it's easier this way
  */
 namespace Rozwojowa_Uprawa.src.Panels
 {
     // The full-screen slot picker: three cards side by side plus a Return button
-    public class SaveSlotsPanel : NavigablePanel
+    public class GameSlotsPanel : NavigablePanel
     {
         private const int SideMargin = 10;
         private const int CardGap = 20;
@@ -21,7 +23,7 @@ namespace Rozwojowa_Uprawa.src.Panels
         public event EventHandler<SaveEntry>? ContinueRequested;
         public event EventHandler<SaveEntry>? LoadEntryRequested;
 
-        public SaveSlotsPanel()
+        public GameSlotsPanel()
         {
             for (int i = 0; i < cards.Length; i++)
             {

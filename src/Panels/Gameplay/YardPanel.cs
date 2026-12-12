@@ -1,6 +1,7 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Game;
 
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     public partial class YardPanel : NavigablePanel
     {
@@ -41,19 +42,11 @@ namespace Rozwojowa_Uprawa.src.Panels
             ApplyLanguage();
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            base.OnPaint(e);
-            float scale = Math.Max((float)ClientSize.Width / yardImage.Width,
-                                   (float)ClientSize.Height / yardImage.Height);
-            float w = yardImage.Width * scale;
-            float h = yardImage.Height * scale;
-
+            RectangleF imageBounds = ImageFit.Cover(ClientSize, yardImage.Size);
             e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            e.Graphics.DrawImage(yardImage,
-                (ClientSize.Width - w) / 2f,
-                (ClientSize.Height - h) / 2f,
-                w, h);
+            e.Graphics.DrawImage(yardImage, imageBounds);
         }
 
         protected override void ApplyLanguage()
@@ -76,7 +69,7 @@ namespace Rozwojowa_Uprawa.src.Panels
         {
             foreach (Spot spot in spots)
             {
-                spot.Control.Location = new Point((int)(spot.X * Width) - (spot.Control.Width / 2), (int)(spot.Y * Height) - (spot.Control.Height / 2));
+                spot.Control.Location = new Point((int)((spot.X * Width) - (spot.Control.Width / 2)), (int)((spot.Y * Height) - (spot.Control.Height / 2)));
             }
         }
 

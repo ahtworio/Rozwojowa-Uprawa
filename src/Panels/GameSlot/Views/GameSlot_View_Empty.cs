@@ -1,6 +1,6 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
 
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
 {
     public partial class GameSlot_View_Empty : UserControl
     {

@@ -1,5 +1,5 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     public partial class HudPanel : NavigablePanel
     {

@@ -1,6 +1,7 @@
+using Rozwojowa_Uprawa.src.Framework;
 using System.Text.Json.Serialization;
 
-namespace Rozwojowa_Uprawa.src.Framework
+namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
 {
     public enum SaveKind { Manual, Auto, Quick }
 

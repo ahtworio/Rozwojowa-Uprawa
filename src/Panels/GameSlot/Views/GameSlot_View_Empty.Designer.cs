@@ -1,4 +1,4 @@
-﻿namespace Rozwojowa_Uprawa.src.Panels
+﻿namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
 {
     partial class GameSlot_View_Empty
     {

@@ -1,4 +1,4 @@
-namespace Rozwojowa_Uprawa.src.Framework
+namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
 {
     // Everything the game needs to remember. Replace the example fields with your own.
     // Rules that keep saves safe:

@@ -1,6 +1,8 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Panels.GameSlot.Views;
 
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.GameSlot
 {
     public enum SlotView { Empty, Overview, Saves }
 

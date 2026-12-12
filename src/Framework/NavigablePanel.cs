@@ -281,6 +281,7 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private void Parent_Paint(object? sender, PaintEventArgs e)
         {
+            Log($"frame paint on {sender?.GetType().Name}, clip {e.ClipRectangle}");
             if (focusedItem == null || focusedItem.Parent != sender) return;
 
             bool inside = interactingItem == focusedItem;

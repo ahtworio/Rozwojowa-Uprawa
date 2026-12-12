@@ -1,6 +1,7 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
 {
     public partial class GameSlot_View_Overview : UserControl
     {

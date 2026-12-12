@@ -1,6 +1,7 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 
-namespace Rozwojowa_Uprawa.src.Panels
+namespace Rozwojowa_Uprawa.src.Panels.SaveList
 {
     public partial class SaveEntryRow : UserControl
     {

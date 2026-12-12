@@ -28,6 +28,13 @@
       "toHome": "Do Domu",
       "chest": "Skrzynia"
   },
+  "pause": {
+    "title": "Gra Wstrzymana",
+    "resume": "Kontynuuj",
+    "save": "Zapisz Grę",
+    "options": "Opcje",
+    "mainMenu": "Menu Główne"
+  },
   "placeholder":{
     "text": "Zaimplementuj To!",
     "return":"Powrót"

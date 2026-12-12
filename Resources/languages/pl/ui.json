@@ -72,15 +72,19 @@
     },
 
     "dialog": {
-        "quitGame":{
-            "title": "Informacja",
-            "message": "Czy napewno chcesz opuścić grę?",
-            "yes": "Tak",
-            "no": "Nie"
-        },
         "deleteSlot": {
             "title": "Ostrzeżenie",
             "message": "Usunąć slot {0} i wszystkie jego zapisy?"
+        },
+        "leaveGame": {
+          "title": "Ostrzeżenie",
+          "message": "Wrócić do Menu Głównego? Niezapisany postęp zostanie utracony"
+        },
+        "quitGame":{
+            "title": "Informacja",
+            "message": "Czy na pewno chcesz opuścić grę?",
+            "yes": "Tak",
+            "no": "Nie"
         }
     }
 }

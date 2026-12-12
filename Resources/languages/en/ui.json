@@ -72,15 +72,19 @@
     },
 
     "dialog": {
+        "deleteSlot": {
+            "title":"Warning",
+            "message": "Delete slot {0} and all its saves?"
+        },
+        "leaveGame": {
+          "title": "Warning",
+          "message": "Return to Main Menu? Unsaved progress will be lost"
+        },
         "quitGame":{
             "title": "Notice",
             "message": "Quit the game?",
             "yes": "Yes",
             "no": "No"
-        },
-        "deleteSlot": {
-            "title": "Warning",
-            "message": "Delete slot {0} and all its saves?"
         }
     }
 }

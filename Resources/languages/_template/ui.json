@@ -72,15 +72,19 @@
     },
 
     "dialog": {
-        "quitGame":{
-            "title": "TRANSLATE ME.ui.76",
-            "message": "TRANSLATE ME.ui.77",
-            "yes": "TRANSLATE ME.ui.78",
-            "no": "TRANSLATE ME.ui.79"
-        },
         "deleteSlot": {
-            "title":"TRANSLATE ME.ui.82",
-            "message": "TRANSLATE {0} ME.ui.83"
+            "title":"TRANSLATE ME.ui.76",
+            "message": "TRANSLATE {0} ME.ui.77"
+        },
+        "leaveGame": {
+          "title": "TRANSLATE ME.ui.80",
+          "message": "TRANSLATE ME.ui.81"
+        },
+        "quitGame":{
+            "title": "TRANSLATE ME.ui.84",
+            "message": "TRANSLATE ME.ui.85",
+            "yes": "TRANSLATE ME.ui.86",
+            "no": "TRANSLATE ME.ui.87"
         }
     }
 }

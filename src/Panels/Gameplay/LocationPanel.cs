@@ -5,7 +5,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     public partial class LocationPanel : NavigablePanel
     {
-        
+        public event EventHandler? YardRequested;
         private GameLocation place = GameLocation.Yard;
         private static string KeyFor(GameLocation place) => place switch
         {
@@ -36,6 +36,6 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             label_Name.Text = Loc.Get(KeyFor(place));
         }
 
-        private void btnBack_Click(object sender, EventArgs e) => RaiseCloseRequested();
+        private void btnBack_Click(object sender, EventArgs e) => YardRequested?.Invoke(this,EventArgs.Empty);
     }
 }

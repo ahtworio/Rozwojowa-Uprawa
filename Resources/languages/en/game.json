@@ -28,6 +28,13 @@
       "toHome": "Go Home",
       "chest": "Chest"
   },
+  "pause": {
+    "title": "Game Paused",
+    "resume": "Resume",
+    "save": "Save",
+    "options": "Options",
+    "mainMenu": "Main Menu"
+  },
   "placeholder":{
       "text": "Implement This!",
       "return":"Return"

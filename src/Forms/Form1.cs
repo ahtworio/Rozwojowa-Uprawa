@@ -3,6 +3,7 @@ using Rozwojowa_Uprawa.src.Game;
 using Rozwojowa_Uprawa.src.Panels.Gameplay;
 using Rozwojowa_Uprawa.src.Panels;
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Panels.Popups;
 
 namespace Rozwojowa_Uprawa
 {
@@ -18,6 +19,7 @@ namespace Rozwojowa_Uprawa
         private readonly YardPanel yardPanel = new();
         private readonly LocationPanel locationPanel = new();
         private readonly PlaceholderPanel placeholderPanel = new();
+        private readonly PausePanel pausePanel = new();
         public Form1(WindowSettings settings)
         {
             windowSettings = settings;
@@ -30,8 +32,7 @@ namespace Rozwojowa_Uprawa
             ResizeRedraw = true;
             StartPosition = FormStartPosition.CenterScreen;
 
-            //NOTE: NEVER use docking on any panel here except for ConfirmPanel popup because doing so breaks the stupid popups' "background dim/blur" illusion
-            //btw if it happens that you can workaround this by getting the popup panel to the very front of the z-layer stack then i'm gonna be mad.
+            //NOTE: NEVER use docking on any panel here except for panels like popups that use useBackdrop because doing so breaks the stupid "background dim/blur" illusion
 
             //settings panel construction
             settingsPanel.Visible = false;
@@ -70,29 +71,41 @@ namespace Rozwojowa_Uprawa
             //game screens
             yardPanel.Visible = false;
             yardPanel.TravelRequested += (s, place) => ShowScreen(place);
-            yardPanel.CloseRequested += (s, e) =>
-            {
-                hudPanel.FocusFirst();
-            };
+            yardPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             yardPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(yardPanel);
 
             locationPanel.Visible = false;
-            locationPanel.CloseRequested += (s, e) => ShowScreen(GameLocation.Yard);
+            locationPanel.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
+            locationPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(locationPanel);
 
             hudPanel.Visible = false;
-            hudPanel.PauseClicked += (s, e) => ReturnToMenu(); 
+            hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
-            hudPanel.NotepadClicked += (s, e) => placeholderPanel.Open(this);
-            yardPanel.ChestClicked += (s, e) => placeholderPanel.Open(this);
-            hudPanel.CloseRequested += (s, e) => FocusScreen();
+            hudPanel.NotepadClicked += (s, e) => placeholderPanel.Open(this); //set this to correct location once the feature is done
+            yardPanel.ChestClicked += (s, e) => placeholderPanel.Open(this); //set this to correct location once the feature is done
+            hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
             {
                 FocusScreen();
                 edgeArgs.Handled = true;
             };
+
+            //pause menu construction
+            pausePanel.Dock = DockStyle.Fill;
+            pausePanel.UseBackdrop = true;
+            pausePanel.Visible = false;
+            Controls.Add(pausePanel);
+            pausePanel.CloseRequested += (s, e) =>
+            {
+                if (settingsPanel.Visible) CloseSettings();
+                pausePanel.Dismiss();
+            };
+            pausePanel.OptionsClicked += (s, e) => OpenSettings();
+            pausePanel.SaveClicked += (s, GameSlot) => placeholderPanel.Open(this); //set this to correct location once the feature is done
+            pausePanel.MainMenuClicked += (s, e) => Confirm(Loc.Get("dialog.leaveGame.title"), Loc.Get("dialog.leaveGame.message"), ReturnToMenu);
 
             //main menu panel construction
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
@@ -207,13 +220,15 @@ namespace Rozwojowa_Uprawa
             if (hudPanel.Visible) hudPanel.Dismiss();
             if (yardPanel.Visible) yardPanel.Dismiss();
             if (locationPanel.Visible) locationPanel.Dismiss();
+            if (pausePanel.Visible) pausePanel.Dismiss();
+            if (settingsPanel.Visible) CloseSettings();
             mainMenuPanel.setContinueEnabled();
             mainMenuPanel.Open(this, backdrop: false);
         }
 
         private void OpenSettings()
         {
-            if (settingsPanel.Visible) { settingsPanel.Dismiss(); return; }
+            if (settingsPanel.Visible) { CloseSettings(); return; }
             if (aboutPanel.Visible) aboutPanel.Dismiss();      // they share the right side
             settingsPanel.LoadFrom(windowSettings, Screen.FromControl(this).WorkingArea.Size);
             PlaceRightPanel(settingsPanel);   // after LoadFrom, so the content is final
@@ -233,6 +248,8 @@ namespace Rozwojowa_Uprawa
         }
         private void OpenSlots()
         {
+            // FIXME: settingsPanel (and aboutPanel) are hidden right before slotsPanel.Open(),
+            // but the backdrop screenshot still shows them. Fix at the root, not with a delay hack.
             if (settingsPanel.Visible) CloseSettings();
             if (aboutPanel.Visible) aboutPanel.Dismiss();
             slotsPanel.Setup();

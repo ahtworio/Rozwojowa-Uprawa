@@ -28,8 +28,15 @@
         "toHome": "TRANSLATE ME.game.28",
         "chest": "TRANSLATE ME.game.29"
     },
+    "pause": {
+      "title": "TRANSLATE ME.game.32",
+      "resume": "TRANSLATE ME.game.33",
+      "save": "TRANSLATE ME.game.34",
+      "options": "TRANSLATE ME.game.35",
+      "mainMenu": "TRANSLATE ME.game.36"
+    },
     "placeholder":{
-        "text": "TRANSLATE ME.game.32",
-        "return":"TRANSLATE ME.game.33"
+        "text": "TRANSLATE ME.game.39",
+        "return":"TRANSLATE ME.game.40"
     }
 }

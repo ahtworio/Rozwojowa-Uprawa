@@ -63,9 +63,19 @@ namespace Rozwojowa_Uprawa.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap StartMenu_BG_test {
+        internal static System.Drawing.Bitmap MMenu_BG {
             get {
-                object obj = ResourceManager.GetObject("StartMenu_BG_test", resourceCulture);
+                object obj = ResourceManager.GetObject("MMenu_BG", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Prototyp_Yard {
+            get {
+                object obj = ResourceManager.GetObject("Prototyp_Yard", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

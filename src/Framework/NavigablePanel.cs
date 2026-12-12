@@ -6,6 +6,13 @@ namespace Rozwojowa_Uprawa.src.Framework
     // One Tab stop: its buttons, plus which one gets focus when Tab arrives
     public sealed record NavSection(Control[] Items, Func<Control?>? Entry = null);
 
+    public class TabEdgeEventArgs : HandledEventArgs
+    {
+        public int Direction { get; }
+        public TabEdgeEventArgs(int direction) {
+            this.Direction = direction;
+        }
+    }
     // Base class for every menu panel. Keyboard and mouse navigation over "groups" of controls:
     //   Tab / Shift+Tab  jump between groups
     //   Up / Down        move inside a list group; a row group (items side by side) is one step
@@ -70,6 +77,7 @@ namespace Rozwojowa_Uprawa.src.Framework
         // ---------- public surface ----------
 
         public event EventHandler? CloseRequested;
+        public event EventHandler<TabEdgeEventArgs>? TabEdgeReached;
 
         // Default for this panel. Shows up in the designer's property grid.
         [DefaultValue(false)]
@@ -456,7 +464,14 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             var ids = nav.GroupIds();
             int step = key.HasFlag(Keys.Shift) ? -1 : 1;
-            int next = (ids.IndexOf(nav.Group) + step + ids.Count) % ids.Count;
+            int rawNext = (ids.IndexOf(nav.Group) + step);
+            bool isOnEdge = (rawNext == ids.Count) || (rawNext == -1);
+            if (isOnEdge) {
+                var edgeArgs = new TabEdgeEventArgs(step);
+                TabEdgeReached?.Invoke(this,edgeArgs);
+                if(edgeArgs.Handled) return KeyResult.Consumed;
+            }
+            int next = (rawNext + ids.Count) % ids.Count;
             FocusItem(EntryItem(nav.Items, ids[next]));
             return KeyResult.Consumed;
         }

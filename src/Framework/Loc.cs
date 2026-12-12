@@ -28,10 +28,10 @@ namespace Rozwojowa_Uprawa.src.Framework
         public static IEnumerable<string> Available()
         {
             var list = new List<string>();
-            var dirList = Directory.GetDirectories(Dir);
-            if (Directory.Exists(Dir))
+            
+            if (Directory.Exists(Dir)) // this is for hiding the template file
             {
-                //this is for hiding the template file
+                var dirList = Directory.GetDirectories(Dir);
                 foreach (var directory in dirList)
                 {
                     var name = Path.GetFileName(directory)!;

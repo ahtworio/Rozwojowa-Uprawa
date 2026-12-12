@@ -1,0 +1,40 @@
+﻿using Rozwojowa_Uprawa.src.Framework;
+namespace Rozwojowa_Uprawa.src.Panels
+{
+    public partial class HudPanel : NavigablePanel
+    {
+        public event EventHandler? PauseClicked;
+        public event EventHandler? NotepadClicked;
+
+        private int week = 1;
+        private int weeksLeft = 22;
+        private TimeSpan timeOfDay = TimeSpan.FromHours(7);
+        public HudPanel()
+        {
+            InitializeComponent();
+            SetGroups([button_Pause, button_Notepad]);
+            ApplyLanguage();
+        }
+
+        public void SetTime(int week, int weeksLeft, TimeSpan timeOfDay)
+        {
+            this.week = week;
+            this.weeksLeft = weeksLeft;
+            this.timeOfDay = timeOfDay;
+            ApplyLanguage();
+        }
+
+        protected override void ApplyLanguage()
+        {
+            button_Pause.Text = Loc.Get("hud.pause");
+            button_Notepad.Text = Loc.Get("hud.notepad");
+            label_Week.Text = Loc.Format("hud.week",week);
+            label_WeekLeftTitle.Text = Loc.Get("hud.weeksLeft.label");
+            label_WeeksLeft.Text = Loc.Plural("hud.weeksLeft.value",weeksLeft);
+            label_Hour.Text = Loc.Format("hud.hour", timeOfDay.ToString(@"h\:mm"));
+        }
+
+        private void btnPause_Click(object sender, EventArgs e) => PauseClicked?.Invoke(this,EventArgs.Empty);
+        private void btnNotepad_Click(object sender, EventArgs e) => NotepadClicked?.Invoke(this,EventArgs.Empty);
+    }
+}

@@ -1,0 +1,35 @@
+{
+  "hud": {
+    "pause": "Pauza",
+    "notepad": "Notatnik",
+    "week": "Tydzień: {0}",
+    "weeksLeft": {
+      "label": "Do zbiorów pozostało:",
+      "value": {
+          "one": "{0} tydzień",
+          "few":"{0} tygodnie",
+          "many": "{0} tygodni"
+      }
+    },
+    "hour": "Godzina: {0}"
+  },
+  "location": {
+      "back": "Wróć",
+      "field": "Pole",
+      "bed": "Grządka",
+      "market": "Targ",
+      "home": "Dom",
+      "yard": "Podwórze"
+  },
+  "yard": {
+      "toField": "Na Pole",
+      "toBed": "Na Grządkę",
+      "toMarket": "Na Targ",
+      "toHome": "Do Domu",
+      "chest": "Skrzynia"
+  },
+  "placeholder":{
+    "text": "Zaimplementuj To!",
+    "return":"Powrót"
+  }
+}

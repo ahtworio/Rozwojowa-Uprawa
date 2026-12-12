@@ -11,6 +11,10 @@ namespace Rozwojowa_Uprawa
         private readonly MainMenuPanel mainMenuPanel = new();
         private readonly AboutPanel aboutPanel = new();
         private readonly SaveSlotsPanel slotsPanel = new();
+        private readonly HudPanel hudPanel = new();
+        private readonly YardPanel yardPanel = new();
+        private readonly LocationPanel locationPanel = new();
+        private readonly PlaceholderPanel placeholderPanel = new();
         public Form1(WindowSettings settings)
         {
             windowSettings = settings;
@@ -53,6 +57,40 @@ namespace Rozwojowa_Uprawa
             confirmPanel.CloseRequested += (s, e) => confirmPanel.Dismiss();
             Controls.Add(confirmPanel);
 
+            //placeholder popup construction
+            placeholderPanel.Dock = DockStyle.Fill;
+            placeholderPanel.UseBackdrop = true;                 // set in code, so it doesn't depend on the designer
+            placeholderPanel.Visible = false;
+            placeholderPanel.CloseRequested += (s, e) => placeholderPanel.Dismiss();
+            Controls.Add(placeholderPanel);
+
+            //game screens
+            yardPanel.Visible = false;
+            yardPanel.TravelRequested += (s, place) => ShowScreen(place);
+            yardPanel.CloseRequested += (s, e) =>
+            {
+                hudPanel.FocusFirst();
+            };
+            yardPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
+            Controls.Add(yardPanel);
+
+            locationPanel.Visible = false;
+            locationPanel.CloseRequested += (s, e) => ShowScreen(GameLocation.Yard);
+            locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
+            Controls.Add(locationPanel);
+
+            hudPanel.Visible = false;
+            hudPanel.PauseClicked += (s, e) => ReturnToMenu(); 
+            Controls.Add(hudPanel);
+            hudPanel.NotepadClicked += (s, e) => placeholderPanel.Open(this);
+            yardPanel.ChestClicked += (s, e) => placeholderPanel.Open(this);
+            hudPanel.CloseRequested += (s, e) => FocusScreen();
+            hudPanel.TabEdgeReached += (s, edgeArgs) => 
+            {
+                FocusScreen();
+                edgeArgs.Handled = true;
+            };
+
             //main menu panel construction
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
             mainMenuPanel.AboutClicked += (s, e) => OpenAbout();
@@ -86,15 +124,21 @@ namespace Rozwojowa_Uprawa
                     slotsPanel.ReloadAll();
                 });
             slotsPanel.ContinueRequested += (s, entry) =>
+            {
                 System.Diagnostics.Debug.WriteLine($"Continue: {entry.Name}, day {entry.Data.Day}");
+                StartGame(entry);
+            };
             slotsPanel.LoadEntryRequested += (s, entry) =>
+            {
                 System.Diagnostics.Debug.WriteLine($"Load: {entry.Name}, day {entry.Data.Day}");
+                StartGame(entry);
+            };
             Controls.Add(slotsPanel);
             //NOTE: this kind of panel construction is tiring to write and could possibly be completely unecessary
             //or at least much smaller if parts of construct sequence could be moved to the related panel.
         }
         //background bullshit
-        private readonly Image background = Properties.Resources.StartMenu_BG_test;
+        private readonly Image background = Properties.Resources.MMenu_BG;
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -126,8 +170,53 @@ namespace Rozwojowa_Uprawa
         }
         private void StartGame(SaveEntry entry)
         {
-            System.Diagnostics.Debug.WriteLine($"Start: {entry.Name}, day {entry.Data.Day}");
+            if (slotsPanel.Visible) slotsPanel.Dismiss();
+            if (mainMenuPanel.Visible) mainMenuPanel.Dismiss();
+            hudPanel.Visible = true;
+            ShowScreen(GameLocation.Yard);
         }
+        private void MoveFocusTo(NavigablePanel panel,TabEdgeEventArgs edgeArgs)
+        {
+            panel.FocusFirst();
+            edgeArgs.Handled = true;
+        }
+        private void FocusScreen()
+        {
+            if (yardPanel.Visible) yardPanel.FocusFirst();
+            else locationPanel.FocusFirst();
+        }
+        private void ShowScreen(GameLocation place)
+        {
+            if(locationPanel.Visible) locationPanel.Dismiss();
+            if(yardPanel.Visible) yardPanel.Dismiss();
+            
+            if (place == GameLocation.Yard) {
+                yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+                yardPanel.Open(this); 
+            }
+            else
+            {
+                locationPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+                locationPanel.Bind(place);
+                locationPanel.Open(this);
+            }
+            
+            hudPanel.BringToFront();
+            PlaceHud();
+        }
+
+        private void PlaceHud() => hudPanel.SetBounds(ClientSize.Width - hudPanel.Width, 0, hudPanel.Width, hudPanel.Height);
+
+        private void ReturnToMenu()
+        {
+           
+            if (hudPanel.Visible) hudPanel.Dismiss();
+            if (yardPanel.Visible) yardPanel.Dismiss();
+            if (locationPanel.Visible) locationPanel.Dismiss();
+            mainMenuPanel.setContinueEnabled();
+            mainMenuPanel.Open(this, backdrop: false);
+        }
+
         private void OpenSettings()
         {
             if (settingsPanel.Visible) { settingsPanel.Dismiss(); return; }
@@ -177,6 +266,9 @@ namespace Rozwojowa_Uprawa
             if (settingsPanel.Visible) PlaceRightPanel(settingsPanel);
             if (aboutPanel.Visible) PlaceRightPanel(aboutPanel);
             if (slotsPanel.Visible) slotsPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            PlaceHud();
+            if (yardPanel.Visible) yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            if (locationPanel.Visible) locationPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

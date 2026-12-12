@@ -1,0 +1,35 @@
+{
+    "hud": {
+        "pause": "TRANSLATE ME.game.3",
+        "notepad": "TRANSLATE ME.game.4",
+        "week": "TRANSLATE ME.game.5: {0}",
+        "weeksLeft": {
+            "label": "TRANSLATE ME.game.7:",
+            "value": {
+                "one": "{0} TRANSLATE ME.game.9",
+                "few":"{0} TRANSLATE ME.game.10",
+                "many": "{0} TRANSLATE ME.game.11"
+            }
+        },
+        "hour": "TRANSLATE ME.game.14: {0}"
+    },
+    "location": {
+        "back": "TRANSLATE ME.game.17",
+        "field": "TRANSLATE ME.game.18",
+        "bed": "TRANSLATE ME.game.19",
+        "market": "TRANSLATE ME.game.20",
+        "home": "TRANSLATE ME.game.21",
+        "yard": "TRANSLATE ME.game.22"
+    },
+    "yard": {
+        "toField": "TRANSLATE ME.game.25",
+        "toBed": "TRANSLATE ME.game.26",
+        "toMarket": "TRANSLATE ME.game.27",
+        "toHome": "TRANSLATE ME.game.28",
+        "chest": "TRANSLATE ME.game.29"
+    },
+    "placeholder":{
+        "text": "TRANSLATE ME.game.32",
+        "return":"TRANSLATE ME.game.33"
+    }
+}

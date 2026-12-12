@@ -1,0 +1,35 @@
+{
+  "hud": {
+    "pause": "Pause",
+    "notepad": "Notepad",
+    "week": "Week: {0}",
+    "weeksLeft": {
+      "label": "Weeks until harvest:",
+      "value": {
+          "one": "{0} week",
+
+          "many": "{0} weeks"
+      }
+    },
+    "hour": "Time: {0}"
+  },
+  "location": {
+      "back": "Back",
+      "field": "Field",
+      "bed": "Garden Bed",
+      "market": "Market",
+      "home": "Home",
+      "yard": "Yard"
+  },
+  "yard": {
+      "toField": "To the Field",
+      "toBed": "To the Garden Bed",
+      "toMarket": "To the Market",
+      "toHome": "Go Home",
+      "chest": "Chest"
+  },
+  "placeholder":{
+      "text": "Implement This!",
+      "return":"Return"
+  }
+}

@@ -226,7 +226,7 @@ namespace Rozwojowa_Uprawa
             catch(Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 //*Kaboom?*
-                Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message")); //replace with a popup with "save failed, i hope it's not because of your drive dying"
+                Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message"));
                 Debug.WriteLine(ex.Message);
             }
         }

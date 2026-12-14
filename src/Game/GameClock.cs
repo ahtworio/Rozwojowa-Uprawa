@@ -33,7 +33,7 @@ namespace Rozwojowa_Uprawa.src.Game
         }
         public static bool IsInvalid(TimeSpan timeOfDay, int week)
         {
-            return (week < 1 || timeOfDay > TimeSpan.FromHours(DayEndHour) || timeOfDay < TimeSpan.FromHours(DayStartHour))? true: false;
+            return (week < 1 || timeOfDay > TimeSpan.FromHours(DayEndHour) || timeOfDay < TimeSpan.FromHours(DayStartHour));
         }
 
         public bool TrySpend(TimeSpan cost)

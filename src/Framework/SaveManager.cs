@@ -166,15 +166,13 @@ namespace Rozwojowa_Uprawa.src.Framework
                 return null;
             }
         }
-        // The serializer accepts "Data": null even though the property is not nullable, and a missing
+        // The serializer accepts "Data": null, and a missing
         // "SavedAt" would silently become "now". Repair what is harmless, reject what is not.
         private static bool IsUsable(SaveEntry entry)
         {
             if (entry.Data == null) return false;          // nothing to load
             if (entry.SavedAt == default) return false;    // can't be ordered, so it can't be trusted
             if (GameClock.IsInvalid(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes),entry.Data.Week)) return false; // would break continue so we hide it
-            entry.Name ??= "";
-            entry.Data.Inventory ??= new();
             return true;
         }
         // Upgrades old saves step by step. Add a block here whenever you bump CurrentVersion.

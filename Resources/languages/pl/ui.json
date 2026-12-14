@@ -58,13 +58,14 @@
           "delete": "Usuń",
           "saves": "Zapisy",
           "continue": "Kontynuuj",
-          "info": "{0}\n{1}\nDzień {2}"
+          "info": "{0}\n{1}\nTydzień {2}"
         },
         "saves": {
           "title": "Slot {0} - Zapisy",
           "overview": "Przegląd",
           "recent": "Najnowszy",
           "autosave": "Auto Zapis",
+          "saveName":"Zapis: Tydzień {0}",
           "manual": "Zapisy Ręczne",
           "page": "Strona {0}/{1}"
         },
@@ -72,13 +73,28 @@
     },
 
     "dialog": {
+        "information":{
+          "saved":{
+              "title":"Gra Zapisana",
+              "message":"Twój postęp został zapisany"
+          },
+          "saveFailed":{
+              "title":"Zapis nie powiódł się",
+              "message":"Bardzo nam przykro, ale nie udało się zapisać gry. Sprawdź, czy na dysku jest wolne miejsce. Mamy nadzieję, że nie umiera."
+          },
+          "saveBroken":{
+              "title":"Zopsuty Papis",
+              "message":"twój Papis jest Zopsuty i nie może zostać wczytany"
+          },
+          "ok":"OK"
+        },
         "deleteSlot": {
             "title": "Ostrzeżenie",
             "message": "Usunąć slot {0} i wszystkie jego zapisy?"
         },
         "leaveGame": {
           "title": "Ostrzeżenie",
-          "message": "Wrócić do Menu Głównego? Niezapisany postęp zostanie utracony"
+          "message": "Wrócić do Menu Głównego?\nNiezapisany postęp zostanie utracony"
         },
         "quitGame":{
             "title": "Informacja",

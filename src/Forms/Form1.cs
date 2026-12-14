@@ -1,9 +1,10 @@
 using Rozwojowa_Uprawa.src.Framework;
-using Rozwojowa_Uprawa.src.Game;
-using Rozwojowa_Uprawa.src.Panels.Gameplay;
-using Rozwojowa_Uprawa.src.Panels;
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Game;
+using Rozwojowa_Uprawa.src.Panels;
+using Rozwojowa_Uprawa.src.Panels.Gameplay;
 using Rozwojowa_Uprawa.src.Panels.Popups;
+using System.Diagnostics;
 
 namespace Rozwojowa_Uprawa
 {
@@ -18,8 +19,10 @@ namespace Rozwojowa_Uprawa
         private readonly HudPanel hudPanel = new();
         private readonly YardPanel yardPanel = new();
         private readonly LocationPanel locationPanel = new();
-        private readonly PlaceholderPanel placeholderPanel = new();
+        private readonly MessagePanel messagePanel = new();
         private readonly PausePanel pausePanel = new();
+        private readonly GameState gameState = new();
+        private bool test;
         public Form1(WindowSettings settings)
         {
             windowSettings = settings;
@@ -31,7 +34,7 @@ namespace Rozwojowa_Uprawa
             DoubleBuffered = true;
             ResizeRedraw = true;
             StartPosition = FormStartPosition.CenterScreen;
-
+            
             //NOTE: NEVER use docking on any panel here except for panels like popups that use useBackdrop because doing so breaks the stupid "background dim/blur" illusion
 
             //settings panel construction
@@ -62,11 +65,11 @@ namespace Rozwojowa_Uprawa
             Controls.Add(confirmPanel);
 
             //placeholder popup construction
-            placeholderPanel.Dock = DockStyle.Fill;
-            placeholderPanel.UseBackdrop = true;                 // set in code, so it doesn't depend on the designer
-            placeholderPanel.Visible = false;
-            placeholderPanel.CloseRequested += (s, e) => placeholderPanel.Dismiss();
-            Controls.Add(placeholderPanel);
+            messagePanel.Dock = DockStyle.Fill;
+            messagePanel.UseBackdrop = true;                 // set in code, so it doesn't depend on the designer
+            messagePanel.Visible = false;
+            messagePanel.CloseRequested += (s, e) => messagePanel.Dismiss();
+            Controls.Add(messagePanel);
 
             //game screens
             yardPanel.Visible = false;
@@ -84,14 +87,23 @@ namespace Rozwojowa_Uprawa
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
-            hudPanel.NotepadClicked += (s, e) => placeholderPanel.Open(this); //set this to correct location once the feature is done
-            yardPanel.ChestClicked += (s, e) => placeholderPanel.Open(this); //set this to correct location once the feature is done
+            hudPanel.NotepadClicked += (s, e) =>                             //placeholderPanel.Open(this); //set this to correct location once the feature is done
+            {                                                               //T
+                if (!gameState.Clock.TrySpend(TimeSpan.FromHours(1)))
+                {                                                           //E
+                    gameState.Clock.AdvanceWeek();
+                }                                                           //M
+                UpdateHudClock();               
+            };                                                              //P
+            yardPanel.ChestClicked += (s, e) => PlaceholderPrompt(); //set this to correct location once the feature is done
             hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
             {
                 FocusScreen();
                 edgeArgs.Handled = true;
             };
+            UpdateHudClock();
+            gameState.Clock.LastWeek += (s, e) => Debug.WriteLine("Last week happens");
 
             //pause menu construction
             pausePanel.Dock = DockStyle.Fill;
@@ -104,7 +116,7 @@ namespace Rozwojowa_Uprawa
                 pausePanel.Dismiss();
             };
             pausePanel.OptionsClicked += (s, e) => OpenSettings();
-            pausePanel.SaveClicked += (s, GameSlot) => placeholderPanel.Open(this); //set this to correct location once the feature is done
+            pausePanel.SaveClicked += (s, e) => SaveGame();
             pausePanel.MainMenuClicked += (s, e) => Confirm(Loc.Get("dialog.leaveGame.title"), Loc.Get("dialog.leaveGame.message"), ReturnToMenu);
 
             //main menu panel construction
@@ -130,7 +142,7 @@ namespace Rozwojowa_Uprawa
             slotsPanel.StartNewGameRequested += (s, slot) =>
             {
                 // a slot only counts as used after its first save, so a new game writes one right away
-                SaveManager.Save(slot, "New game", new SaveData(), SaveKind.Auto);
+                SaveManager.Save(slot, "", new SaveData(), SaveKind.Auto);
                 slotsPanel.ReloadAll();
             };
             slotsPanel.DeleteSlotRequested += (s, slot) =>
@@ -141,12 +153,12 @@ namespace Rozwojowa_Uprawa
                 });
             slotsPanel.ContinueRequested += (s, entry) =>
             {
-                System.Diagnostics.Debug.WriteLine($"Continue: {entry.Name}, day {entry.Data.Day}");
+                System.Diagnostics.Debug.WriteLine($"Continue: {entry.GetDisplayName()}, week {entry.Data.Week}");
                 StartGame(entry);
             };
             slotsPanel.LoadEntryRequested += (s, entry) =>
             {
-                System.Diagnostics.Debug.WriteLine($"Load: {entry.Name}, day {entry.Data.Day}");
+                System.Diagnostics.Debug.WriteLine($"Load: {entry.GetDisplayName()}, week {entry.Data.Week}");
                 StartGame(entry);
             };
             Controls.Add(slotsPanel);
@@ -161,6 +173,7 @@ namespace Rozwojowa_Uprawa
             RectangleF bounds = ImageFit.Cover(ClientSize, background.Size);
             e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             e.Graphics.DrawImage(background,bounds);
+            if (!test) { Debug.WriteLine("first paint{0}", Environment.TickCount64); test = true; }
         }
         private void Form1_Load(object sender, EventArgs e)
         {
@@ -169,19 +182,55 @@ namespace Rozwojowa_Uprawa
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
             _=Audio.PlayMusicAsync("music/menu.opus");
         }
+        private void PlaceholderPrompt()
+        {
+            messagePanel.Tell("", Loc.Get("placeholder.text"));
+            messagePanel.Open(this);
+        }
+        private void UpdateHudClock()
+        {
+            hudPanel.SetTime(gameState.Clock.Week, gameState.Clock.WeeksLeft, gameState.Clock.TimeOfDay);
+        }
 
-        private void Confirm(string title, string message, Action onYes)
+        private void Confirm(string title, string message, Action? onYes)
         {
             confirmPanel.Ask(title, message, onYes);
             confirmPanel.Open(this);
+        }
+        private void Notify(string title, string message)
+        {
+            messagePanel.Tell(title, message);
+            messagePanel.Open(this);
         }
         private void StartGame(SaveEntry entry)
         {
             if (slotsPanel.Visible) slotsPanel.Dismiss();
             if (mainMenuPanel.Visible) mainMenuPanel.Dismiss();
+            if (!gameState.TryLoad(entry)) //this should never happen, but i prefer to be safe
+            {
+                ReturnToMenu();
+                Notify(Loc.Get("dialog.information.saveBroken.title"), Loc.Get("dialog.information.saveBroken.message"));
+                return;
+            }
+            UpdateHudClock();
             hudPanel.Visible = true;
             ShowScreen(GameLocation.Yard);
         }
+        private void SaveGame()
+        {
+            try
+            {
+                SaveManager.Save(gameState.Slot, "", gameState.ToSaveData(), SaveKind.Manual);
+                Notify(Loc.Get("dialog.information.saved.title"), Loc.Get("dialog.information.saved.message"));
+            }
+            catch(Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                //*Kaboom?*
+                Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message")); //replace with a popup with "save failed, i hope it's not because of your drive dying"
+                Debug.WriteLine(ex.Message);
+            }
+        }
+
         private void MoveFocusTo(NavigablePanel panel,TabEdgeEventArgs edgeArgs)
         {
             panel.FocusFirst();
@@ -250,6 +299,7 @@ namespace Rozwojowa_Uprawa
         {
             // FIXME: settingsPanel (and aboutPanel) are hidden right before slotsPanel.Open(),
             // but the backdrop screenshot still shows them. Fix at the root, not with a delay hack.
+            if (!test) { Debug.WriteLine("OpenSlots win!{0}", Environment.TickCount64); test = true; }
             if (settingsPanel.Visible) CloseSettings();
             if (aboutPanel.Visible) aboutPanel.Dismiss();
             slotsPanel.Setup();

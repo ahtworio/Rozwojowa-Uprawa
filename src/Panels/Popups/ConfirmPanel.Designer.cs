@@ -39,7 +39,7 @@
             // button_Yes
             // 
             button_Yes.Dock = DockStyle.Right;
-            button_Yes.Location = new Point(121, 68);
+            button_Yes.Location = new Point(121, 39);
             button_Yes.Margin = new Padding(4);
             button_Yes.Name = "button_Yes";
             button_Yes.Size = new Size(75, 22);
@@ -51,7 +51,7 @@
             // button_No
             // 
             button_No.Dock = DockStyle.Left;
-            button_No.Location = new Point(4, 68);
+            button_No.Location = new Point(4, 39);
             button_No.Margin = new Padding(4);
             button_No.Name = "button_No";
             button_No.Size = new Size(75, 22);
@@ -72,6 +72,8 @@
             // tablePanelBox
             // 
             tablePanelBox.Anchor = AnchorStyles.None;
+            tablePanelBox.AutoSize = true;
+            tablePanelBox.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tablePanelBox.ColumnCount = 2;
             tablePanelBox.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tablePanelBox.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -86,7 +88,7 @@
             tablePanelBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
             tablePanelBox.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tablePanelBox.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-            tablePanelBox.Size = new Size(200, 94);
+            tablePanelBox.Size = new Size(200, 65);
             tablePanelBox.TabIndex = 4;
             // 
             // label_Message
@@ -96,7 +98,7 @@
             label_Message.Dock = DockStyle.Fill;
             label_Message.Location = new Point(3, 20);
             label_Message.Name = "label_Message";
-            label_Message.Size = new Size(194, 44);
+            label_Message.Size = new Size(194, 15);
             label_Message.TabIndex = 4;
             label_Message.Text = "lorem ipsum dolor sit amet";
             label_Message.TextAlign = ContentAlignment.MiddleCenter;
@@ -111,6 +113,7 @@
             tablePanelBox.ResumeLayout(false);
             tablePanelBox.PerformLayout();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion

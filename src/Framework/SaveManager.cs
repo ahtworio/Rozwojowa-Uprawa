@@ -1,4 +1,5 @@
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Game;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,7 +11,7 @@ namespace Rozwojowa_Uprawa.src.Framework
     //                                   slot_2/...
     public static class SaveManager
     {
-        public const int CurrentVersion = 1; // bump when SaveData changes in a way old saves can't handle
+        public const int CurrentVersion = 2; // bump when SaveData changes in a way old saves can't handle
         public const int SlotCount = 3;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
@@ -171,6 +172,7 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             if (entry.Data == null) return false;          // nothing to load
             if (entry.SavedAt == default) return false;    // can't be ordered, so it can't be trusted
+            if (GameClock.IsInvalid(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes),entry.Data.Week)) return false; // would break continue so we hide it
             entry.Name ??= "";
             entry.Data.Inventory ??= new();
             return true;
@@ -179,7 +181,10 @@ namespace Rozwojowa_Uprawa.src.Framework
         private static SaveEntry Migrate(SaveEntry entry)
         {
             // Example for later:
-            // if (entry.Version == 1) { entry.Data.NewField = 10; entry.Version = 2; }
+            if (entry.Version == 1) 
+            {
+                entry.Version = 2; 
+            }
             return entry;
         }
     }

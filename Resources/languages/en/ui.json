@@ -58,13 +58,14 @@
           "delete": "Delete",
           "saves": "Saves",
           "continue": "Continue",
-          "info": "{0}\n{1}\nDay {2}"
+          "info": "{0}\n{1}\nWeek {2}"
         },
         "saves": {
           "title": "Slot {0} - Saves",
           "overview": "Overview",
           "recent": "Most recent",
           "autosave": "AutoSave",
+          "saveName":"Save: Week {0}",
           "manual": "Manual Saves",
           "page": "Page {0}/{1}"
         },
@@ -72,13 +73,28 @@
     },
 
     "dialog": {
+        "information":{
+          "saved":{
+              "title":"Game Saved",
+              "message":"Your progress has been saved"
+          },
+          "saveFailed":{
+              "title":"Save Failed",
+              "message":"We are very sorry, but saving failed. Please check that your drive has free space. We hope it isn't dying."
+          },
+          "saveBroken":{
+              "title":"Groken Bame",
+              "message":"your Bame is Groken and can't be loaded"
+          },
+          "ok":"OK"
+        },
         "deleteSlot": {
             "title":"Warning",
             "message": "Delete slot {0} and all its saves?"
         },
         "leaveGame": {
           "title": "Warning",
-          "message": "Return to Main Menu? Unsaved progress will be lost"
+          "message": "Return to Main Menu?\nUnsaved progress will be lost"
         },
         "quitGame":{
             "title": "Notice",

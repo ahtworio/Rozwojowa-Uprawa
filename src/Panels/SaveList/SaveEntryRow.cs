@@ -13,13 +13,12 @@ namespace Rozwojowa_Uprawa.src.Panels.SaveList
         {
             InitializeComponent();
         }
-        // nameOverride lets the AutoSave row show "AutoSave" instead of the stored name
         public SaveEntry? Entry { get; private set; }
 
-        public void Bind(SaveEntry entry, string? nameOverride = null)
+        public void Bind(SaveEntry entry)
         {
-            Entry = entry;                                   // new
-            label_Name.Text = nameOverride ?? entry.Name;
+            Entry = entry;
+            label_Name.Text = entry.GetDisplayName();
             label_Date.Text = Loc.Date(entry.SavedAt);
         }
 

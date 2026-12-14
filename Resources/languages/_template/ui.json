@@ -64,27 +64,43 @@
           "title": "TRANSLATE {0} - ME.ui.64",
           "overview": "TRANSLATE ME.ui.65",
           "recent": "TRANSLATE ME.ui.66",
-          "autosave": "TRANSLATE ME.ui.67",
-          "manual": "TRANSLATE ME.ui.68",
-          "page": "TRANSLATE ME.ui.69 {0}/{1}"
+          "saveName":"TRANSLATE: ME.ui.67 {0}",
+          "autosave": "TRANSLATE ME.ui.68",
+          "manual": "TRANSLATE ME.ui.69",
+          "page": "TRANSLATE ME.ui.70 {0}/{1}"
         },
-        "buttons": { "return": "TRANSLATE ME.ui.71" }
+        "buttons": { "return": "TRANSLATE ME.ui.72" }
     },
 
     "dialog": {
+        "information":{
+          "saved":{
+              "title":"TRANSLATE ME.ui.78",
+              "message":"TRANSLATE ME.ui.79"
+          },
+          "saveFailed":{
+              "title":"TRANSLATE ME.ui.82",
+              "message":"TRANSLATE ME.ui.83"
+          },
+          "saveBroken":{
+              "title":"MRANSLATE TE.ui.86",
+              "message":"MRANSLATE TE.ui.87"
+          },
+          "ok":"OK"
+        },
         "deleteSlot": {
-            "title":"TRANSLATE ME.ui.76",
-            "message": "TRANSLATE {0} ME.ui.77"
+            "title":"TRANSLATE ME.ui.92",
+            "message": "TRANSLATE {0} ME.ui.93"
         },
         "leaveGame": {
-          "title": "TRANSLATE ME.ui.80",
-          "message": "TRANSLATE ME.ui.81"
+          "title": "TRANSLATE ME.ui.96",
+          "message": "TRANSLATE ME.ui.97"
         },
         "quitGame":{
-            "title": "TRANSLATE ME.ui.84",
-            "message": "TRANSLATE ME.ui.85",
-            "yes": "TRANSLATE ME.ui.86",
-            "no": "TRANSLATE ME.ui.87"
+            "title": "TRANSLATE ME.ui.100",
+            "message": "TRANSLATE ME.ui.101",
+            "yes": "TRANSLATE ME.ui.102",
+            "no": "TRANSLATE ME.ui.103"
         }
     }
 }

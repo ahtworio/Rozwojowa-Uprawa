@@ -2,19 +2,18 @@
 
 namespace Rozwojowa_Uprawa.src.Panels
 {
-    public partial class PlaceholderPanel : NavigablePanel
+    public partial class MessagePanel : NavigablePanel
     {
-        public PlaceholderPanel()
+        public MessagePanel()
         {
             InitializeComponent();
-            SetGroups([button_Return]);
+            SetGroups([button_OK]);
             ApplyLanguage();
         }
 
         protected override void ApplyLanguage()
         {
-            label_PlaceholderWarning.Text = Loc.Get("placeholder.text");
-            button_Return.Text = Loc.Get("placeholder.return");
+            button_OK.Text = Loc.Get("dialog.information.ok");
         }
 
         protected override void OnResize(EventArgs e)
@@ -27,6 +26,12 @@ namespace Rozwojowa_Uprawa.src.Panels
             panel_Box.Location = new Point(left, top);
         }
 
-        private void btnReturn_Click(object sender, EventArgs e) => RaiseCloseRequested();
+        public void Tell(string title, string message)
+        {
+            label_Title.Text = title;
+            label_Message.Text = message;
+        }
+
+        private void btnOK_Click(object sender, EventArgs e) => RaiseCloseRequested();
     }
 }

@@ -39,7 +39,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
                 return;
             }
 
-            label_SaveData.Text = Loc.Format("slots.overview.info", entry.Name, Loc.Date(entry.SavedAt), entry.Data.Day);
+            label_SaveData.Text = Loc.Format("slots.overview.info", entry.GetDisplayName(), Loc.Date(entry.SavedAt), entry.Data.Week);
         }
         private void btnDelete_Click(object sender, EventArgs e) => DeleteClicked?.Invoke(this, EventArgs.Empty);
         private void btnSaves_Click(object sender, EventArgs e) => SavesClicked?.Invoke(this, EventArgs.Empty);

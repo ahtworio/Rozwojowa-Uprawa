@@ -21,7 +21,7 @@ namespace Rozwojowa_Uprawa.src.Panels
             ApplyLanguage();
         }
 
-        public void Ask(string title,string message, Action onYes)
+        public void Ask(string title,string message, Action? onYes)
         {
             label_Title.Text = title;
             label_Message.Text = message;

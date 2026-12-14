@@ -101,8 +101,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
             shown = entries;
 
             recentRow = UpdateSingle(panel_Recent, recentRow, entries.FirstOrDefault());
-            autoRow = UpdateSingle(panel_Auto, autoRow, entries.FirstOrDefault(e => e.Kind == SaveKind.Auto),
-                                   Loc.Get("slots.saves.autosave"));
+            autoRow = UpdateSingle(panel_Auto, autoRow, entries.FirstOrDefault(e => e.Kind == SaveKind.Auto));
 
             manual = entries.Where(e => e.Kind == SaveKind.Manual).ToList();
             ShowPage(); // also raises RowsChanged
@@ -180,7 +179,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
         }
 
         // Keeps a single row in sync with an entry: created when one appears, removed when it's gone
-        private SaveEntryRow? UpdateSingle(Panel host, SaveEntryRow? row, SaveEntry? entry, string? nameOverride = null)
+        private SaveEntryRow? UpdateSingle(Panel host, SaveEntryRow? row, SaveEntry? entry)
         {
             if (entry == null)
             {
@@ -193,7 +192,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
                 row.Dock = DockStyle.Fill;
                 host.Controls.Add(row);
             }
-            row.Bind(entry, nameOverride);
+            row.Bind(entry);
             return row;
         }
 

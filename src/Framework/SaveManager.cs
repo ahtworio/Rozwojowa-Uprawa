@@ -11,7 +11,7 @@ namespace Rozwojowa_Uprawa.src.Framework
     //                                   slot_2/...
     public static class SaveManager
     {
-        public const int CurrentVersion = 2; // bump when SaveData changes in a way old saves can't handle
+        public const int CurrentVersion = 3; // bump when SaveData changes in a way old saves can't handle
         public const int SlotCount = 3;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
@@ -166,11 +166,11 @@ namespace Rozwojowa_Uprawa.src.Framework
                 return null;
             }
         }
-        // The serializer accepts "Data": null, and a missing
-        // "SavedAt" would silently become "now". Repair what is harmless, reject what is not.
+        // The deserializer throws on nulls in non-nullable properties before they even get here,so we are left to handle fields that don't trip it.
+        // a missing "SavedAt" would silently become "default". so we reject it
+        // GameClock with time set outside of 6:00 - 22:00 or week below 1 cannot be handled by the game as it is.
         private static bool IsUsable(SaveEntry entry)
         {
-            if (entry.Data == null) return false;          // nothing to load
             if (entry.SavedAt == default) return false;    // can't be ordered, so it can't be trusted
             if (GameClock.IsInvalid(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes),entry.Data.Week)) return false; // would break continue so we hide it
             return true;
@@ -178,10 +178,13 @@ namespace Rozwojowa_Uprawa.src.Framework
         // Upgrades old saves step by step. Add a block here whenever you bump CurrentVersion.
         private static SaveEntry Migrate(SaveEntry entry)
         {
-            // Example for later:
             if (entry.Version == 1) 
             {
                 entry.Version = 2; 
+            }
+            if (entry.Version == 2)
+            {
+                entry.Version = 3;
             }
             return entry;
         }

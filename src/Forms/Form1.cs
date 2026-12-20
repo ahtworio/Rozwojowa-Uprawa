@@ -88,7 +88,28 @@ namespace Rozwojowa_Uprawa
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
             hudPanel.NotepadClicked += (s, e) =>                             //placeholderPanel.Open(this); //set this to correct location once the feature is done
-            {                                                               //T
+            {
+                const double sumOfDays = 100 * 4 * 7;
+                int[] counters = new int[4];
+                var weeks = WeatherGenerator.Generate(12345, 0);
+                var weeksComparison = WeatherGenerator.Generate(12345, 0);
+                for (int i = 0; i < weeks.Count; i++)
+                {
+                    Debug.WriteLine($"Week {i + 1}: {weeks[i].Temperature:F1} °C  {string.Join(" ", weeks[i].RainByDay)}");
+                }
+                for (int i = 0; i < weeksComparison.Count; i++)
+                {
+                    Debug.WriteLine($"Week {i + 1}: {weeksComparison[i].Temperature:F1} °C  {string.Join(" ", weeksComparison[i].RainByDay)}");
+                }
+                for (int cycles = 0; cycles <= 99; cycles++)
+                {
+                    weeks = WeatherGenerator.Generate(12345, cycles);
+                    for (int i = 14; i < 18; i++)
+                    {
+                        for (int j = 0; j < 7; j++) {counters[(int)weeks[i].RainByDay[j]]++;}
+                    }
+                }
+                Debug.WriteLine($"results:{counters[0] / sumOfDays * 100.0}% were dry days,{counters[1] / sumOfDays * 100.0}% had drizzle,{counters[2] / sumOfDays * 100.0}% were rainy,{counters[3] / sumOfDays * 100.0}% were stormy");//T
                 if (!gameState.Clock.TrySpend(TimeSpan.FromHours(1)))
                 {                                                           //E
                     gameState.Clock.AdvanceWeek();

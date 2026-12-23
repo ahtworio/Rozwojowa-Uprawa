@@ -1,4 +1,5 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Game;
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     public partial class HudPanel : NavigablePanel
@@ -7,8 +8,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         public event EventHandler? NotepadClicked;
 
         private int week = 1;
-        private int weeksLeft = 22;
-        private TimeSpan timeOfDay = TimeSpan.FromHours(7);
+        private int weeksLeft = GameClock.CycleLength - 1;
+        private TimeSpan timeOfDay = TimeSpan.FromHours(GameClock.DayStartHour);
         public HudPanel()
         {
             InitializeComponent();

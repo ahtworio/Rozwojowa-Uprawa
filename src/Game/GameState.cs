@@ -1,5 +1,4 @@
 ﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
-using System.Diagnostics;
 
 namespace Rozwojowa_Uprawa.src.Game
 {
@@ -23,10 +22,9 @@ namespace Rozwojowa_Uprawa.src.Game
                     usableWeather = false;
                     continue;
                 }
-                    foreach (var day in week.RainByDay)
-                    {
-                        if (!Enum.IsDefined(day)) usableWeather = false;
-
+                foreach (var day in week.RainByDay)
+                {
+                    if (!Enum.IsDefined(day)) usableWeather = false;
                 }
             }
             if (!usableWeather) 

@@ -138,7 +138,7 @@ namespace Rozwojowa_Uprawa.src.Framework
             var buf = new float[48000 * 2];
             int n;
             while ((n = p.Read(buf, 0, buf.Length)) > 0)
-                samples.AddRange(buf.AsSpan(0, n).ToArray());
+                for (int i = 0; i < n; i++) samples.Add(buf[i]);
             return samples.ToArray();
         }
 

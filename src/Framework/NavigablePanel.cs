@@ -123,6 +123,7 @@ namespace Rozwojowa_Uprawa.src.Framework
         // Safe to call again after the items changed: items that already have handlers are skipped.
         protected void SetGroups(params Control[][] newGroups)
         {
+            entryChoosers.Clear();
             groups.Clear();
             foreach (var g in newGroups) groups.Add(g.ToList());
 

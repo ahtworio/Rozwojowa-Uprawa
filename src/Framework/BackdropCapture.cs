@@ -16,6 +16,7 @@ namespace Rozwojowa_Uprawa.src.Framework
 
             // full-size capture is temporary, the scaled copy is what the caller keeps
             using var full = new Bitmap(width, height);
+            host.Update();
             using (var g = Graphics.FromImage(full))
                 g.CopyFromScreen(host.PointToScreen(Point.Empty), Point.Empty, new Size(width, height));
 

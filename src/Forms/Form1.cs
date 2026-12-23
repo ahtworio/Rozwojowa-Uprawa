@@ -22,7 +22,6 @@ namespace Rozwojowa_Uprawa
         private readonly MessagePanel messagePanel = new();
         private readonly PausePanel pausePanel = new();
         private readonly GameState gameState = new();
-        private bool test;
         public Form1(WindowSettings settings)
         {
             windowSettings = settings;
@@ -87,8 +86,8 @@ namespace Rozwojowa_Uprawa
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
-            hudPanel.NotepadClicked += (s, e) => PlaceholderPrompt(); //set this to correct location once the feature is done
-            yardPanel.ChestClicked += (s, e) => PlaceholderPrompt(); //set this to correct location once the feature is done
+            hudPanel.NotepadClicked += (s, e) => Notify("", Loc.Get("placeholder.text")); //set this to correct location once the feature is done
+            yardPanel.ChestClicked += (s, e) => Notify("", Loc.Get("placeholder.text")); //set this to correct location once the feature is done
             hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
             {
@@ -169,7 +168,6 @@ namespace Rozwojowa_Uprawa
             RectangleF bounds = ImageFit.Cover(ClientSize, background.Size);
             e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             e.Graphics.DrawImage(background,bounds);
-            if (!test) { Debug.WriteLine("first paint{0}", Environment.TickCount64); test = true; }
         }
         private void Form1_Load(object sender, EventArgs e)
         {
@@ -177,11 +175,6 @@ namespace Rozwojowa_Uprawa
             mainMenuPanel.setContinueEnabled();
             mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
             _=Audio.PlayMusicAsync("music/menu.opus");
-        }
-        private void PlaceholderPrompt()
-        {
-            messagePanel.Tell("", Loc.Get("placeholder.text"));
-            messagePanel.Open(this);
         }
         private void UpdateHudClock()
         {
@@ -293,9 +286,10 @@ namespace Rozwojowa_Uprawa
         }
         private void OpenSlots()
         {
-            // FIXME: settingsPanel (and aboutPanel) are hidden right before slotsPanel.Open(),
+            // OLD: settingsPanel (and aboutPanel) are hidden right before slotsPanel.Open(),
             // but the backdrop screenshot still shows them. Fix at the root, not with a delay hack.
-            if (!test) { Debug.WriteLine("OpenSlots win!{0}", Environment.TickCount64); test = true; }
+            
+            //adding host.Update() in BackdropCapture.cs was the solution to this problem
             if (settingsPanel.Visible) CloseSettings();
             if (aboutPanel.Visible) aboutPanel.Dismiss();
             slotsPanel.Setup();

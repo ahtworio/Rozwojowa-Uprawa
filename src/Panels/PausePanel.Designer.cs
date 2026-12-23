@@ -71,7 +71,7 @@
             button_Resume.Text = "Resume";
             button_Resume.TextAlign = ContentAlignment.MiddleLeft;
             button_Resume.UseVisualStyleBackColor = true;
-            button_Resume.Click += this.btnResume_Click;
+            button_Resume.Click += btnResume_Click;
             // 
             // button_Save
             // 
@@ -85,7 +85,7 @@
             button_Save.Text = "Save";
             button_Save.TextAlign = ContentAlignment.MiddleLeft;
             button_Save.UseVisualStyleBackColor = true;
-            button_Save.Click += this.btnSave_Click;
+            button_Save.Click += btnSave_Click;
             // 
             // button_Options
             // 
@@ -99,7 +99,7 @@
             button_Options.Text = "Options";
             button_Options.TextAlign = ContentAlignment.MiddleLeft;
             button_Options.UseVisualStyleBackColor = true;
-            button_Options.Click += this.btnOptions_Click;
+            button_Options.Click += btnOptions_Click;
             // 
             // button_MainMenu
             // 
@@ -113,7 +113,7 @@
             button_MainMenu.Text = "Main Menu";
             button_MainMenu.TextAlign = ContentAlignment.MiddleLeft;
             button_MainMenu.UseVisualStyleBackColor = true;
-            button_MainMenu.Click += this.btnMainMenu_Click;
+            button_MainMenu.Click += btnMainMenu_Click;
             // 
             // label_Title
             // 
@@ -121,6 +121,7 @@
             label_Title.BackColor = Color.Transparent;
             label_Title.Dock = DockStyle.Fill;
             label_Title.Font = new Font("Segoe UI", 20F);
+            label_Title.ForeColor = SystemColors.ControlLightLight;
             label_Title.Location = new Point(3, 0);
             label_Title.Name = "label_Title";
             label_Title.Size = new Size(209, 65);

@@ -18,7 +18,7 @@ namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
         public PlotKind Kind { get; set; }
         public List<PlantedCrop> Crops { get; set; } = new();
         public double Water { get; set; } = 5.0;
-        public int Compactness { get; set; } = 50;
+        public double Compactness { get; set; } = 50;
         public int Fertility { get; set; } = 75;
     }
 

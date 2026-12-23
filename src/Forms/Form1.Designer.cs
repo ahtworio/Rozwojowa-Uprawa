@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            toolTip1 = new ToolTip(components);
             SuspendLayout();
             // 
             // Form1
@@ -46,6 +45,5 @@
         }
 
         #endregion
-        private ToolTip toolTip1;
     }
 }

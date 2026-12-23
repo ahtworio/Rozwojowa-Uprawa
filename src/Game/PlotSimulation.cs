@@ -1,0 +1,98 @@
+﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+
+namespace Rozwojowa_Uprawa.src.Game
+{
+    // What one day does to a plot: first the soil, then the plants in it. Knows nothing about saves, the clock or the UI.
+    public static class PlotSimulation
+    {
+        // Water is counted in units of 6 mm. 0 = plants wilt, FieldCapacity = all the water the soil can hold.
+        public const double DroughtLevel = 3;
+        public const double FieldCapacity = 8;
+        public const double MaxWater = 10;
+
+        private const double EvaporationPerDegree = 0.03; // 0.18 mm per °C, fitted to Polish monthly averages
+        private const double DrainBase = 1;               // a guess, tune by testing
+        private const double SettleRate = 0.02;           // a guess, tune by testing
+
+        private const double MinQuality = 1;
+        private const double StressLoss = 0.15;           // quality lost on a day with factor 0; placeholder
+        private const double RipeningStart = 0.8;         // the last fifth of the growth
+        private const double CrowdingPerNeighbour = 0.15; // placeholder
+        private const double MinCrowding = 0.2;           // placeholder
+
+        public static void SimulateDay(Plot plot, RainIntensity rain, double temperature)
+        {
+            plot.Water += RainWater(rain);
+            plot.Water -= Math.Max(0, EvaporationPerDegree * temperature); // a freezing week must not add water
+
+            // Soil only lets go of the water it can't hold. Packed soil drains half as fast as loose soil.
+            if (plot.Water > FieldCapacity)
+            {
+                plot.Water -= DrainBase * (1 - 0.5 * plot.Compactness / 100);
+                if (plot.Water < FieldCapacity) plot.Water = FieldCapacity;
+            }
+
+            plot.Water = Math.Clamp(plot.Water, 0, MaxWater);
+
+            // Soil settles toward a target that rises with water. Drying out never loosens it, only tilling does.
+            double target = 40 + 4 * plot.Water;
+            if (target > plot.Compactness)
+            {
+                plot.Compactness += (target - plot.Compactness) * SettleRate;
+            }
+
+            foreach (var crop in plot.Crops) GrowCrop(plot, crop, temperature);
+        }
+
+        private static void GrowCrop(Plot plot, PlantedCrop crop, double temperature)
+        {
+            if (!Plants.All.TryGetValue(crop.Plant, out var type)) return; // a hand-edited save must not crash the game
+
+            if (crop.Growth >= 1) // ripe: it only gets worse from here
+            {
+                crop.Quality = Math.Max(MinQuality, crop.Quality - type.OverripeLoss / 7);
+                return;
+            }
+
+            double worst = WorstFactor(plot, crop, type, temperature);
+
+            // Growth goes from 0 to 1 and takes GrowthWeeks if every day is perfect. A day with worst = 0.4 grows 0.4 of a perfect day.
+            crop.Growth += worst / (type.GrowthWeeks * 7);
+            if (crop.Growth > 0.999999) crop.Growth = 1; // snapping to one in case of a rounding error
+            // Quality only drops: nothing on a perfect day, StressLoss on a day with worst = 0. It stops at MinQuality.
+            crop.Quality -= StressLoss * (1 - worst);
+            if (crop.Quality < MinQuality) crop.Quality = MinQuality;
+            // Watch your units, GrowthWeeks isn't called GrowthDays~
+        }
+
+        // The law of the minimum: a plant grows only as well as its worst condition allows.
+        private static double WorstFactor(Plot plot, PlantedCrop crop, PlantType type, double temperature)
+        {
+            var water = crop.Growth >= RipeningStart ? type.RipeningWater : type.Water;
+            double[] factors =
+            [
+                water.Factor(plot.Water),
+                type.Temperature.Factor(temperature),
+                Math.Clamp(plot.Fertility / type.Fertility, 0, 1),
+                CrowdingFactor(plot, crop, type),
+                Math.Clamp(1 - 0.5 * (plot.Compactness - 45) / 35, 0.5, 1) // full up to 45, half at 80
+            ];
+            return factors.Min();
+        }
+
+        private static double CrowdingFactor(Plot plot, PlantedCrop crop, PlantType type)
+        {
+            int neighbours = plot.Crops.Count(other => other != crop && double.Hypot(other.X - crop.X, other.Y - crop.Y) < type.Spacing);
+            return Math.Max(MinCrowding, 1 - CrowdingPerNeighbour * neighbours);
+        }
+
+        private static double RainWater(RainIntensity rain) => rain switch
+        {
+            RainIntensity.None => 0,
+            RainIntensity.Drizzle => 0.4,  // 2.5 mm
+            RainIntensity.Rain => 1.2,     // 7 mm
+            RainIntensity.Storm => 3,      // 18 mm
+            _ => throw new ArgumentOutOfRangeException(nameof(rain), rain, null)
+        };
+    }
+}

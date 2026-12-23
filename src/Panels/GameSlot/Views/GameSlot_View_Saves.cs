@@ -15,6 +15,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
         private SaveEntryRow? recentRow, autoRow;
         private int firstIndex;                           // index in 'manual' of the first entry on screen
         private readonly int rowHeight;
+        private int lastPageSize;
 
         // how many manual rows fit in the list area right now
         private int PageSize => Math.Max(1, flow_Manual.ClientSize.Height / rowHeight);
@@ -39,7 +40,12 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
         {
             InitializeComponent();
             using (var probe = new SaveEntryRow()) rowHeight = probe.Height; // measure a row once
-            flow_Manual.SizeChanged += (s, e) => { if (manual.Count > 0) ShowPage(); };
+            flow_Manual.SizeChanged += (s, e) =>
+            {
+                if (manual.Count == 0) return;
+                if (PageSize != lastPageSize) ShowPage();
+                else foreach (var r in manualRows) r.Width = flow_Manual.ClientSize.Width;
+            };
         }
 
         // ---------- keyboard navigation ----------
@@ -114,7 +120,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
             if (firstIndex >= manual.Count)               // e.g. the last entry of the last page was deleted
                 firstIndex = Math.Max(0, manual.Count - 1);
             firstIndex = firstIndex / size * size;        // snap to the start of its page
-
+            lastPageSize = size;
             var page = manual.Skip(firstIndex).Take(size).ToList();
 
             flow_Manual.SuspendLayout();

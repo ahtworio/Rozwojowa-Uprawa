@@ -22,10 +22,16 @@ namespace Rozwojowa_Uprawa
                 gameState.Clock.TrySpend(TimeSpan.FromHours(1));
                 UpdateHudClock();
             });
-            devPanel.AddButton("Clock: next week", () =>
+            devPanel.AddButton("Sleep: live through the week", () =>
             {
-                gameState.Clock.AdvanceWeek();
-                UpdateHudClock();
+                if (gameState.Clock.Week >= GameClock.CycleLength) return; // no cycle end yet
+                gameState.Sleep();
+                RefreshAfterCheat();
+            });
+            devPanel.AddButton("Give seeds and fertilizer", () =>
+            {
+                gameState.GiveTestSupplies();
+                RefreshAfterCheat();
             });
             devPanel.AddButton("Weather: print summer (12345, 0)", () => PrintSummer(WeatherGenerator.Generate(12345, 0)));
             devPanel.AddButton("Weather: same seed twice", CompareSameSeed);
@@ -33,6 +39,12 @@ namespace Rozwojowa_Uprawa
             devPanel.AddButton("Water: neglected bed (12345, 0)", PrintDrySummer);
             devPanel.AddButton("Water: drought over 100 summers", CountDryDays);
             devPanel.AddButton("Plants: 100 summers", PrintPlants);
+        }
+
+        private void RefreshAfterCheat()
+        {
+            UpdateHudClock();
+            if (plotPanel.Visible) plotPanel.Bind(gameState.BedWork, gameState.CurrentWeather.Temperature);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

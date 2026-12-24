@@ -1,0 +1,198 @@
+﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using Rozwojowa_Uprawa.src.Game;
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+
+namespace Rozwojowa_Uprawa.src.Panels.Gameplay
+{
+    // FirstPress is false while the button is held or dragged, so a careless drag can be treated more carefully than a click.
+    public class TileEventArgs(Point tile, bool firstPress) : EventArgs
+    {
+        public Point Tile => tile;
+        public bool FirstPress => firstPress;
+    }
+
+    // Draws a plot from above and tells which tile is being worked on. It never changes the plot.
+    // Mouse: press, drag or hold. Keyboard: Enter goes in, arrows move the cursor, Space works, Enter leaves.
+    public class PlotView : Control
+    {
+        private const int ArtTile = 16; // px in the pixel art; tiles are always a whole multiple of this
+        private const int HoldInterval = 80; // ms between two bits of work while the button is held
+
+        public event EventHandler<TileEventArgs>? TileWorked;
+
+        private readonly System.Windows.Forms.Timer holdTimer = new() { Interval = HoldInterval };
+        private Plot plot = new();
+        private double temperature;
+        private Point cursor;
+
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public int TileSize { get; private set; } = ArtTile;
+        private int Border => TileSize / 2; // a frame around the tiles, so big plants at the edge aren't cut off
+
+        public PlotView()
+        {
+            SetStyle(ControlStyles.Selectable | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            TabStop = true;
+            holdTimer.Tick += (s, e) =>
+            {
+                if (MouseButtons != MouseButtons.Left) { holdTimer.Stop(); return; } // released outside the window, or a popup took the mouse
+                Work(false);
+            };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) holdTimer.Dispose();
+            base.Dispose(disposing);
+        }
+
+        public void ShowPlot(Plot plot, double temperature)
+        {
+            this.plot = plot;
+            this.temperature = temperature;
+            Invalidate();
+        }
+
+        // The biggest whole-number zoom that fits the area, centered in it
+        public void FitInto(Rectangle area)
+        {
+            // + 1: the border adds half a tile on each side
+            int zoom = Math.Min(area.Width / ((PlotWork.Columns + 1) * ArtTile), area.Height / ((PlotWork.Rows + 1) * ArtTile));
+            TileSize = Math.Max(1, zoom) * ArtTile;
+            int width = (PlotWork.Columns + 1) * TileSize;
+            int height = (PlotWork.Rows + 1) * TileSize;
+            SetBounds(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
+        }
+
+        // ---------- input ----------
+
+        private void Work(bool firstPress) => TileWorked?.Invoke(this, new TileEventArgs(cursor, firstPress));
+
+        private void MoveCursorToMouse(MouseEventArgs e) => MoveCursor((e.X - Border) / TileSize, (e.Y - Border) / TileSize);
+
+        private void MoveCursor(int x, int y)
+        {
+            cursor = new Point(Math.Clamp(x, 0, PlotWork.Columns - 1), Math.Clamp(y, 0, PlotWork.Rows - 1));
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            Focus();
+            MoveCursorToMouse(e);
+            holdTimer.Start();
+            Work(true);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            var before = cursor;
+            MoveCursorToMouse(e);
+            if (holdTimer.Enabled && cursor != before) Work(false); // a fast drag must not wait for the timer
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            holdTimer.Stop();
+        }
+
+        protected override bool IsInputKey(Keys keyData) => keyData is Keys.Up or Keys.Down or Keys.Left or Keys.Right || base.IsInputKey(keyData);
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            switch (e.KeyCode)
+            {
+                case Keys.Up: MoveCursor(cursor.X, cursor.Y - 1); break;
+                case Keys.Down: MoveCursor(cursor.X, cursor.Y + 1); break;
+                case Keys.Left: MoveCursor(cursor.X - 1, cursor.Y); break;
+                case Keys.Right: MoveCursor(cursor.X + 1, cursor.Y); break;
+                case Keys.Space: Work(true); break;
+            }
+        }
+
+        // ---------- drawing (circles until the pixel art exists) ----------
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            var g = e.Graphics;
+
+            int width = PlotWork.Columns * TileSize;
+            int height = PlotWork.Rows * TileSize;
+            g.Clear(Color.FromArgb(112, 84, 60));
+            g.TranslateTransform(Border, Border); // from here on, (0, 0) is the corner of the first tile
+            using (var soil = new SolidBrush(SoilColor())) g.FillRectangle(soil, 0, 0, width, height);
+            using (var line = new Pen(Color.FromArgb(60, 0, 0, 0)))
+            {
+                for (int x = 1; x < PlotWork.Columns; x++) g.DrawLine(line, x * TileSize, 0, x * TileSize, height);
+                for (int y = 1; y < PlotWork.Rows; y++) g.DrawLine(line, 0, y * TileSize, width, y * TileSize);
+            }
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            foreach (var crop in plot.Crops) DrawCrop(g, crop);
+            g.SmoothingMode = SmoothingMode.None;
+
+            using var frame = new Pen(Color.White, 2);
+            g.DrawRectangle(frame, cursor.X * TileSize + 1, cursor.Y * TileSize + 1, TileSize - 2, TileSize - 2);
+        }
+
+        private Color SoilColor()
+        {
+            var dry = Color.FromArgb(196, 160, 116);
+            var wet = Color.FromArgb(84, 56, 36);
+            if (plot.Water > PlotSimulation.FieldCapacity) return Color.FromArgb(62, 58, 72); // more than it can hold
+            return Mix(dry, wet, plot.Water / PlotSimulation.FieldCapacity);
+        }
+
+        private void DrawCrop(Graphics g, PlantedCrop crop)
+        {
+            if (!Plants.All.TryGetValue(crop.Plant, out var type)) return;
+
+            float size = (float)(TileSize * type.Spacing * (0.25 + 0.65 * crop.Growth)); // a sprout is small, a ripe plant fills its space
+            float centerX = (crop.X + 0.5f) * TileSize;
+            float centerY = (crop.Y + 0.5f) * TileSize;
+
+            var (problem, factor) = PlotSimulation.FindProblem(plot, crop, temperature);
+            using var body = new SolidBrush(Mix(PlantColor(crop.Plant), ProblemColor(problem), 0.9 * (1 - factor)));
+            g.FillEllipse(body, centerX - size / 2, centerY - size / 2, size, size);
+
+            using var outline = crop.Growth >= 1 ? new Pen(Color.Gold, 3) : new Pen(Color.FromArgb(120, 0, 0, 0)); // gold = ripe
+            g.DrawEllipse(outline, centerX - size / 2, centerY - size / 2, size, size);
+        }
+
+        private static Color PlantColor(string plant) => plant switch
+        {
+            "radish" => Color.FromArgb(214, 62, 96),
+            "lettuce" => Color.FromArgb(120, 200, 70),
+            "onion" => Color.FromArgb(226, 170, 80),
+            "bean" => Color.FromArgb(50, 140, 60),
+            _ => Color.Magenta
+        };
+
+        private static Color ProblemColor(Problem problem) => problem switch
+        {
+            Problem.Dry => Color.FromArgb(240, 220, 90),
+            Problem.Wet => Color.FromArgb(40, 80, 200),
+            Problem.Cold => Color.FromArgb(170, 220, 255),
+            Problem.Hot => Color.FromArgb(230, 60, 20),
+            Problem.Hungry => Color.FromArgb(235, 235, 220),
+            Problem.Crowded => Color.FromArgb(150, 60, 170),
+            Problem.Packed => Color.FromArgb(110, 110, 110),
+            _ => Color.Black
+        };
+
+        private static Color Mix(Color from, Color to, double share)
+        {
+            share = Math.Clamp(share, 0, 1);
+            return Color.FromArgb(Blend(from.R, to.R), Blend(from.G, to.G), Blend(from.B, to.B));
+
+            int Blend(int a, int b) => (int)(a + (b - a) * share);
+        }
+    }
+}

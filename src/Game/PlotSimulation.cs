@@ -2,6 +2,9 @@
 
 namespace Rozwojowa_Uprawa.src.Game
 {
+    // The worst thing a plant has to live with right now. None = a perfect day.
+    public enum Problem { None, Dry, Wet, Cold, Hot, Hungry, Crowded, Packed }
+
     // What one day does to a plot: first the soil, then the plants in it. Knows nothing about saves, the clock or the UI.
     public static class PlotSimulation
     {
@@ -13,6 +16,8 @@ namespace Rozwojowa_Uprawa.src.Game
         private const double EvaporationPerDegree = 0.03; // 0.18 mm per °C, fitted to Polish monthly averages
         private const double DrainBase = 1;               // a guess, tune by testing
         private const double SettleRate = 0.02;           // a guess, tune by testing
+
+        private const double FallowRecovery = 0.3;        // per day, only on an empty plot; placeholder
 
         private const double MinQuality = 1;
         private const double StressLoss = 0.15;           // quality lost on a day with factor 0; placeholder
@@ -41,6 +46,8 @@ namespace Rozwojowa_Uprawa.src.Game
                 plot.Compactness += (target - plot.Compactness) * SettleRate;
             }
 
+            if (plot.Crops.Count == 0) plot.Fertility = Math.Min(100, plot.Fertility + FallowRecovery); // resting soil recovers
+
             foreach (var crop in plot.Crops) GrowCrop(plot, crop, temperature);
         }
 
@@ -54,7 +61,7 @@ namespace Rozwojowa_Uprawa.src.Game
                 return;
             }
 
-            double worst = WorstFactor(plot, crop, type, temperature);
+            double worst = FindProblem(plot, crop, temperature).Factor;
 
             // Growth goes from 0 to 1 and takes GrowthWeeks if every day is perfect. A day with worst = 0.4 grows 0.4 of a perfect day.
             crop.Growth += worst / (type.GrowthWeeks * 7);
@@ -66,18 +73,22 @@ namespace Rozwojowa_Uprawa.src.Game
         }
 
         // The law of the minimum: a plant grows only as well as its worst condition allows.
-        private static double WorstFactor(Plot plot, PlantedCrop crop, PlantType type, double temperature)
+        // Returns what holds it back and how much: factor 1 = nothing, 0 = it doesn't grow at all. The bed screen tints plants with this.
+        public static (Problem Problem, double Factor) FindProblem(Plot plot, PlantedCrop crop, double temperature)
         {
+            if (!Plants.All.TryGetValue(crop.Plant, out var type)) return (Problem.None, 1);
+
             var water = crop.Growth >= RipeningStart ? type.RipeningWater : type.Water;
-            double[] factors =
+            (Problem Problem, double Factor)[] factors =
             [
-                water.Factor(plot.Water),
-                type.Temperature.Factor(temperature),
-                Math.Clamp(plot.Fertility / type.Fertility, 0, 1),
-                CrowdingFactor(plot, crop, type),
-                Math.Clamp(1 - 0.5 * (plot.Compactness - 45) / 35, 0.5, 1) // full up to 45, half at 80
+                (plot.Water < water.Min ? Problem.Dry : Problem.Wet, water.Factor(plot.Water)),
+                (temperature < type.Temperature.Min ? Problem.Cold : Problem.Hot, type.Temperature.Factor(temperature)),
+                (Problem.Hungry, Math.Clamp(plot.Fertility / type.Fertility, 0, 1)),
+                (Problem.Crowded, CrowdingFactor(plot, crop, type)),
+                (Problem.Packed, Math.Clamp(1 - 0.5 * (plot.Compactness - 45) / 35, 0.5, 1)) // full up to 45, half at 80
             ];
-            return factors.Min();
+            var worst = factors.MinBy(factor => factor.Factor);
+            return worst.Factor < 1 ? worst : (Problem.None, 1);
         }
 
         private static double CrowdingFactor(Plot plot, PlantedCrop crop, PlantType type)

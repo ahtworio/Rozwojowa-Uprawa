@@ -1,0 +1,131 @@
+﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+
+namespace Rozwojowa_Uprawa.src.Game
+{
+    public enum Job { Sow, Water, Till, Fertilize, Harvest }
+
+    // Nothing = there was nothing to do here (tile taken, no seeds, bed already full of water...), and it cost no time.
+    public enum WorkResult { Done, Nothing, NoTime }
+
+    // What the player can do to a plot. Every job costs time on the clock. Knows nothing about the UI.
+    public class PlotWork(GameClock clock, Plot plot, SaveData data)
+    {
+        public const int Columns = 8;
+        public const int Rows = 6;
+        public const string FertilizerKey = "fertilizer";
+
+        // Minutes. Starting values, tune by play-testing.
+        private const int StartMinutes = 30;       // once per job per day
+        private const int SowMinutes = 2;          // per tile
+        private const int HarvestMinutes = 4;      // per tile
+        private const int WaterMinutes = 6;        // per WaterStep
+        public const int WholePlotMinutes = 240;   // tilling and fertilizing
+
+        private const double WaterStep = 0.5;
+        private const double TilledCompactness = 20;     // placeholder
+        private const double FertilizerStrength = 40;    // placeholder
+        private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
+        private const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
+
+        private readonly HashSet<Job> startedJobs = new(); // not saved: after a reload the start is simply paid again
+        private int startedWeek;
+
+        public Plot Plot => plot;
+
+        public static string SeedKey(string plant) => $"seed:{plant}";
+        public int CountOf(string key) => data.Inventory.GetValueOrDefault(key);
+        public PlantedCrop? CropAt(int x, int y) => plot.Crops.Find(crop => crop.X == x && crop.Y == y);
+
+        // Would a plant here crowd another one, or be crowded by it?
+        public bool IsTooClose(string plant, int x, int y)
+        {
+            double spacing = Plants.All[plant].Spacing;
+            foreach (var crop in plot.Crops)
+            {
+                double needed = Plants.All.TryGetValue(crop.Plant, out var type) ? Math.Max(spacing, type.Spacing) : spacing;
+                if (double.Hypot(crop.X - x, crop.Y - y) < needed) return true;
+            }
+            return false;
+        }
+
+        public WorkResult Sow(string plant, int x, int y)
+        {
+            bool inside = x >= 0 && x < Columns && y >= 0 && y < Rows;
+            if (!inside || CropAt(x, y) != null || CountOf(SeedKey(plant)) <= 0) return WorkResult.Nothing;
+            if (!TryPay(Job.Sow, SowMinutes * Plants.All[plant].Tiles)) return WorkResult.NoTime;
+
+            data.Inventory[SeedKey(plant)]--;
+            plot.Crops.Add(new PlantedCrop { Plant = plant, X = x, Y = y });
+            return WorkResult.Done;
+        }
+
+        public WorkResult Water()
+        {
+            if (plot.Water >= PlotSimulation.MaxWater) return WorkResult.Nothing;
+            if (!TryPay(Job.Water, WaterMinutes)) return WorkResult.NoTime;
+
+            plot.Water = Math.Min(PlotSimulation.MaxWater, plot.Water + WaterStep);
+            return WorkResult.Done;
+        }
+
+        public WorkResult Till()
+        {
+            if (plot.Compactness <= TilledCompactness) return WorkResult.Nothing;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(WholePlotMinutes))) return WorkResult.NoTime;
+
+            plot.Compactness = TilledCompactness;
+            return WorkResult.Done;
+        }
+
+        public WorkResult Fertilize()
+        {
+            if (plot.Fertility >= 100 || CountOf(FertilizerKey) <= 0) return WorkResult.Nothing;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(WholePlotMinutes))) return WorkResult.NoTime;
+
+            data.Inventory[FertilizerKey]--;
+            plot.Fertility = Math.Min(100, plot.Fertility + FertilizerStrength);
+            return WorkResult.Done;
+        }
+
+        public WorkResult Harvest(int x, int y)
+        {
+            if (CropAt(x, y) is not { } crop) return WorkResult.Nothing;
+            int tiles = Plants.All.TryGetValue(crop.Plant, out var type) ? type.Tiles : 1;
+            if (!TryPay(Job.Harvest, HarvestMinutes * tiles)) return WorkResult.NoTime;
+
+            plot.Crops.Remove(crop);
+            if (type == null || crop.Growth < HalfGrown) return WorkResult.Done; // just pulled out
+
+            double quality = crop.Quality * Math.Min(1, crop.Growth); // unripe = worse
+            data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = crop.Plant, Quality = quality, Count = 1 });
+
+            string key = $"{crop.Plant}:{GradeOf(quality)}";
+            data.Inventory[key] = CountOf(key) + 1;
+            plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * tiles / (Columns * Rows));
+            return WorkResult.Done;
+        }
+
+        // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable. Placeholder borders.
+        private static string GradeOf(double quality)
+        {
+            if (quality >= 7) return "A";
+            if (quality >= 4) return "B";
+            return "C";
+        }
+
+        // Takes the time for one bit of work. False = the day is too short, and then nothing may change.
+        private bool TryPay(Job job, int minutes)
+        {
+            if (startedWeek != clock.Week) // one played day per week, so a new week is a new day
+            {
+                startedJobs.Clear();
+                startedWeek = clock.Week;
+            }
+
+            if (!startedJobs.Contains(job)) minutes += StartMinutes;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(minutes))) return false;
+            startedJobs.Add(job); // adding it again changes nothing, it's a set
+            return true;
+        }
+    }
+}

@@ -28,6 +28,20 @@
       "toHome": "Do Domu",
       "chest": "Skrzynia"
   },
+  "plot": {
+      "sow": "Siej: {0} ({1})",
+      "water": "Podlewaj",
+      "harvest": "Zbieraj",
+      "till": "Spulchnij ({0} h)",
+      "fertilize": "Nawieź ({0} h, zostało {1})",
+      "noTime": "Dziś nie starczy już czasu."
+  },
+  "plant": {
+      "radish": "Rzodkiewka",
+      "lettuce": "Sałata",
+      "onion": "Cebula",
+      "bean": "Fasola"
+  },
   "pause": {
     "title": "Gra Wstrzymana",
     "resume": "Kontynuuj",

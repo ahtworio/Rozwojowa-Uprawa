@@ -19,7 +19,7 @@ namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
         public List<PlantedCrop> Crops { get; set; } = new();
         public double Water { get; set; } = 5.0;
         public double Compactness { get; set; } = 50;
-        public int Fertility { get; set; } = 75;
+        public double Fertility { get; set; } = 75;
     }
 
     public class WeatherWeek

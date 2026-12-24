@@ -31,6 +31,8 @@
     // OverripeLoss: quality lost per week once ripe.
     public record PlantType(string Id, double GrowthWeeks, Comfort Water, Comfort Temperature, double Fertility, double Spacing, double OverripeLoss)
     {
+        public int Tiles => (int)(Spacing * Spacing); // how much of the plot one plant takes up
+
         // Only for plants whose needs change in the last fifth of their growth.
         public Comfort RipeningWater { get; init; } = Water;
     }

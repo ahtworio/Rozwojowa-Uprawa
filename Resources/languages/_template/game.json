@@ -28,6 +28,20 @@
         "toHome": "TRANSLATE ME.game.28",
         "chest": "TRANSLATE ME.game.29"
     },
+    "plot": {
+        "sow": "TRANSLATE ME.game.plot.sow: {0} ({1})",
+        "water": "TRANSLATE ME.game.plot.water",
+        "harvest": "TRANSLATE ME.game.plot.harvest",
+        "till": "TRANSLATE ME.game.plot.till ({0})",
+        "fertilize": "TRANSLATE ME.game.plot.fertilize ({0}, {1})",
+        "noTime": "TRANSLATE ME.game.plot.noTime"
+    },
+    "plant": {
+        "radish": "TRANSLATE ME.game.plant.radish",
+        "lettuce": "TRANSLATE ME.game.plant.lettuce",
+        "onion": "TRANSLATE ME.game.plant.onion",
+        "bean": "TRANSLATE ME.game.plant.bean"
+    },
     "pause": {
       "title": "TRANSLATE ME.game.32",
       "resume": "TRANSLATE ME.game.33",

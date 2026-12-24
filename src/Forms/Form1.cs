@@ -19,6 +19,7 @@ namespace Rozwojowa_Uprawa
         private readonly HudPanel hudPanel = new();
         private readonly YardPanel yardPanel = new();
         private readonly LocationPanel locationPanel = new();
+        private readonly PlotPanel plotPanel = new();
         private readonly MessagePanel messagePanel = new();
         private readonly PausePanel pausePanel = new();
         private readonly GameState gameState = new();
@@ -82,6 +83,13 @@ namespace Rozwojowa_Uprawa
             locationPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(locationPanel);
+
+            plotPanel.Visible = false;
+            plotPanel.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
+            plotPanel.TimeSpent += (s, e) => UpdateHudClock();
+            plotPanel.CloseRequested += (s, e) => pausePanel.Open(this);
+            plotPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
+            Controls.Add(plotPanel);
 
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
@@ -228,16 +236,24 @@ namespace Rozwojowa_Uprawa
         private void FocusScreen()
         {
             if (yardPanel.Visible) yardPanel.FocusFirst();
+            else if (plotPanel.Visible) plotPanel.FocusFirst();
             else locationPanel.FocusFirst();
         }
         private void ShowScreen(GameLocation place)
         {
             if(locationPanel.Visible) locationPanel.Dismiss();
             if(yardPanel.Visible) yardPanel.Dismiss();
+            if (plotPanel.Visible) plotPanel.Dismiss();
             
             if (place == GameLocation.Yard) {
                 yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
                 yardPanel.Open(this); 
+            }
+            else if (place == GameLocation.Bed)
+            {
+                PlacePlotPanel();
+                plotPanel.Bind(gameState.BedWork, gameState.CurrentWeather.Temperature);
+                plotPanel.Open(this);
             }
             else
             {
@@ -250,6 +266,12 @@ namespace Rozwojowa_Uprawa
             PlaceHud();
         }
 
+        private void PlacePlotPanel()
+        {
+            plotPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            plotPanel.PlaceContents(hudPanel.Width);
+        }
+
         private void PlaceHud() => hudPanel.SetBounds(ClientSize.Width - hudPanel.Width, 0, hudPanel.Width, hudPanel.Height);
 
         private void ReturnToMenu()
@@ -258,6 +280,7 @@ namespace Rozwojowa_Uprawa
             if (hudPanel.Visible) hudPanel.Dismiss();
             if (yardPanel.Visible) yardPanel.Dismiss();
             if (locationPanel.Visible) locationPanel.Dismiss();
+            if (plotPanel.Visible) plotPanel.Dismiss();
             if (pausePanel.Visible) pausePanel.Dismiss();
             if (settingsPanel.Visible) CloseSettings();
             mainMenuPanel.setContinueEnabled();
@@ -320,6 +343,7 @@ namespace Rozwojowa_Uprawa
             PlaceHud();
             if (yardPanel.Visible) yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
             if (locationPanel.Visible) locationPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            if (plotPanel.Visible) PlacePlotPanel();
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

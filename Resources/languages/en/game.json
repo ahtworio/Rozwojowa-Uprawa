@@ -28,6 +28,20 @@
       "toHome": "Go Home",
       "chest": "Chest"
   },
+  "plot": {
+      "sow": "Sow: {0} ({1})",
+      "water": "Water",
+      "harvest": "Harvest",
+      "till": "Till ({0} h)",
+      "fertilize": "Fertilize ({0} h, {1} left)",
+      "noTime": "Not enough time left today."
+  },
+  "plant": {
+      "radish": "Radish",
+      "lettuce": "Lettuce",
+      "onion": "Onion",
+      "bean": "Bean"
+  },
   "pause": {
     "title": "Game Paused",
     "resume": "Resume",

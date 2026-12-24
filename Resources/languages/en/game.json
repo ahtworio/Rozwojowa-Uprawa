@@ -1,0 +1,56 @@
+{
+  "hud": {
+    "pause": "Pause",
+    "notepad": "Notepad",
+    "week": "Week: {0}",
+    "weeksLeft": {
+      "label": "Weeks until harvest:",
+      "value": {
+          "one": "{0} week",
+
+          "many": "{0} weeks"
+      }
+    },
+    "hour": "Time: {0}"
+  },
+  "location": {
+      "back": "Back",
+      "field": "Field",
+      "bed": "Garden Bed",
+      "market": "Market",
+      "home": "Home",
+      "yard": "Yard"
+  },
+  "yard": {
+      "toField": "To the Field",
+      "toBed": "To the Garden Bed",
+      "toMarket": "To the Market",
+      "toHome": "Go Home",
+      "chest": "Chest"
+  },
+  "plot": {
+      "sow": "Sow: {0} ({1})",
+      "water": "Water",
+      "harvest": "Harvest",
+      "till": "Till ({0} h)",
+      "fertilize": "Fertilize ({0} h, {1} left)",
+      "noTime": "Not enough time left today."
+  },
+  "plant": {
+      "radish": "Radish",
+      "lettuce": "Lettuce",
+      "onion": "Onion",
+      "bean": "Bean"
+  },
+  "pause": {
+    "title": "Game Paused",
+    "resume": "Resume",
+    "save": "Save",
+    "options": "Options",
+    "mainMenu": "Main Menu"
+  },
+  "placeholder":{
+      "text": "Implement This!",
+      "return":"Return"
+  }
+}

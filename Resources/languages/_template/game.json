@@ -1,0 +1,56 @@
+{
+    "hud": {
+        "pause": "TRANSLATE ME.game.3",
+        "notepad": "TRANSLATE ME.game.4",
+        "week": "TRANSLATE ME.game.5: {0}",
+        "weeksLeft": {
+            "label": "TRANSLATE ME.game.7:",
+            "value": {
+                "one": "{0} TRANSLATE ME.game.9",
+                "few":"{0} TRANSLATE ME.game.10",
+                "many": "{0} TRANSLATE ME.game.11"
+            }
+        },
+        "hour": "TRANSLATE ME.game.14: {0}"
+    },
+    "location": {
+        "back": "TRANSLATE ME.game.17",
+        "field": "TRANSLATE ME.game.18",
+        "bed": "TRANSLATE ME.game.19",
+        "market": "TRANSLATE ME.game.20",
+        "home": "TRANSLATE ME.game.21",
+        "yard": "TRANSLATE ME.game.22"
+    },
+    "yard": {
+        "toField": "TRANSLATE ME.game.25",
+        "toBed": "TRANSLATE ME.game.26",
+        "toMarket": "TRANSLATE ME.game.27",
+        "toHome": "TRANSLATE ME.game.28",
+        "chest": "TRANSLATE ME.game.29"
+    },
+    "plot": {
+        "sow": "TRANSLATE ME.game.plot.sow: {0} ({1})",
+        "water": "TRANSLATE ME.game.plot.water",
+        "harvest": "TRANSLATE ME.game.plot.harvest",
+        "till": "TRANSLATE ME.game.plot.till ({0})",
+        "fertilize": "TRANSLATE ME.game.plot.fertilize ({0}, {1})",
+        "noTime": "TRANSLATE ME.game.plot.noTime"
+    },
+    "plant": {
+        "radish": "TRANSLATE ME.game.plant.radish",
+        "lettuce": "TRANSLATE ME.game.plant.lettuce",
+        "onion": "TRANSLATE ME.game.plant.onion",
+        "bean": "TRANSLATE ME.game.plant.bean"
+    },
+    "pause": {
+      "title": "TRANSLATE ME.game.32",
+      "resume": "TRANSLATE ME.game.33",
+      "save": "TRANSLATE ME.game.34",
+      "options": "TRANSLATE ME.game.35",
+      "mainMenu": "TRANSLATE ME.game.36"
+    },
+    "placeholder":{
+        "text": "TRANSLATE ME.game.39",
+        "return":"TRANSLATE ME.game.40"
+    }
+}

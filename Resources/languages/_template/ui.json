@@ -1,0 +1,106 @@
+{
+    "menu": {
+        "continue": "TRANSLATE ME.ui.3",
+        "start": "TRANSLATE ME.ui.4",
+        "options": "TRANSLATE ME.ui.5",
+        "about": "TRANSLATE ME.ui.6",
+        "quit": "TRANSLATE ME.ui.7"
+    },
+
+    "settings": {
+        "display": {
+            "title": "TRANSLATE ME.ui.12",
+            "windowMode": {
+                "label":"TRANSLATE ME.ui.14",
+                "windowed":"TRANSLATE ME.ui.15",
+                "fullscreen":"TRANSLATE ME.ui.16"
+            },
+            "resolution":{ "label": "TRANSLATE ME.ui.18" }
+        },
+        "language": {
+            "title": "TRANSLATE ME.ui.21",
+            "label": "TRANSLATE ME.ui.22"
+        },
+        "audio": {
+            "title": "TRANSLATE ME.ui.25",
+            "volume": {
+                "master": { "label": "TRANSLATE ME.ui.27" },
+                "music": { "label": "TRANSLATE ME.ui.28" },
+                "sfx": { "label": "TRANSLATE ME.ui.29" },
+                "voice": { "label": "TRANSLATE ME.ui.30" }
+            },
+            "MuteOnLostFocus": "TRANSLATE ME.ui.32"
+        },
+        "buttons": {
+            "apply": "TRANSLATE ME.ui.35",
+            "return": "TRANSLATE ME.ui.36"
+        }
+    },
+
+    "about": {
+        "title": "Rozwojowa Uprawa",
+        "version": "TRANSLATE ME.ui.42 {0}",
+        "description": "TRANSLATE ME.ui.43",
+        "links": {
+            "github": "TRANSLATE ME.ui.45 (GitHub)",
+            "itch": "TRANSLATE ME.ui.46 (itch.io)"
+        },
+        "buttons": { "return": "TRANSLATE ME.ui.48" }
+    },
+
+    "slots": {
+        "empty": {
+          "title": "TRANSLATE {0} - ME.ui.53",
+          "start": "TRANSLATE ME.ui.54"
+        },
+        "overview": {
+          "title": "TRANSLATE {0} - ME.ui.57",
+          "delete": "TRANSLATE ME.ui.58",
+          "saves": "TRANSLATE ME.ui.59",
+          "continue": "TRANSLATE ME.ui.60",
+          "info": "{0}\n{1}\nTRANSLATE ME.ui.61 {2}"
+        },
+        "saves": {
+          "title": "TRANSLATE {0} - ME.ui.64",
+          "overview": "TRANSLATE ME.ui.65",
+          "recent": "TRANSLATE ME.ui.66",
+          "saveName":"TRANSLATE: ME.ui.67 {0}",
+          "autosave": "TRANSLATE ME.ui.68",
+          "manual": "TRANSLATE ME.ui.69",
+          "page": "TRANSLATE ME.ui.70 {0}/{1}"
+        },
+        "buttons": { "return": "TRANSLATE ME.ui.72" }
+    },
+
+    "dialog": {
+        "information":{
+          "saved":{
+              "title":"TRANSLATE ME.ui.78",
+              "message":"TRANSLATE ME.ui.79"
+          },
+          "saveFailed":{
+              "title":"TRANSLATE ME.ui.82",
+              "message":"TRANSLATE ME.ui.83"
+          },
+          "saveBroken":{
+              "title":"MRANSLATE TE.ui.86",
+              "message":"MRANSLATE TE.ui.87"
+          },
+          "ok":"OK"
+        },
+        "deleteSlot": {
+            "title":"TRANSLATE ME.ui.92",
+            "message": "TRANSLATE {0} ME.ui.93"
+        },
+        "leaveGame": {
+          "title": "TRANSLATE ME.ui.96",
+          "message": "TRANSLATE ME.ui.97"
+        },
+        "quitGame":{
+            "title": "TRANSLATE ME.ui.100",
+            "message": "TRANSLATE ME.ui.101",
+            "yes": "TRANSLATE ME.ui.102",
+            "no": "TRANSLATE ME.ui.103"
+        }
+    }
+}

@@ -1,0 +1,48 @@
+﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+
+namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
+{
+    public partial class GameSlot_View_Overview : UserControl
+    {
+        private SaveEntry? shown; // remembered so the text can be rebuilt when the language changes
+        public event EventHandler? DeleteClicked;
+        public event EventHandler? SavesClicked;
+        public event EventHandler? ContinueClicked;
+
+        public IEnumerable<NavSection> Sections =>
+        [
+            // Tab lands on Continue; Delete is only reachable with the arrow keys
+            new NavSection([button_DeleteSlot, button_Saves, button_Continue],() => button_Continue)
+        ];
+        public Control DefaultItem => button_Continue; // not Delete, so Enter spam can't wipe a slot
+
+        public GameSlot_View_Overview()
+        {
+            InitializeComponent();
+        }
+        public void ApplyLanguage(int slot)
+        {
+            label_Slot.Text = Loc.Format("slots.overview.title", slot);
+            button_DeleteSlot.Text = Loc.Get("slots.overview.delete");
+            button_Saves.Text = Loc.Get("slots.overview.saves");
+            button_Continue.Text = Loc.Get("slots.overview.continue");
+            ShowInfo(shown);
+        }
+
+        public void ShowInfo(SaveEntry? entry)
+        {
+            shown = entry;
+            if (entry == null)
+            {
+                label_SaveData.Text = "";
+                return;
+            }
+
+            label_SaveData.Text = Loc.Format("slots.overview.info", entry.GetDisplayName(), Loc.Date(entry.SavedAt), entry.Data.Week);
+        }
+        private void btnDelete_Click(object sender, EventArgs e) => DeleteClicked?.Invoke(this, EventArgs.Empty);
+        private void btnSaves_Click(object sender, EventArgs e) => SavesClicked?.Invoke(this, EventArgs.Empty);
+        private void btnContinue_Click(object sender, EventArgs e) => ContinueClicked?.Invoke(this, EventArgs.Empty);
+    }
+}

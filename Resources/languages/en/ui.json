@@ -1,0 +1,106 @@
+{
+    "menu": {
+        "continue": "Continue",
+        "start": "Start",
+        "options": "Options",
+        "about": "About",
+        "quit": "Quit"
+    },
+
+    "settings": {
+        "display": {
+            "title": "Display",
+            "windowMode": {
+                "label":"Display Mode",
+                "windowed":"Windowed",
+                "fullscreen":"Fullscreen"
+            },
+            "resolution":{ "label": "Resolution" }
+        },
+        "language": {
+            "title": "Language",
+            "label": "Text"
+        },
+        "audio": {
+            "title": "Audio",
+            "volume": {
+                "master": { "label": "Master Volume" },
+                "music": { "label": "Music Volume" },
+                "sfx": { "label": "Sound Effects Volume" },
+                "voice": { "label": "Voice Volume" }
+            },
+            "MuteOnLostFocus": "Mute When Window Is Inactive"
+        },
+        "buttons": {
+            "apply": "Apply",
+            "return": "Return"
+        }
+    },
+
+    "about": {
+        "title": "Rozwojowa Uprawa",
+        "version": "Version {0}",
+        "description": "A short description of the game goes here.",
+        "links": {
+            "github": "Source code (GitHub)",
+            "itch": "Game page (itch.io)"
+        },
+        "buttons": { "return": "Return" }
+    },
+
+    "slots": {
+        "empty": {
+          "title": "Slot {0} - Free",
+          "start": "Start New Game"
+        },
+        "overview": {
+          "title": "Slot {0} - Overview",
+          "delete": "Delete",
+          "saves": "Saves",
+          "continue": "Continue",
+          "info": "{0}\n{1}\nWeek {2}"
+        },
+        "saves": {
+          "title": "Slot {0} - Saves",
+          "overview": "Overview",
+          "recent": "Most recent",
+          "autosave": "AutoSave",
+          "saveName":"Save: Week {0}",
+          "manual": "Manual Saves",
+          "page": "Page {0}/{1}"
+        },
+        "buttons": { "return": "Return" }
+    },
+
+    "dialog": {
+        "information":{
+          "saved":{
+              "title":"Game Saved",
+              "message":"Your progress has been saved"
+          },
+          "saveFailed":{
+              "title":"Save Failed",
+              "message":"We are very sorry, but saving failed. Please check that your drive has free space. We hope it isn't dying."
+          },
+          "saveBroken":{
+              "title":"Groken Bame",
+              "message":"your Bame is Groken and can't be loaded"
+          },
+          "ok":"OK"
+        },
+        "deleteSlot": {
+            "title":"Warning",
+            "message": "Delete slot {0} and all its saves?"
+        },
+        "leaveGame": {
+          "title": "Warning",
+          "message": "Return to Main Menu?\nUnsaved progress will be lost"
+        },
+        "quitGame":{
+            "title": "Notice",
+            "message": "Quit the game?",
+            "yes": "Yes",
+            "no": "No"
+        }
+    }
+}

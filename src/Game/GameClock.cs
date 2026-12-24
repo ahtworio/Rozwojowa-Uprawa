@@ -4,8 +4,6 @@ namespace Rozwojowa_Uprawa.src.Game
 {
     public class GameClock
     {
-        public event EventHandler? LastWeek; //this event WILL fire for every week the clock is not reset
-
         public const int CycleLength = 22;
         public const int DayStartHour = 6;
         public const int DayEndHour = 22;
@@ -28,7 +26,6 @@ namespace Rozwojowa_Uprawa.src.Game
             if (IsInvalid(timeOfDay, week)) return false;
             TimeOfDay = timeOfDay;
             Week = week;
-            RaiseLastWeekifDue();
             return true;
         }
         public static bool IsInvalid(TimeSpan timeOfDay, int week)
@@ -49,16 +46,6 @@ namespace Rozwojowa_Uprawa.src.Game
         public void AdvanceWeek() { 
             Week += 1;
             TimeOfDay = TimeSpan.FromHours(DayStartHour);
-            RaiseLastWeekifDue();
-        }
-
-        private void RaiseLastWeekifDue()
-        {
-            if (WeeksLeft <= 0)
-            {
-                Debug.Assert(WeeksLeft >= 0);
-                LastWeek?.Invoke(this, EventArgs.Empty);
-            }
         }
     }
 }

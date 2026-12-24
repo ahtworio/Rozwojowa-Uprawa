@@ -22,10 +22,14 @@ namespace Rozwojowa_Uprawa
                 gameState.Clock.TrySpend(TimeSpan.FromHours(1));
                 UpdateHudClock();
             });
-            devPanel.AddButton("Sleep: live through the week", () =>
+            devPanel.AddButton("Sleep (keeps the routine)", () =>
             {
-                if (gameState.Clock.Week >= GameClock.CycleLength) return; // no cycle end yet
                 gameState.Sleep();
+                RefreshAfterCheat();
+            });
+            devPanel.AddButton("Skip to the last week", () =>
+            {
+                gameState.Clock.TrySetClock(gameState.Clock.TimeOfDay, GameClock.CycleLength);
                 RefreshAfterCheat();
             });
             devPanel.AddButton("Give seeds and fertilizer", () =>
@@ -44,7 +48,9 @@ namespace Rozwojowa_Uprawa
         private void RefreshAfterCheat()
         {
             UpdateHudClock();
-            if (plotPanel.Visible) plotPanel.Bind(gameState.BedWork, gameState.CurrentWeather.Temperature);
+            if (plotPanel.Visible) ShowScreen(GameLocation.Bed);
+            if (homePanel.Visible) ShowScreen(GameLocation.Home);
+            devPanel.BringToFront();
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

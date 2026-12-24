@@ -20,9 +20,14 @@ namespace Rozwojowa_Uprawa
         private readonly YardPanel yardPanel = new();
         private readonly LocationPanel locationPanel = new();
         private readonly PlotPanel plotPanel = new();
+        private readonly HomePanel homePanel = new();
         private readonly MessagePanel messagePanel = new();
         private readonly PausePanel pausePanel = new();
         private readonly GameState gameState = new();
+
+        private const int AutosavesKept = 3;
+        private NavigablePanel[] GameScreens => [yardPanel, locationPanel, plotPanel, homePanel];
+
         public Form1(WindowSettings settings)
         {
             windowSettings = settings;
@@ -84,18 +89,22 @@ namespace Rozwojowa_Uprawa
             locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(locationPanel);
 
-            plotPanel.Visible = false;
-            plotPanel.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
-            plotPanel.TimeSpent += (s, e) => UpdateHudClock();
-            plotPanel.CloseRequested += (s, e) => pausePanel.Open(this);
-            plotPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
-            Controls.Add(plotPanel);
+            foreach (var screen in new GameplayPanel[] { plotPanel, homePanel })
+            {
+                screen.Visible = false;
+                screen.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
+                screen.TimeSpent += (s, e) => UpdateHudClock();
+                screen.CloseRequested += (s, e) => pausePanel.Open(this);
+                screen.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
+                Controls.Add(screen);
+            }
+            homePanel.SleepRequested += (s, e) => AskToSleep();
 
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
             hudPanel.NotepadClicked += (s, e) => Notify("", Loc.Get("placeholder.text")); //set this to correct location once the feature is done
-            yardPanel.ChestClicked += (s, e) => Notify("", Loc.Get("placeholder.text")); //set this to correct location once the feature is done
+            yardPanel.ChestClicked += (s, e) => Notify(Loc.Get("yard.chest"), ChestText.Describe(gameState.BedWork));
             hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
             {
@@ -103,7 +112,6 @@ namespace Rozwojowa_Uprawa
                 edgeArgs.Handled = true;
             };
             UpdateHudClock();
-            gameState.Clock.LastWeek += (s, e) => Debug.WriteLine("Last week happens");
 
             //pause menu construction
             pausePanel.Dock = DockStyle.Fill;
@@ -116,7 +124,10 @@ namespace Rozwojowa_Uprawa
                 pausePanel.Dismiss();
             };
             pausePanel.OptionsClicked += (s, e) => OpenSettings();
-            pausePanel.SaveClicked += (s, e) => SaveGame();
+            pausePanel.SaveClicked += (s, e) =>
+            {
+                if (TrySave(SaveKind.Manual)) Notify(Loc.Get("dialog.information.saved.title"), Loc.Get("dialog.information.saved.message"));
+            };
             pausePanel.MainMenuClicked += (s, e) => Confirm(Loc.Get("dialog.leaveGame.title"), Loc.Get("dialog.leaveGame.message"), ReturnToMenu);
 
             //main menu panel construction
@@ -142,13 +153,13 @@ namespace Rozwojowa_Uprawa
             slotsPanel.StartNewGameRequested += (s, slot) =>
             {
                 // a slot only counts as used after its first save, so a new game writes one right away
-                SaveManager.Save(slot, "", new SaveData(), SaveKind.Auto);
+                TryDiskWork(() => SaveManager.Save(slot, "", GameState.NewGame(), SaveKind.Auto));
                 slotsPanel.ReloadAll();
             };
             slotsPanel.DeleteSlotRequested += (s, slot) =>
                 Confirm(Loc.Get("dialog.deleteSlot.title"),Loc.Format("dialog.deleteSlot.message", slot), () =>
                 {
-                    SaveManager.DeleteSlot(slot);
+                    TryDiskWork(() => SaveManager.DeleteSlot(slot));
                     slotsPanel.ReloadAll();
                 });
             slotsPanel.ContinueRequested += (s, entry) =>
@@ -186,7 +197,8 @@ namespace Rozwojowa_Uprawa
         }
         private void UpdateHudClock()
         {
-            hudPanel.SetTime(gameState.Clock.Week, gameState.Clock.WeeksLeft, gameState.Clock.TimeOfDay);
+            int? weeksLeft = gameState.IsTutorial ? null : gameState.Clock.WeeksLeft;
+            hudPanel.SetTime(gameState.Clock.Week, weeksLeft, gameState.Clock.TimeOfDay);
         }
 
         private void Confirm(string title, string message, Action? onYes)
@@ -209,23 +221,77 @@ namespace Rozwojowa_Uprawa
                 Notify(Loc.Get("dialog.information.saveBroken.title"), Loc.Get("dialog.information.saveBroken.message"));
                 return;
             }
+            if (gameState.IsGameOver)
+            {
+                ReturnToMenu();
+                ShowEnding();
+                return;
+            }
             UpdateHudClock();
             hudPanel.Visible = true;
-            ShowScreen(GameLocation.Yard);
+            ShowScreen(GameLocation.Home); // a day starts at home
         }
-        private void SaveGame()
+        private bool TrySave(SaveKind kind) => TryDiskWork(() =>
+        {
+            SaveManager.Save(gameState.Slot, "", gameState.ToSaveData(), kind);
+            SaveManager.Prune(gameState.Slot, SaveKind.Auto, AutosavesKept);
+        });
+
+        // Everything that writes or deletes save files goes through here: a full or locked disk is told to the player, it doesn't crash the game.
+        private bool TryDiskWork(Action work)
         {
             try
             {
-                SaveManager.Save(gameState.Slot, "", gameState.ToSaveData(), SaveKind.Manual);
-                Notify(Loc.Get("dialog.information.saved.title"), Loc.Get("dialog.information.saved.message"));
+                work();
+                return true;
             }
             catch(Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 //*Kaboom?*
                 Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message"));
                 Debug.WriteLine(ex.Message);
+                return false;
             }
+        }
+
+        // ---------- the end of a day ----------
+
+        private void AskToSleep()
+        {
+            if (gameState.IsLastDay && gameState.BedWork.Plot.Crops.Count > 0)
+            {
+                Confirm(Loc.Get("sleep.leftovers.title"), Loc.Get("sleep.leftovers.message"), GoToSleep);
+                return;
+            }
+            GoToSleep();
+        }
+
+        private void GoToSleep()
+        {
+            var result = gameState.Sleep();
+            if (gameState.IsGameOver) ReturnToMenu();
+            else ShowScreen(GameLocation.Home);
+            UpdateHudClock();
+
+            if (!TrySave(SaveKind.Auto)) return; // the error is on screen, don't cover it
+            if (gameState.IsGameOver) ShowEnding();
+            else if (result != null) ShowCycleResult(result);
+        }
+
+        private void ShowCycleResult(CycleResult result)
+        {
+            if (result.Cycle == 0) Notify(Loc.Get("cycle.tutorial.title"), Loc.Format("cycle.tutorial.message", result.Grade));
+            else Notify(Loc.Format("cycle.finished.title", result.Cycle), Loc.Format("cycle.finished.message", result.Grade));
+        }
+
+        private void ShowEnding()
+        {
+            var lines = new List<string>();
+            for (int cycle = 1; cycle <= GameState.LastCycle; cycle++) lines.Add(Loc.Format("ending.cycle", cycle, gameState.GradeOf(cycle)));
+            lines.Add(Loc.Format("ending.average", gameState.AverageGrade));
+
+            string ending = gameState.AverageGrade >= Grades.Passing ? "ending.good" : "ending.bad";
+            Notify(Loc.Get("ending.title"), $"{string.Join("\n", lines)}\n\n{Loc.Get(ending)}");
         }
 
         private void MoveFocusTo(NavigablePanel panel,TabEdgeEventArgs edgeArgs)
@@ -233,43 +299,49 @@ namespace Rozwojowa_Uprawa
             panel.FocusFirst();
             edgeArgs.Handled = true;
         }
-        private void FocusScreen()
+        private void FocusScreen() => GameScreens.First(screen => screen.Visible).FocusFirst();
+
+        // keep: a screen that stays open, so going to sleep at home doesn't make it blink
+        private void HideGameScreens(NavigablePanel? keep = null)
         {
-            if (yardPanel.Visible) yardPanel.FocusFirst();
-            else if (plotPanel.Visible) plotPanel.FocusFirst();
-            else locationPanel.FocusFirst();
+            foreach (var screen in GameScreens)
+            {
+                if (screen != keep && screen.Visible) screen.Dismiss();
+            }
         }
         private void ShowScreen(GameLocation place)
         {
-            if(locationPanel.Visible) locationPanel.Dismiss();
-            if(yardPanel.Visible) yardPanel.Dismiss();
-            if (plotPanel.Visible) plotPanel.Dismiss();
-            
-            if (place == GameLocation.Yard) {
-                yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
-                yardPanel.Open(this); 
-            }
-            else if (place == GameLocation.Bed)
+            NavigablePanel screen;
+            switch (place)
             {
-                PlacePlotPanel();
-                plotPanel.Bind(gameState.BedWork, gameState.CurrentWeather.Temperature);
-                plotPanel.Open(this);
+                case GameLocation.Yard:
+                    screen = yardPanel;
+                    break;
+                case GameLocation.Bed:
+                    plotPanel.Bind(gameState.BedWork, gameState.Cycle, gameState.CurrentWeather.Temperature);
+                    screen = plotPanel;
+                    break;
+                case GameLocation.Home:
+                    homePanel.Bind(gameState);
+                    screen = homePanel;
+                    break;
+                default:
+                    locationPanel.Bind(place);
+                    screen = locationPanel;
+                    break;
             }
-            else
-            {
-                locationPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
-                locationPanel.Bind(place);
-                locationPanel.Open(this);
-            }
-            
+            HideGameScreens(keep: screen);
+            PlaceScreen(screen);
+            screen.Open(this);
+
             hudPanel.BringToFront();
             PlaceHud();
         }
 
-        private void PlacePlotPanel()
+        private void PlaceScreen(NavigablePanel screen)
         {
-            plotPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
-            plotPanel.PlaceContents(hudPanel.Width);
+            screen.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            if (screen is GameplayPanel gameplay) gameplay.PlaceContents(hudPanel.Width);
         }
 
         private void PlaceHud() => hudPanel.SetBounds(ClientSize.Width - hudPanel.Width, 0, hudPanel.Width, hudPanel.Height);
@@ -278,9 +350,7 @@ namespace Rozwojowa_Uprawa
         {
            
             if (hudPanel.Visible) hudPanel.Dismiss();
-            if (yardPanel.Visible) yardPanel.Dismiss();
-            if (locationPanel.Visible) locationPanel.Dismiss();
-            if (plotPanel.Visible) plotPanel.Dismiss();
+            HideGameScreens();
             if (pausePanel.Visible) pausePanel.Dismiss();
             if (settingsPanel.Visible) CloseSettings();
             mainMenuPanel.setContinueEnabled();
@@ -341,9 +411,10 @@ namespace Rozwojowa_Uprawa
             if (aboutPanel.Visible) PlaceRightPanel(aboutPanel);
             if (slotsPanel.Visible) slotsPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
             PlaceHud();
-            if (yardPanel.Visible) yardPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
-            if (locationPanel.Visible) locationPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
-            if (plotPanel.Visible) PlacePlotPanel();
+            foreach (var screen in GameScreens)
+            {
+                if (screen.Visible) PlaceScreen(screen);
+            }
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

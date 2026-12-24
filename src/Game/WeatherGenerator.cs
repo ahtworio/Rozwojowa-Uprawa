@@ -25,6 +25,20 @@ namespace Rozwojowa_Uprawa.src.Game
             return table[initialMonth] + (table[initialMonth + 1] - table[initialMonth]) * transition;
         }
 
+        // Rolls one day's rain with the real chances for that time of the year. 'day' is counted from April 1st.
+        public static RainIntensity RollRain(Random random, double day)
+        {
+            double roll = random.NextDouble() * DaysPerMonth; // rolls a day of the month
+            // and then runs it through a mask to assign rain intensity for a given day
+            // | storm \\  rain  \\    drizzle    \\        none        |DaysPerMonth
+            if (roll < AtDay(MonthRain10Days, day)) return RainIntensity.Storm;
+            if (roll < AtDay(MonthRain5Days, day)) return RainIntensity.Rain;
+            if (roll < AtDay(MonthRainDays, day)) return RainIntensity.Drizzle;
+            return RainIntensity.None;
+        }
+
+        public static double TypicalTemperature(double day) => AtDay(MonthTemperature, day);
+
         public static List<WeatherWeek> Generate(int seed, int cycle)
         {
             var random = new Random(seed + cycle);
@@ -38,33 +52,12 @@ namespace Rozwojowa_Uprawa.src.Game
                 anomaly = Memory * anomaly + (random.NextDouble()*2 - 1) * Spread;
 
                 //temperature
-                weatherWeek.Temperature = AtDay(MonthTemperature,midWeekDay) + anomaly;
+                weatherWeek.Temperature = TypicalTemperature(midWeekDay) + anomaly;
 
-                double drizzleDays = AtDay(MonthRainDays, midWeekDay);
-                double rainDays = AtDay(MonthRain5Days, midWeekDay);
-                double stormDays = AtDay(MonthRain10Days, midWeekDay);
                 //precipitation
                 for (int day = 0; day < weatherWeek.RainByDay.Length; day++)
                 {
-                    double roll = random.NextDouble() * DaysPerMonth; // rolls a day of the month
-                    //and then runs it though a mask to assign rain intensity for a given day
-                    //| storm \  rain  \    drizzle    \        none        |DaysPerMonth         
-                    if (roll < stormDays) 
-                    {
-                        weatherWeek.RainByDay[day] = RainIntensity.Storm;
-                        continue;
-                    }
-                    if (roll < rainDays)
-                    {
-                        weatherWeek.RainByDay[day] = RainIntensity.Rain;
-                        continue;
-                    }
-                    if (roll < drizzleDays)
-                    {
-                        weatherWeek.RainByDay[day] = RainIntensity.Drizzle;
-                        continue;
-                    }
-                    weatherWeek.RainByDay[day] = RainIntensity.None;
+                    weatherWeek.RainByDay[day] = RollRain(random, midWeekDay);
                 }
                 //adding the complete week to the list
                 weeks.Add(weatherWeek);

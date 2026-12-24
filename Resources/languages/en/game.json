@@ -42,6 +42,53 @@
       "onion": "Onion",
       "bean": "Bean"
   },
+  "home": {
+      "calendar": "Calendar",
+      "radio": "Radio",
+      "sleep": "Go to sleep",
+      "tend": "Tend the plants",
+      "study": "Study: {0}",
+      "today": "Today",
+      "question": "What will you do for the rest of the week?",
+      "decided": "Decided. You can go to sleep.",
+      "decideFirst": "First decide what to do for the rest of the week.",
+      "lastDay": "The last day! Bring in what is ripe, then sleep to see your grade.",
+      "forecast": "The paler the day, the less the radio is sure of it."
+  },
+  "rain": {
+      "None": "dry",
+      "Drizzle": "drizzle",
+      "Rain": "rain",
+      "Storm": "storm"
+  },
+  "chest": {
+      "seeds": "Seeds: {0} × {1}",
+      "fertilizer": "Fertilizer × {0}",
+      "empty": "The chest is empty."
+  },
+  "sleep": {
+      "leftovers": {
+          "title": "Plants still in the ground",
+          "message": "This is the last day. Whatever is still growing will be collected overnight, but in worse shape than if you harvest it yourself. Sleep anyway?"
+      }
+  },
+  "cycle": {
+      "tutorial": {
+          "title": "Your first harvest",
+          "message": "Your grade: {0:0.0}\n\nThis one was just for practice, so it doesn't count. A whole season starts now."
+      },
+      "finished": {
+          "title": "Season {0} is over",
+          "message": "Your grade: {0:0.0}\n\nA new season starts now, with a new plant to grow."
+      }
+  },
+  "ending": {
+      "title": "The end",
+      "cycle": "Season {0}: {1:0.0}",
+      "average": "Average: {0:0.00}",
+      "good": "You learned to read your plants, and they paid you back. Well done, gardener!",
+      "bad": "Not every season goes well. Look at your plants more closely, and try again."
+  },
   "pause": {
     "title": "Game Paused",
     "resume": "Resume",

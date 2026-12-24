@@ -69,7 +69,6 @@ namespace Rozwojowa_Uprawa.src.Game
             // Quality only drops: nothing on a perfect day, StressLoss on a day with worst = 0. It stops at MinQuality.
             crop.Quality -= StressLoss * (1 - worst);
             if (crop.Quality < MinQuality) crop.Quality = MinQuality;
-            // Watch your units, GrowthWeeks isn't called GrowthDays~
         }
 
         // The law of the minimum: a plant grows only as well as its worst condition allows.

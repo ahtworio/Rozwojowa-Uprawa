@@ -42,6 +42,53 @@
         "onion": "TRANSLATE ME.game.plant.onion",
         "bean": "TRANSLATE ME.game.plant.bean"
     },
+    "home": {
+        "calendar": "TRANSLATE ME.game.home.calendar",
+        "radio": "TRANSLATE ME.game.home.radio",
+        "sleep": "TRANSLATE ME.game.home.sleep",
+        "tend": "TRANSLATE ME.game.home.tend",
+        "study": "TRANSLATE ME.game.home.study {0}",
+        "today": "TRANSLATE ME.game.home.today",
+        "question": "TRANSLATE ME.game.home.question",
+        "decided": "TRANSLATE ME.game.home.decided",
+        "decideFirst": "TRANSLATE ME.game.home.decideFirst",
+        "lastDay": "TRANSLATE ME.game.home.lastDay",
+        "forecast": "TRANSLATE ME.game.home.forecast"
+    },
+    "rain": {
+        "None": "TRANSLATE ME.game.rain.None",
+        "Drizzle": "TRANSLATE ME.game.rain.Drizzle",
+        "Rain": "TRANSLATE ME.game.rain.Rain",
+        "Storm": "TRANSLATE ME.game.rain.Storm"
+    },
+    "chest": {
+        "seeds": "TRANSLATE ME.game.chest.seeds {0} {1}",
+        "fertilizer": "TRANSLATE ME.game.chest.fertilizer {0}",
+        "empty": "TRANSLATE ME.game.chest.empty"
+    },
+    "sleep": {
+        "leftovers": {
+            "title": "TRANSLATE ME.game.sleep.leftovers.title",
+            "message": "TRANSLATE ME.game.sleep.leftovers.message"
+        }
+    },
+    "cycle": {
+        "tutorial": {
+            "title": "TRANSLATE ME.game.cycle.tutorial.title",
+            "message": "TRANSLATE ME.game.cycle.tutorial.message {0:0.0}"
+        },
+        "finished": {
+            "title": "TRANSLATE ME.game.cycle.finished.title {0}",
+            "message": "TRANSLATE ME.game.cycle.finished.message {0:0.0}"
+        }
+    },
+    "ending": {
+        "title": "TRANSLATE ME.game.ending.title",
+        "cycle": "TRANSLATE ME.game.ending.cycle {0} {1:0.0}",
+        "average": "TRANSLATE ME.game.ending.average {0:0.00}",
+        "good": "TRANSLATE ME.game.ending.good",
+        "bad": "TRANSLATE ME.game.ending.bad"
+    },
     "pause": {
       "title": "TRANSLATE ME.game.32",
       "resume": "TRANSLATE ME.game.33",

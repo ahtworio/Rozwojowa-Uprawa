@@ -8,7 +8,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         public event EventHandler? NotepadClicked;
 
         private int week = 1;
-        private int weeksLeft = GameClock.CycleLength - 1;
+        private int? weeksLeft = GameClock.CycleLength - 1; // null = not shown, the tutorial teaches looking at the plants instead
         private TimeSpan timeOfDay = TimeSpan.FromHours(GameClock.DayStartHour);
         public HudPanel()
         {
@@ -17,7 +17,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             ApplyLanguage();
         }
 
-        public void SetTime(int week, int weeksLeft, TimeSpan timeOfDay)
+        public void SetTime(int week, int? weeksLeft, TimeSpan timeOfDay)
         {
             this.week = week;
             this.weeksLeft = weeksLeft;
@@ -30,8 +30,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_Pause.Text = Loc.Get("hud.pause");
             button_Notepad.Text = Loc.Get("hud.notepad");
             label_Week.Text = Loc.Format("hud.week",week);
-            label_WeekLeftTitle.Text = Loc.Get("hud.weeksLeft.label");
-            label_WeeksLeft.Text = Loc.Plural("hud.weeksLeft.value",weeksLeft);
+            label_WeekLeftTitle.Text = weeksLeft == null ? "" : Loc.Get("hud.weeksLeft.label");
+            label_WeeksLeft.Text = weeksLeft is { } left ? Loc.Plural("hud.weeksLeft.value", left) : "";
             label_Hour.Text = Loc.Format("hud.hour", timeOfDay.ToString(@"h\:mm"));
         }
 

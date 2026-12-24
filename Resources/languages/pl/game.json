@@ -42,6 +42,53 @@
       "onion": "Cebula",
       "bean": "Fasola"
   },
+  "home": {
+      "calendar": "Kalendarz",
+      "radio": "Radio",
+      "sleep": "Idź spać",
+      "tend": "Doglądaj roślin",
+      "study": "Ucz się: {0}",
+      "today": "Dziś",
+      "question": "Co będziesz robić przez resztę tygodnia?",
+      "decided": "Postanowione. Możesz iść spać.",
+      "decideFirst": "Najpierw zdecyduj, co robić przez resztę tygodnia.",
+      "lastDay": "Ostatni dzień! Zbierz, co dojrzałe, i idź spać, aby poznać ocenę.",
+      "forecast": "Im bledszy dzień, tym mniej pewne jest radio."
+  },
+  "rain": {
+      "None": "sucho",
+      "Drizzle": "mżawka",
+      "Rain": "deszcz",
+      "Storm": "ulewa"
+  },
+  "chest": {
+      "seeds": "Nasiona: {0} × {1}",
+      "fertilizer": "Nawóz × {0}",
+      "empty": "Skrzynia jest pusta."
+  },
+  "sleep": {
+      "leftovers": {
+          "title": "Rośliny wciąż w ziemi",
+          "message": "To ostatni dzień. To, co jeszcze rośnie, zostanie zebrane w nocy, ale w gorszym stanie niż przy ręcznym zbiorze. Iść spać mimo to?"
+      }
+  },
+  "cycle": {
+      "tutorial": {
+          "title": "Pierwsze zbiory",
+          "message": "Twoja ocena: {0:0.0}\n\nTo była tylko próba, więc się nie liczy. Teraz zaczyna się cały sezon."
+      },
+      "finished": {
+          "title": "Koniec sezonu {0}",
+          "message": "Twoja ocena: {0:0.0}\n\nZaczyna się nowy sezon, a z nim nowa roślina do uprawy."
+      }
+  },
+  "ending": {
+      "title": "Koniec",
+      "cycle": "Sezon {0}: {1:0.0}",
+      "average": "Średnia: {0:0.00}",
+      "good": "Rośliny mówiły, a ty umiesz ich słuchać. I to się opłaciło. Brawo!",
+      "bad": "Nie każdy sezon się udaje. Przyjrzyj się roślinom uważniej i spróbuj jeszcze raz."
+  },
   "pause": {
     "title": "Gra Wstrzymana",
     "resume": "Kontynuuj",

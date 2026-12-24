@@ -5,11 +5,12 @@ using System.Drawing.Drawing2D;
 
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
-    // FirstPress is false while the button is held or dragged, so a careless drag can be treated more carefully than a click.
-    public class TileEventArgs(Point tile, bool firstPress) : EventArgs
+    // Comes while the button is down, on every tile it touches. IsClick = the button went down and up on the same tile,
+    // so the player really meant this one. A press can still turn into a careless drag.
+    public class TileEventArgs(Point tile, bool isClick) : EventArgs
     {
         public Point Tile => tile;
-        public bool FirstPress => firstPress;
+        public bool IsClick => isClick;
     }
 
     // Draws a plot from above and tells which tile is being worked on. It never changes the plot.
@@ -25,6 +26,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private Plot plot = new();
         private double temperature;
         private Point cursor;
+        private Point? pressedTile; // null once the mouse has left it
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int TileSize { get; private set; } = ArtTile;
@@ -67,7 +69,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         // ---------- input ----------
 
-        private void Work(bool firstPress) => TileWorked?.Invoke(this, new TileEventArgs(cursor, firstPress));
+        private void Work(bool isClick) => TileWorked?.Invoke(this, new TileEventArgs(cursor, isClick));
 
         private void MoveCursorToMouse(MouseEventArgs e) => MoveCursor((e.X - Border) / TileSize, (e.Y - Border) / TileSize);
 
@@ -84,7 +86,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             Focus();
             MoveCursorToMouse(e);
             holdTimer.Start();
-            Work(true);
+            pressedTile = cursor;
+            Work(false);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -92,13 +95,17 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             base.OnMouseMove(e);
             var before = cursor;
             MoveCursorToMouse(e);
-            if (holdTimer.Enabled && cursor != before) Work(false); // a fast drag must not wait for the timer
+            if (!holdTimer.Enabled || cursor == before) return;
+            pressedTile = null;
+            Work(false); // a fast drag must not wait for the timer
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
             holdTimer.Stop();
+            if (cursor == pressedTile) Work(true);
+            pressedTile = null;
         }
 
         protected override bool IsInputKey(Keys keyData) => keyData is Keys.Up or Keys.Down or Keys.Left or Keys.Right || base.IsInputKey(keyData);
@@ -112,7 +119,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                 case Keys.Down: MoveCursor(cursor.X, cursor.Y + 1); break;
                 case Keys.Left: MoveCursor(cursor.X - 1, cursor.Y); break;
                 case Keys.Right: MoveCursor(cursor.X + 1, cursor.Y); break;
-                case Keys.Space: Work(true); break;
+                case Keys.Space: Work(false); Work(true); break;
             }
         }
 

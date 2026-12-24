@@ -4,6 +4,8 @@ namespace Rozwojowa_Uprawa.src.Panels
 {
     public partial class MessagePanel : NavigablePanel
     {
+        private const int MaxTextWidth = 460;
+
         public MessagePanel()
         {
             InitializeComponent();
@@ -19,6 +21,11 @@ namespace Rozwojowa_Uprawa.src.Panels
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            CenterBox();
+        }
+
+        private void CenterBox()
+        {
             if (panel_Box == null) return;
 
             int left = (Width - panel_Box.Width) / 2;
@@ -29,7 +36,13 @@ namespace Rozwojowa_Uprawa.src.Panels
         public void Tell(string title, string message)
         {
             label_Title.Text = title;
+            label_Title.Visible = title != "";
             label_Message.Text = message;
+
+            // the box grows with the text, but never below its designed size
+            var text = TextRenderer.MeasureText(message, label_Message.Font, new Size(MaxTextWidth, 0), TextFormatFlags.WordBreak);
+            panel_Box.Size = new Size(Math.Max(320, text.Width + 40), Math.Max(240, text.Height + label_Title.Height + button_OK.Height + 40));
+            CenterBox();
         }
 
         private void btnOK_Click(object sender, EventArgs e) => RaiseCloseRequested();

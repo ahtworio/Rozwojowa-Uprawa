@@ -31,6 +31,10 @@
     // OverripeLoss: quality lost per week once ripe.
     public record PlantType(string Id, double GrowthWeeks, Comfort Water, Comfort Temperature, double Fertility, double Spacing, double OverripeLoss)
     {
+        // The first cycle this plant can be bought, sown and studied in. 0 = the tutorial's own plant, never seen again.
+        public int FirstCycle { get; init; }
+        public bool IsKnownIn(int cycle) => FirstCycle == 0 ? cycle == 0 : cycle >= FirstCycle;
+
         public int Tiles => (int)(Spacing * Spacing); // how much of the plot one plant takes up
 
         // Only for plants whose needs change in the last fifth of their growth.
@@ -43,9 +47,9 @@
         private static readonly PlantType[] Table =
         [
             new("radish",  4, new(0, 5.6, 8, 12), new(2, 10, 15, 27), 20, 1, 2),
-            new("lettuce", 7, new(0, 5.6, 8, 12), new(2, 13, 18, 27), 60, 2, 1.5),
-            new("onion",  16, new(0, 5.6, 8, 12), new(2, 12, 20, 32), 45, 1, 0.5) { RipeningWater = new(-1, 0, 4, 12) },
-            new("bean",    9, new(0, 4.4, 8, 12), new(10, 15, 20, 27), 15, 1, 2),
+            new("lettuce", 7, new(0, 5.6, 8, 12), new(2, 13, 18, 27), 60, 2, 1.5) { FirstCycle = 1 },
+            new("onion",  16, new(0, 5.6, 8, 12), new(2, 12, 20, 32), 45, 1, 0.5) { FirstCycle = 1, RipeningWater = new(-1, 0, 4, 12) },
+            new("bean",    9, new(0, 4.4, 8, 12), new(10, 15, 20, 27), 15, 1, 2) { FirstCycle = 2 },
         ];
 
         public static readonly Dictionary<string, PlantType> All = Table.ToDictionary(plant => plant.Id);

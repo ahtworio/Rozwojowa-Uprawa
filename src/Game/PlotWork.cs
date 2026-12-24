@@ -12,6 +12,7 @@ namespace Rozwojowa_Uprawa.src.Game
     {
         public const int Columns = 8;
         public const int Rows = 6;
+        public const int TileCount = Columns * Rows;
         public const string FertilizerKey = "fertilizer";
 
         // Minutes. Starting values, tune by play-testing.
@@ -27,12 +28,18 @@ namespace Rozwojowa_Uprawa.src.Game
         private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
         private const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
 
+        private const double LeftoverQuality = 0.8;       // collected by the last sleep instead of by hand; placeholder
+
+        // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable
+        public static readonly string[] QualityGroups = ["A", "B", "C"];
+
         private readonly HashSet<Job> startedJobs = new(); // not saved: after a reload the start is simply paid again
         private int startedWeek;
 
         public Plot Plot => plot;
 
         public static string SeedKey(string plant) => $"seed:{plant}";
+        public static string ProduceKey(string plant, string qualityGroup) => $"{plant}:{qualityGroup}";
         public int CountOf(string key) => data.Inventory.GetValueOrDefault(key);
         public PlantedCrop? CropAt(int x, int y) => plot.Crops.Find(crop => crop.X == x && crop.Y == y);
 
@@ -93,20 +100,32 @@ namespace Rozwojowa_Uprawa.src.Game
             int tiles = Plants.All.TryGetValue(crop.Plant, out var type) ? type.Tiles : 1;
             if (!TryPay(Job.Harvest, HarvestMinutes * tiles)) return WorkResult.NoTime;
 
-            plot.Crops.Remove(crop);
-            if (type == null || crop.Growth < HalfGrown) return WorkResult.Done; // just pulled out
-
-            double quality = crop.Quality * Math.Min(1, crop.Growth); // unripe = worse
-            data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = crop.Plant, Quality = quality, Count = 1 });
-
-            string key = $"{crop.Plant}:{GradeOf(quality)}";
-            data.Inventory[key] = CountOf(key) + 1;
-            plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * tiles / (Columns * Rows));
+            Collect(crop, 1);
             return WorkResult.Done;
         }
 
-        // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable. Placeholder borders.
-        private static string GradeOf(double quality)
+        // The last sleep of a cycle: everything that still grows comes in, without costing time, but a bit worse than by hand
+        public void CollectLeftovers()
+        {
+            foreach (var crop in plot.Crops.ToList()) Collect(crop, LeftoverQuality);
+        }
+
+        // Out of the ground, into the chest and the harvest log
+        private void Collect(PlantedCrop crop, double qualityShare)
+        {
+            plot.Crops.Remove(crop);
+            if (!Plants.All.TryGetValue(crop.Plant, out var type) || crop.Growth < HalfGrown) return; // just pulled out
+
+            double quality = crop.Quality * Math.Min(1, crop.Growth) * qualityShare; // unripe = worse
+            data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = crop.Plant, Quality = quality, Count = 1 });
+
+            string key = ProduceKey(crop.Plant, QualityGroupOf(quality));
+            data.Inventory[key] = CountOf(key) + 1;
+            plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * type.Tiles / TileCount);
+        }
+
+        // Placeholder borders
+        private static string QualityGroupOf(double quality)
         {
             if (quality >= 7) return "A";
             if (quality >= 4) return "B";

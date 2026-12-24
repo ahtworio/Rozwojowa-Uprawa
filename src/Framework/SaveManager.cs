@@ -56,8 +56,15 @@ namespace Rozwojowa_Uprawa.src.Framework
             // Write to a temp file first, then move it into place.
             // overwrite: false, so an impossible collision fails loudly instead of eating a save.
             var temp = entry.FilePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(entry, JsonOptions));
-            File.Move(temp, entry.FilePath, overwrite: false);
+            try
+            {
+                File.WriteAllText(temp, JsonSerializer.Serialize(entry, JsonOptions));
+                File.Move(temp, entry.FilePath, overwrite: false);
+            }
+            finally
+            {
+                File.Delete(temp); // after a successful move there is nothing left to delete, and that's fine
+            }
             return entry;
         }
 

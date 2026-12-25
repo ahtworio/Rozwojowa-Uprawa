@@ -29,29 +29,56 @@
         "chest": "TRANSLATE ME.game.29"
     },
     "plot": {
+        "fertilizeStrong": "TRANSLATE ME.game.plot.fertilizeStrong {0} {1}",
         "sow": "TRANSLATE ME.game.plot.sow: {0} ({1})",
         "water": "TRANSLATE ME.game.plot.water",
         "harvest": "TRANSLATE ME.game.plot.harvest",
         "till": "TRANSLATE ME.game.plot.till ({0})",
+        "inspect": "TRANSLATE ME.game.plot.inspect",
         "fertilize": "TRANSLATE ME.game.plot.fertilize ({0}, {1})",
         "noTime": "TRANSLATE ME.game.plot.noTime"
     },
+    "soil": {
+        "water": "TRANSLATE ME.game.soil.water",
+        "compactness": "TRANSLATE ME.game.soil.compactness",
+        "fertility": "TRANSLATE ME.game.soil.fertility",
+        "feel": {
+            "dry": "TRANSLATE ME.game.soil.feel.dry",
+            "crumbly": "TRANSLATE ME.game.soil.feel.crumbly",
+            "moist": "TRANSLATE ME.game.soil.feel.moist",
+            "soaked": "TRANSLATE ME.game.soil.feel.soaked"
+        }
+    },
+    "inspect": {
+        "plant": "TRANSLATE ME.game.inspect.plant {0} {1} {2:0.#} {3}",
+        "state": {
+            "None": "TRANSLATE ME.game.inspect.state.None",
+            "Ripe": "TRANSLATE ME.game.inspect.state.Ripe",
+            "Dry": "TRANSLATE ME.game.inspect.state.Dry",
+            "Wet": "TRANSLATE ME.game.inspect.state.Wet",
+            "Cold": "TRANSLATE ME.game.inspect.state.Cold",
+            "Hot": "TRANSLATE ME.game.inspect.state.Hot",
+            "Hungry": "TRANSLATE ME.game.inspect.state.Hungry",
+            "Crowded": "TRANSLATE ME.game.inspect.state.Crowded",
+            "Packed": "TRANSLATE ME.game.inspect.state.Packed"
+        }
+    },
     "plant": {
+        "lettuce_heat": "TRANSLATE ME.game.plant.lettuce_heat",
         "radish": "TRANSLATE ME.game.plant.radish",
         "lettuce": "TRANSLATE ME.game.plant.lettuce",
         "onion": "TRANSLATE ME.game.plant.onion",
         "bean": "TRANSLATE ME.game.plant.bean"
     },
     "home": {
-        "calendar": "TRANSLATE ME.game.home.calendar",
         "radio": "TRANSLATE ME.game.home.radio",
         "sleep": "TRANSLATE ME.game.home.sleep",
+        "goodNight": "TRANSLATE ME.game.home.goodNight",
+        "room": "TRANSLATE ME.game.home.room",
         "tend": "TRANSLATE ME.game.home.tend",
         "study": "TRANSLATE ME.game.home.study {0}",
         "today": "TRANSLATE ME.game.home.today",
         "question": "TRANSLATE ME.game.home.question",
-        "decided": "TRANSLATE ME.game.home.decided",
-        "decideFirst": "TRANSLATE ME.game.home.decideFirst",
         "lastDay": "TRANSLATE ME.game.home.lastDay",
         "forecast": "TRANSLATE ME.game.home.forecast"
     },
@@ -62,6 +89,7 @@
         "Storm": "TRANSLATE ME.game.rain.Storm"
     },
     "chest": {
+        "strongFertilizer": "TRANSLATE ME.game.chest.strongFertilizer {0}",
         "seeds": "TRANSLATE ME.game.chest.seeds {0} {1}",
         "fertilizer": "TRANSLATE ME.game.chest.fertilizer {0}",
         "empty": "TRANSLATE ME.game.chest.empty"
@@ -88,6 +116,37 @@
         "average": "TRANSLATE ME.game.ending.average {0:0.00}",
         "good": "TRANSLATE ME.game.ending.good",
         "bad": "TRANSLATE ME.game.ending.bad"
+    },
+    "market": {
+        "stall": {
+            "seeds": "TRANSLATE ME.game.market.stall.seeds",
+            "fertilizer": "TRANSLATE ME.game.market.stall.fertilizer"
+        },
+        "hint": "TRANSLATE ME.game.market.hint {0}",
+        "wanted": "TRANSLATE ME.game.market.wanted",
+        "yours": "TRANSLATE ME.game.market.yours",
+        "item": "TRANSLATE ME.game.market.item {0} {1} {2}",
+        "gift": "TRANSLATE ME.game.market.gift",
+        "goods": "TRANSLATE ME.game.market.goods {0} {1} {2} {3:0.#}",
+        "onTable": "TRANSLATE ME.game.market.onTable {0} {1} {4} {2}",
+        "table": "TRANSLATE ME.game.market.table {0:0.#} {1}",
+        "trade": "TRANSLATE ME.game.market.trade",
+        "done": "TRANSLATE ME.game.market.done",
+        "thanks": "TRANSLATE ME.game.market.thanks",
+        "goodwill": "TRANSLATE ME.game.market.goodwill {0:0} {1} {2}",
+        "goodwillFull": "TRANSLATE ME.game.market.goodwillFull"
+    },
+    "item": {
+        "seed_lettuce": "TRANSLATE ME.game.item.seed_lettuce",
+        "seed_onion": "TRANSLATE ME.game.item.seed_onion",
+        "seed_bean": "TRANSLATE ME.game.item.seed_bean",
+        "seed_lettuce_heat": "TRANSLATE ME.game.item.seed_lettuce_heat",
+        "fertilizer": "TRANSLATE ME.game.item.fertilizer",
+        "fertilizer_strong": "TRANSLATE ME.game.item.fertilizer_strong"
+    },
+    "rescue": {
+        "title": "TRANSLATE ME.game.rescue.title",
+        "message": "TRANSLATE ME.game.rescue.message"
     },
     "pause": {
       "title": "TRANSLATE ME.game.32",

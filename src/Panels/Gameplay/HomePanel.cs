@@ -4,41 +4,47 @@ using Rozwojowa_Uprawa.src.Game;
 
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
-    // Home: the calendar picks what happens on the six automatic days, the radio tells the weather, and sleeping ends the day.
+    // Home: the radio tells the weather, and going to sleep shows the plan for the six automatic days, then ends the day.
     public class HomePanel : GameplayPanel
     {
         private const int ChoiceWidth = 320;
         private const int ChoiceHeight = 44;
+        private const int ChoiceGap = 8;
         private static readonly TimeSpan RadioTime = TimeSpan.Zero; // listening is free for now
 
         public event EventHandler? SleepRequested;
 
-        private readonly Button button_Calendar, button_Radio, button_Sleep;
+        private readonly Button button_Radio, button_Sleep;
         private readonly Button button_Tend = new() { Name = "button_Tend" };
+        private readonly Button button_GoodNight = new() { Name = "button_GoodNight", BackColor = SystemColors.Control };
         private readonly List<(PlantType Plant, Button Button)> studyButtons = new();
         private readonly ForecastView forecastView = new();
 
+        private enum View { Room, Radio, Plan }
+
         private GameState? state;
-        private bool radioOn;
+        private View view;
 
         public HomePanel()
         {
             BackColor = Color.FromArgb(176, 140, 104);
 
-            button_Calendar = AddMenuButton("button_Calendar", ShowCalendar);
             button_Radio = AddMenuButton("button_Radio", TurnOnRadio);
-            button_Sleep = AddMenuButton("button_Sleep", GoToBed);
+            button_Sleep = AddMenuButton("button_Sleep", ShowPlan);
+
+            button_GoodNight.Click += (s, e) => SleepRequested?.Invoke(this, EventArgs.Empty);
 
             button_Tend.Click += (s, e) => Choose(RoutineKind.Tend);
             foreach (var plant in Plants.All.Values)
             {
-                if (plant.FirstCycle == 0) continue; // the tutorial's plant isn't worth studying, it never comes back
+                // the tutorial's plant never comes back, and a variety is studied as the plant it comes from
+                if (plant.FirstCycle == 0 || plant.VarietyOf != null) continue;
                 var button = new Button { Name = $"button_Study_{plant.Id}" };
                 button.Click += (s, e) => Choose(RoutineKind.Study, plant.Id);
                 studyButtons.Add((plant, button));
             }
 
-            Control[] choices = [button_Tend, .. studyButtons.Select(study => study.Button)];
+            Control[] choices = [button_Tend, .. studyButtons.Select(study => study.Button), button_GoodNight];
             Controls.AddRange(choices);
             Controls.Add(forecastView);
             SetContent(choices);
@@ -49,7 +55,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         public void Bind(GameState state)
         {
             this.state = state;
-            ShowCalendar();
+            view = View.Room; // never the plan: a second click on "Good night" would skip another week
+            RefreshAll();
         }
 
         protected override void PlaceContent(Rectangle area)
@@ -59,19 +66,23 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             int x = area.X + (area.Width - ChoiceWidth) / 2;
             int y = area.Y + 24;
             button_Tend.SetBounds(x, y, ChoiceWidth, ChoiceHeight);
-            foreach (var (_, button) in studyButtons)
+            foreach (var (plant, button) in studyButtons)
             {
-                y += ChoiceHeight + 8;
+                if (!plant.IsKnownIn(state?.Cycle ?? 0)) continue; // not shown, so it gets no place either
+                y += ChoiceHeight + ChoiceGap;
                 button.SetBounds(x, y, ChoiceWidth, ChoiceHeight);
             }
+            button_GoodNight.SetBounds(x, y + 2 * ChoiceHeight, ChoiceWidth, ChoiceHeight);
         }
 
-        // ---------- calendar ----------
+        // ---------- sleeping ----------
 
-        private void ShowCalendar()
+        // Last week's plan is already picked, so a player with nothing to change just says good night
+        private void ShowPlan()
         {
-            radioOn = false;
+            view = View.Plan;
             RefreshAll();
+            FocusItem(button_GoodNight);
         }
 
         private void Choose(RoutineKind routine, string? plant = null)
@@ -87,23 +98,9 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         {
             if (state == null || !state.Clock.TrySpend(RadioTime)) return;
             forecastView.ShowForecast(state.ListenToRadio());
-            radioOn = true;
+            view = View.Radio;
             RaiseTimeSpent();
             RefreshAll();
-        }
-
-        // ---------- sleeping ----------
-
-        private void GoToBed()
-        {
-            if (state == null) return;
-            if (state.RoutineConfirmed || state.IsLastDay) // no week follows the last day, so there is nothing to plan
-            {
-                SleepRequested?.Invoke(this, EventArgs.Empty);
-                return;
-            }
-            ShowCalendar();
-            SetStatus(Loc.Get("home.decideFirst"));
         }
 
         // ---------- showing ----------
@@ -112,38 +109,31 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         {
             if (state == null) return;
 
-            bool planning = !radioOn && !state.IsLastDay;
-            forecastView.Visible = radioOn;
-            button_Tend.Visible = planning;
+            bool choosing = view == View.Plan && !state.IsLastDay; // no week follows the last day, so there is nothing to plan
+            forecastView.Visible = view == View.Radio;
+            button_GoodNight.Visible = view == View.Plan;
+            button_Tend.Visible = choosing;
+            Mark(button_Tend, state.Routine == RoutineKind.Tend);
             foreach (var (plant, button) in studyButtons)
             {
-                button.Visible = planning && plant.IsKnownIn(state.Cycle);
-                button.BackColor = ChoiceColor(state.Routine == RoutineKind.Study && state.StudyPlant == plant.Id);
+                button.Visible = choosing && plant.IsKnownIn(state.Cycle);
+                Mark(button, state.Routine == RoutineKind.Study && state.StudyPlant == plant.Id);
             }
-            button_Tend.BackColor = ChoiceColor(state.Routine == RoutineKind.Tend);
+            Mark(button_Radio, view == View.Radio);
+            Mark(button_Sleep, view == View.Plan);
 
-            Mark(button_Calendar, !radioOn);
-            Mark(button_Radio, radioOn);
-
-            if (radioOn) SetStatus(Loc.Get("home.forecast"));
+            if (view == View.Radio) SetStatus(Loc.Get("home.forecast"));
             else if (state.IsLastDay) SetStatus(Loc.Get("home.lastDay"));
-            else if (state.RoutineConfirmed) SetStatus(Loc.Get("home.decided"));
-            else SetStatus(Loc.Get("home.question"));
-        }
-
-        // Last week's choice stays visible, but pale until it's confirmed
-        private Color ChoiceColor(bool chosen)
-        {
-            if (!chosen || state == null) return SystemColors.Control;
-            return state.RoutineConfirmed ? Color.Khaki : Color.LemonChiffon;
+            else if (view == View.Plan) SetStatus(Loc.Get("home.question"));
+            else SetStatus(Loc.Get("home.room"));
         }
 
         protected override void ApplyLanguage()
         {
             base.ApplyLanguage();
-            button_Calendar.Text = Loc.Get("home.calendar");
             button_Radio.Text = Loc.Get("home.radio");
             button_Sleep.Text = Loc.Get("home.sleep");
+            button_GoodNight.Text = Loc.Get("home.goodNight");
             button_Tend.Text = Loc.Get("home.tend");
             foreach (var (plant, button) in studyButtons) button.Text = Loc.Format("home.study", Loc.Get($"plant.{plant.Id}"));
             RefreshAll();

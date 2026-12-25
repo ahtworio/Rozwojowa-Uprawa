@@ -29,29 +29,56 @@
       "chest": "Chest"
   },
   "plot": {
+      "fertilizeStrong": "Strong fertilizer ({0} h, {1} left)",
       "sow": "Sow: {0} ({1})",
       "water": "Water",
       "harvest": "Harvest",
       "till": "Till ({0} h)",
+      "inspect": "Inspect",
       "fertilize": "Fertilize ({0} h, {1} left)",
       "noTime": "Not enough time left today."
   },
+  "soil": {
+      "water": "Water",
+      "compactness": "Packed",
+      "fertility": "Fertility",
+      "feel": {
+          "dry": "Dry dust runs through your fingers.",
+          "crumbly": "It crumbles, only a little damp.",
+          "moist": "Cool and damp, it holds together in your hand.",
+          "soaked": "Squeeze it and water drips out."
+      }
+  },
+  "inspect": {
+      "plant": "{0}: {1}% grown, quality {2:0.#}. {3}",
+      "state": {
+          "None": "Doing well.",
+          "Ripe": "Ripe!",
+          "Dry": "Too dry.",
+          "Wet": "Too wet.",
+          "Cold": "Too cold.",
+          "Hot": "Too hot.",
+          "Hungry": "Poor soil.",
+          "Crowded": "Too crowded.",
+          "Packed": "Hard soil."
+      }
+  },
   "plant": {
+      "lettuce_heat": "Summer lettuce",
       "radish": "Radish",
       "lettuce": "Lettuce",
       "onion": "Onion",
       "bean": "Bean"
   },
   "home": {
-      "calendar": "Calendar",
       "radio": "Radio",
       "sleep": "Go to sleep",
+      "goodNight": "Good night",
+      "room": "The radio tells the weather, the bed ends the day.",
       "tend": "Tend the plants",
       "study": "Study: {0}",
       "today": "Today",
       "question": "What will you do for the rest of the week?",
-      "decided": "Decided. You can go to sleep.",
-      "decideFirst": "First decide what to do for the rest of the week.",
       "lastDay": "The last day! Bring in what is ripe, then sleep to see your grade.",
       "forecast": "The paler the day, the less the radio is sure of it."
   },
@@ -62,6 +89,7 @@
       "Storm": "storm"
   },
   "chest": {
+      "strongFertilizer": "Strong fertilizer × {0}",
       "seeds": "Seeds: {0} × {1}",
       "fertilizer": "Fertilizer × {0}",
       "empty": "The chest is empty."
@@ -88,6 +116,37 @@
       "average": "Average: {0:0.00}",
       "good": "You learned to read your plants, and they paid you back. Well done, gardener!",
       "bad": "Not every season goes well. Look at your plants more closely, and try again."
+  },
+  "market": {
+      "stall": {
+          "seeds": "Seed stall",
+          "fertilizer": "Fertilizer stall"
+      },
+      "hint": "The first deal of the day costs {0} h. Looking around is free.",
+      "wanted": "What do you want?",
+      "yours": "What will you give?",
+      "item": "{0} × {1}  (price {2})",
+      "gift": "Nothing, it's a gift",
+      "goods": "{0} {1} × {2}  ({3:0.#} each)",
+      "onTable": "{0} {1}: {4} of {2} on the table",
+      "table": "On the table: {0:0.#}   Price: {1}",
+      "trade": "Trade",
+      "done": "Deal!",
+      "thanks": "The seller won't forget your kindness.",
+      "goodwill": "Goodwill: {0:0} / {1}\nThen on offer: {2}",
+      "goodwillFull": "This seller already offers you the best."
+  },
+  "item": {
+      "seed_lettuce": "Lettuce seeds",
+      "seed_onion": "Onion sets",
+      "seed_bean": "Bean seeds",
+      "seed_lettuce_heat": "Summer lettuce seeds",
+      "fertilizer": "Fertilizer",
+      "fertilizer_strong": "Strong fertilizer"
+  },
+  "rescue": {
+      "title": "A gift on the doorstep",
+      "message": "You have no seeds left and nothing to trade. A kind neighbour left you a few seeds."
   },
   "pause": {
     "title": "Game Paused",

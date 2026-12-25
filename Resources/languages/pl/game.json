@@ -29,29 +29,56 @@
       "chest": "Skrzynia"
   },
   "plot": {
+      "fertilizeStrong": "Mocny nawóz ({0} h, zostało {1})",
       "sow": "Siej: {0} ({1})",
       "water": "Podlewaj",
       "harvest": "Zbieraj",
       "till": "Spulchnij ({0} h)",
+      "inspect": "Przyjrzyj się",
       "fertilize": "Nawieź ({0} h, zostało {1})",
       "noTime": "Dziś nie starczy już czasu."
   },
+  "soil": {
+      "water": "Woda",
+      "compactness": "Zbicie",
+      "fertility": "Żyzność",
+      "feel": {
+          "dry": "Suchy pył przesypuje się przez palce.",
+          "crumbly": "Kruszy się, jest ledwie wilgotna.",
+          "moist": "Chłodna i wilgotna, trzyma się w dłoni.",
+          "soaked": "Po ściśnięciu kapie z niej woda."
+      }
+  },
+  "inspect": {
+      "plant": "{0}: wzrost {1}%, jakość {2:0.#}. {3}",
+      "state": {
+          "None": "Ma się dobrze.",
+          "Ripe": "Dojrzałe!",
+          "Dry": "Za sucho.",
+          "Wet": "Za mokro.",
+          "Cold": "Za zimno.",
+          "Hot": "Za gorąco.",
+          "Hungry": "Uboga ziemia.",
+          "Crowded": "Za ciasno.",
+          "Packed": "Zbita ziemia."
+      }
+  },
   "plant": {
+      "lettuce_heat": "Sałata letnia",
       "radish": "Rzodkiewka",
       "lettuce": "Sałata",
       "onion": "Cebula",
       "bean": "Fasola"
   },
   "home": {
-      "calendar": "Kalendarz",
       "radio": "Radio",
       "sleep": "Idź spać",
+      "goodNight": "Dobranoc",
+      "room": "Radio zapowie pogodę, a sen zakończy dzień.",
       "tend": "Doglądaj roślin",
       "study": "Ucz się: {0}",
       "today": "Dziś",
       "question": "Co będziesz robić przez resztę tygodnia?",
-      "decided": "Postanowione. Możesz iść spać.",
-      "decideFirst": "Najpierw zdecyduj, co robić przez resztę tygodnia.",
       "lastDay": "Ostatni dzień! Zbierz, co dojrzałe, i idź spać, aby poznać ocenę.",
       "forecast": "Im bledszy dzień, tym mniej pewne jest radio."
   },
@@ -62,6 +89,7 @@
       "Storm": "ulewa"
   },
   "chest": {
+      "strongFertilizer": "Mocny nawóz × {0}",
       "seeds": "Nasiona: {0} × {1}",
       "fertilizer": "Nawóz × {0}",
       "empty": "Skrzynia jest pusta."
@@ -88,6 +116,37 @@
       "average": "Średnia: {0:0.00}",
       "good": "Rośliny mówiły, a ty umiesz ich słuchać. I to się opłaciło. Brawo!",
       "bad": "Nie każdy sezon się udaje. Przyjrzyj się roślinom uważniej i spróbuj jeszcze raz."
+  },
+  "market": {
+      "stall": {
+          "seeds": "Stragan z nasionami",
+          "fertilizer": "Stragan z nawozem"
+      },
+      "hint": "Pierwsza wymiana dnia zajmuje {0} h. Oglądanie jest za darmo.",
+      "wanted": "Co chcesz dostać?",
+      "yours": "Co oddasz?",
+      "item": "{0} × {1}  (cena {2})",
+      "gift": "Nic, to prezent",
+      "goods": "{0} {1} × {2}  (po {3:0.#})",
+      "onTable": "{0} {1}: {4} z {2} na ladzie",
+      "table": "Na ladzie: {0:0.#}   Cena: {1}",
+      "trade": "Wymień",
+      "done": "Umowa stoi!",
+      "thanks": "Ta życzliwość nie zostanie zapomniana.",
+      "goodwill": "Sympatia: {0:0} / {1}\nPotem w ofercie: {2}",
+      "goodwillFull": "Ten stragan oferuje ci już wszystko, co najlepsze."
+  },
+  "item": {
+      "seed_lettuce": "Nasiona sałaty",
+      "seed_onion": "Dymka cebuli",
+      "seed_bean": "Nasiona fasoli",
+      "seed_lettuce_heat": "Nasiona sałaty letniej",
+      "fertilizer": "Nawóz",
+      "fertilizer_strong": "Mocny nawóz"
+  },
+  "rescue": {
+      "title": "Prezent pod drzwiami",
+      "message": "Nie masz już nasion ani niczego na wymianę. Życzliwi sąsiedzi zostawili ci trochę nasion."
   },
   "pause": {
     "title": "Gra Wstrzymana",

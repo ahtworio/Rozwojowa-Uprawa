@@ -35,6 +35,12 @@
         public int FirstCycle { get; init; }
         public bool IsKnownIn(int cycle) => FirstCycle == 0 ? cycle == 0 : cycle >= FirstCycle;
 
+        // A variety is the same vegetable with other needs: it is harvested, studied and sold as the plant it comes from.
+        public string? VarietyOf { get; init; }
+        public string Vegetable => VarietyOf ?? Id;
+
+        public int Worth { get; init; } // what one of them is worth at the market, on top of its quality; placeholder
+
         public int Tiles => (int)(Spacing * Spacing); // how much of the plot one plant takes up
 
         // Only for plants whose needs change in the last fifth of their growth.
@@ -46,10 +52,11 @@
         // Temperatures are daily means in °C. Sources: docs/DESIGN.md, appendix. Fertility, Spacing and OverripeLoss are placeholders.
         private static readonly PlantType[] Table =
         [
-            new("radish",  4, new(0, 5.6, 8, 12), new(2, 10, 15, 27), 20, 1, 2),
-            new("lettuce", 7, new(0, 5.6, 8, 12), new(2, 13, 18, 27), 60, 2, 1.5) { FirstCycle = 1 },
-            new("onion",  16, new(0, 5.6, 8, 12), new(2, 12, 20, 32), 45, 1, 0.5) { FirstCycle = 1, RipeningWater = new(-1, 0, 4, 12) },
-            new("bean",    9, new(0, 4.4, 8, 12), new(10, 15, 20, 27), 15, 1, 2) { FirstCycle = 2 },
+            new("radish",  4, new(0, 5.6, 8, 12), new(2, 10, 15, 27), 20, 1, 2) { Worth = 1 },
+            new("lettuce", 7, new(0, 5.6, 8, 12), new(2, 13, 18, 27), 60, 2, 1.5) { FirstCycle = 1, Worth = 8 },
+            new("lettuce_heat", 9, new(0, 5.6, 8, 12), new(2, 13, 24, 32), 60, 2, 1.5) { FirstCycle = 1, VarietyOf = "lettuce" },
+            new("onion",  16, new(0, 5.6, 8, 12), new(2, 12, 20, 32), 45, 1, 0.5) { FirstCycle = 1, Worth = 3, RipeningWater = new(-1, 0, 4, 12) },
+            new("bean",    9, new(0, 4.4, 8, 12), new(10, 15, 20, 27), 15, 1, 2) { FirstCycle = 2, Worth = 1 },
         ];
 
         public static readonly Dictionary<string, PlantType> All = Table.ToDictionary(plant => plant.Id);

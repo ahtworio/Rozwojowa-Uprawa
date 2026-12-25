@@ -21,6 +21,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private const int HoldInterval = 80; // ms between two bits of work while the button is held
 
         public event EventHandler<TileEventArgs>? TileWorked;
+        public event EventHandler? CursorMoved;
 
         private readonly System.Windows.Forms.Timer holdTimer = new() { Interval = HoldInterval };
         private Plot plot = new();
@@ -30,6 +31,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int TileSize { get; private set; } = ArtTile;
+        public Point CursorTile => cursor;
         private int Border => TileSize / 2; // a frame around the tiles, so big plants at the edge aren't cut off
 
         public PlotView()
@@ -75,8 +77,11 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         private void MoveCursor(int x, int y)
         {
-            cursor = new Point(Math.Clamp(x, 0, PlotWork.Columns - 1), Math.Clamp(y, 0, PlotWork.Rows - 1));
+            var tile = new Point(Math.Clamp(x, 0, PlotWork.Columns - 1), Math.Clamp(y, 0, PlotWork.Rows - 1));
+            if (tile == cursor) return;
+            cursor = tile;
             Invalidate();
+            CursorMoved?.Invoke(this, EventArgs.Empty);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -134,7 +139,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             int height = PlotWork.Rows * TileSize;
             g.Clear(Color.FromArgb(112, 84, 60));
             g.TranslateTransform(Border, Border); // from here on, (0, 0) is the corner of the first tile
-            using (var soil = new SolidBrush(SoilColor())) g.FillRectangle(soil, 0, 0, width, height);
+            using (var soil = new SolidBrush(SoilColor(plot.Water))) g.FillRectangle(soil, 0, 0, width, height);
             using (var line = new Pen(Color.FromArgb(60, 0, 0, 0)))
             {
                 for (int x = 1; x < PlotWork.Columns; x++) g.DrawLine(line, x * TileSize, 0, x * TileSize, height);
@@ -149,12 +154,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             g.DrawRectangle(frame, cursor.X * TileSize + 1, cursor.Y * TileSize + 1, TileSize - 2, TileSize - 2);
         }
 
-        private Color SoilColor()
+        public static Color SoilColor(double water)
         {
             var dry = Color.FromArgb(196, 160, 116);
             var wet = Color.FromArgb(84, 56, 36);
-            if (plot.Water > PlotSimulation.FieldCapacity) return Color.FromArgb(62, 58, 72); // more than it can hold
-            return Mix(dry, wet, plot.Water / PlotSimulation.FieldCapacity);
+            if (water > PlotSimulation.FieldCapacity) return Color.FromArgb(62, 58, 72); // more than it can hold
+            return Mix(dry, wet, water / PlotSimulation.FieldCapacity);
         }
 
         private void DrawCrop(Graphics g, PlantedCrop crop)
@@ -177,6 +182,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         {
             "radish" => Color.FromArgb(214, 62, 96),
             "lettuce" => Color.FromArgb(120, 200, 70),
+            "lettuce_heat" => Color.FromArgb(170, 190, 60),
             "onion" => Color.FromArgb(226, 170, 80),
             "bean" => Color.FromArgb(50, 140, 60),
             _ => Color.Magenta
@@ -194,7 +200,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             _ => Color.Black
         };
 
-        private static Color Mix(Color from, Color to, double share)
+        public static Color Mix(Color from, Color to, double share)
         {
             share = Math.Clamp(share, 0, 1);
             return Color.FromArgb(Blend(from.R, to.R), Blend(from.G, to.G), Blend(from.B, to.B));

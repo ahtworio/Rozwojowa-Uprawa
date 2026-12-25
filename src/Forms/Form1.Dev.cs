@@ -22,7 +22,7 @@ namespace Rozwojowa_Uprawa
                 gameState.Clock.TrySpend(TimeSpan.FromHours(1));
                 UpdateHudClock();
             });
-            devPanel.AddButton("Sleep (keeps the routine)", () =>
+            devPanel.AddButton("Sleep (keeps the plan)", () =>
             {
                 gameState.Sleep();
                 RefreshAfterCheat();
@@ -30,6 +30,11 @@ namespace Rozwojowa_Uprawa
             devPanel.AddButton("Skip to the last week", () =>
             {
                 gameState.Clock.TrySetClock(gameState.Clock.TimeOfDay, GameClock.CycleLength);
+                RefreshAfterCheat();
+            });
+            devPanel.AddButton("Give produce", () =>
+            {
+                gameState.GiveTestProduce();
                 RefreshAfterCheat();
             });
             devPanel.AddButton("Give seeds and fertilizer", () =>
@@ -50,6 +55,7 @@ namespace Rozwojowa_Uprawa
             UpdateHudClock();
             if (plotPanel.Visible) ShowScreen(GameLocation.Bed);
             if (homePanel.Visible) ShowScreen(GameLocation.Home);
+            if (marketPanel.Visible) ShowScreen(GameLocation.Market);
             devPanel.BringToFront();
         }
 

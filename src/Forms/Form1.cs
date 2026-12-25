@@ -21,12 +21,13 @@ namespace Rozwojowa_Uprawa
         private readonly LocationPanel locationPanel = new();
         private readonly PlotPanel plotPanel = new();
         private readonly HomePanel homePanel = new();
+        private readonly MarketPanel marketPanel = new();
         private readonly MessagePanel messagePanel = new();
         private readonly PausePanel pausePanel = new();
         private readonly GameState gameState = new();
 
         private const int AutosavesKept = 3;
-        private NavigablePanel[] GameScreens => [yardPanel, locationPanel, plotPanel, homePanel];
+        private NavigablePanel[] GameScreens => [yardPanel, locationPanel, plotPanel, homePanel, marketPanel];
 
         public Form1(WindowSettings settings)
         {
@@ -89,7 +90,7 @@ namespace Rozwojowa_Uprawa
             locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(locationPanel);
 
-            foreach (var screen in new GameplayPanel[] { plotPanel, homePanel })
+            foreach (var screen in new GameplayPanel[] { plotPanel, homePanel, marketPanel })
             {
                 screen.Visible = false;
                 screen.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
@@ -269,6 +270,7 @@ namespace Rozwojowa_Uprawa
         private void GoToSleep()
         {
             var result = gameState.Sleep();
+            bool rescued = !gameState.IsGameOver && gameState.TryRescue();
             if (gameState.IsGameOver) ReturnToMenu();
             else ShowScreen(GameLocation.Home);
             UpdateHudClock();
@@ -276,6 +278,7 @@ namespace Rozwojowa_Uprawa
             if (!TrySave(SaveKind.Auto)) return; // the error is on screen, don't cover it
             if (gameState.IsGameOver) ShowEnding();
             else if (result != null) ShowCycleResult(result);
+            else if (rescued) Notify(Loc.Get("rescue.title"), Loc.Get("rescue.message"));
         }
 
         private void ShowCycleResult(CycleResult result)
@@ -324,6 +327,10 @@ namespace Rozwojowa_Uprawa
                 case GameLocation.Home:
                     homePanel.Bind(gameState);
                     screen = homePanel;
+                    break;
+                case GameLocation.Market:
+                    marketPanel.Bind(gameState);
+                    screen = marketPanel;
                     break;
                 default:
                     locationPanel.Bind(place);

@@ -14,6 +14,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public const int Rows = 6;
         public const int TileCount = Columns * Rows;
         public const string FertilizerKey = "fertilizer";
+        public const string StrongFertilizerKey = "fertilizer_strong";
 
         // Minutes. Starting values, tune by play-testing.
         private const int StartMinutes = 30;       // once per job per day
@@ -25,6 +26,7 @@ namespace Rozwojowa_Uprawa.src.Game
         private const double WaterStep = 0.5;
         private const double TilledCompactness = 20;     // placeholder
         private const double FertilizerStrength = 40;    // placeholder
+        private const double StrongFertilizerStrength = 80; // placeholder
         private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
         private const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
 
@@ -84,13 +86,14 @@ namespace Rozwojowa_Uprawa.src.Game
             return WorkResult.Done;
         }
 
-        public WorkResult Fertilize()
+        public WorkResult Fertilize(string key = FertilizerKey)
         {
-            if (plot.Fertility >= 100 || CountOf(FertilizerKey) <= 0) return WorkResult.Nothing;
+            if (plot.Fertility >= 100 || CountOf(key) <= 0) return WorkResult.Nothing;
             if (!clock.TrySpend(TimeSpan.FromMinutes(WholePlotMinutes))) return WorkResult.NoTime;
 
-            data.Inventory[FertilizerKey]--;
-            plot.Fertility = Math.Min(100, plot.Fertility + FertilizerStrength);
+            data.Inventory[key]--;
+            double strength = key == StrongFertilizerKey ? StrongFertilizerStrength : FertilizerStrength;
+            plot.Fertility = Math.Min(100, plot.Fertility + strength);
             return WorkResult.Done;
         }
 
@@ -119,7 +122,7 @@ namespace Rozwojowa_Uprawa.src.Game
             double quality = crop.Quality * Math.Min(1, crop.Growth) * qualityShare; // unripe = worse
             data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = crop.Plant, Quality = quality, Count = 1 });
 
-            string key = ProduceKey(crop.Plant, QualityGroupOf(quality));
+            string key = ProduceKey(type.Vegetable, QualityGroupOf(quality));
             data.Inventory[key] = CountOf(key) + 1;
             plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * type.Tiles / TileCount);
         }

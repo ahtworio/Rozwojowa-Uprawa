@@ -18,6 +18,9 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             int fertilizer = work.CountOf(PlotWork.FertilizerKey);
             if (fertilizer > 0) lines.Add(Loc.Format("chest.fertilizer", fertilizer));
 
+            int strong = work.CountOf(PlotWork.StrongFertilizerKey);
+            if (strong > 0) lines.Add(Loc.Format("chest.strongFertilizer", strong));
+
             foreach (string plant in Plants.All.Keys)
             {
                 var produce = new List<string>();

@@ -22,6 +22,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public int Slot { get; private set; }
         private SaveData data = new();
         public PlotWork BedWork { get; private set; } = null!; // set by TryLoad, and no game screen opens before a load
+        public Market Market { get; private set; } = null!;  // same
         public WeatherWeek CurrentWeather => data.Weather[Math.Min(Clock.Week, GameClock.CycleLength) - 1]; // weeks count from 1, lists from 0
 
         public int Cycle => data.Cycle;
@@ -31,10 +32,9 @@ namespace Rozwojowa_Uprawa.src.Game
         public bool IsLastDay => Clock.Week >= GameClock.CycleLength
             || (IsTutorial && BedWork.Plot.Crops.Count == 0 && BedWork.CountOf(PlotWork.SeedKey("radish")) == 0);
 
-        // What happens on the six automatic days. Remembered from last week, but it has to be confirmed every played day.
+        // What happens on the six automatic days. Stays the same until the player picks something else.
         public RoutineKind? Routine => data.Routine;
         public string? StudyPlant => data.StudyPlant;
-        public bool RoutineConfirmed { get; private set; }
 
         public static SaveData NewGame()
         {
@@ -85,7 +85,9 @@ namespace Rozwojowa_Uprawa.src.Game
                 data.Plots.Add(bed);
             }
             BedWork = new PlotWork(Clock, bed, data);
-            RoutineConfirmed = false;
+            Market = new Market(Clock, data);
+            // nothing chosen yet, or a broken choice in a hand-edited save
+            if (data.Routine != RoutineKind.Study || data.StudyPlant == null) data.Routine = RoutineKind.Tend;
             return true;
         }
 
@@ -93,7 +95,6 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             data.Routine = routine;
             data.StudyPlant = studyPlant;
-            RoutineConfirmed = true;
         }
 
         public List<ForecastDay> ListenToRadio() => Forecast.Read(data, Clock.Week);
@@ -107,8 +108,16 @@ namespace Rozwojowa_Uprawa.src.Game
 
             LiveThroughWeek();
             Clock.AdvanceWeek();
-            RoutineConfirmed = false;
             return null;
+        }
+
+        // Call at the start of a day. A player with nothing growing and no way to get seeds finds a pack on the doorstep.
+        public bool TryRescue()
+        {
+            if (IsTutorial || BedWork.Plot.Crops.Count > 0 || !Market.CantGetSeeds()) return false;
+            var pack = Market.OffersOf(Market.SeedStall)[0];
+            data.Inventory[pack.Key] = data.Inventory.GetValueOrDefault(pack.Key) + pack.Count;
+            return true;
         }
 
         private void LiveThroughWeek()
@@ -135,7 +144,6 @@ namespace Rozwojowa_Uprawa.src.Game
 
             data.Cycle++;
             Clock.Reset();
-            RoutineConfirmed = false;
             if (!IsGameOver)
             {
                 data.Weather = WeatherGenerator.Generate(data.WeatherSeed, data.Cycle);
@@ -152,6 +160,16 @@ namespace Rozwojowa_Uprawa.src.Game
                 if (plant.IsKnownIn(data.Cycle)) data.Inventory[PlotWork.SeedKey(plant.Id)] = PlotWork.TileCount;
             }
             data.Inventory[PlotWork.FertilizerKey] = 3;
+        }
+
+        // Dev panel only
+        public void GiveTestProduce()
+        {
+            foreach (var plant in Plants.All.Values)
+            {
+                if (plant.VarietyOf != null) continue;
+                foreach (string group in PlotWork.QualityGroups) data.Inventory[PlotWork.ProduceKey(plant.Id, group)] = 10;
+            }
         }
 
         public SaveData ToSaveData()

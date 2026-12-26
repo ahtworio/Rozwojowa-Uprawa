@@ -14,12 +14,7 @@
         "hour": "TRANSLATE ME.game.14: {0}"
     },
     "location": {
-        "back": "TRANSLATE ME.game.17",
-        "field": "TRANSLATE ME.game.18",
-        "bed": "TRANSLATE ME.game.19",
-        "market": "TRANSLATE ME.game.20",
-        "home": "TRANSLATE ME.game.21",
-        "yard": "TRANSLATE ME.game.22"
+        "back": "TRANSLATE ME.game.17"
     },
     "yard": {
         "toField": "TRANSLATE ME.game.25",
@@ -39,9 +34,31 @@
         "noTime": "TRANSLATE ME.game.plot.noTime"
     },
     "soil": {
-        "water": "TRANSLATE ME.game.soil.water",
-        "compactness": "TRANSLATE ME.game.soil.compactness",
-        "fertility": "TRANSLATE ME.game.soil.fertility",
+        "name": "TRANSLATE ME.game.soil.name",
+        "moisture": {
+            "name": "TRANSLATE ME.game.soil.moisture.name",
+            "value": "TRANSLATE ME.game.soil.moisture.value {0:0.#}"
+        },
+        "density": {
+            "name": "TRANSLATE ME.game.soil.density.name",
+            "value": "TRANSLATE ME.game.soil.density.value {0:0.00}"
+        },
+        "nitrogen": {
+            "name": "TRANSLATE ME.game.soil.nitrogen.name",
+            "value": "TRANSLATE ME.game.soil.nitrogen.value {0:0.#}"
+        },
+        "words": {
+            "dry": "TRANSLATE ME.game.soil.words.dry",
+            "crumbly": "TRANSLATE ME.game.soil.words.crumbly",
+            "moist": "TRANSLATE ME.game.soil.words.moist",
+            "soaked": "TRANSLATE ME.game.soil.words.soaked",
+            "loose": "TRANSLATE ME.game.soil.words.loose",
+            "firm": "TRANSLATE ME.game.soil.words.firm",
+            "hard": "TRANSLATE ME.game.soil.words.hard",
+            "poor": "TRANSLATE ME.game.soil.words.poor",
+            "fair": "TRANSLATE ME.game.soil.words.fair",
+            "rich": "TRANSLATE ME.game.soil.words.rich"
+        },
         "feel": {
             "dry": "TRANSLATE ME.game.soil.feel.dry",
             "crumbly": "TRANSLATE ME.game.soil.feel.crumbly",
@@ -69,6 +86,37 @@
         "lettuce": "TRANSLATE ME.game.plant.lettuce",
         "onion": "TRANSLATE ME.game.plant.onion",
         "bean": "TRANSLATE ME.game.plant.bean"
+    },
+    "notepad": {
+        "close": "TRANSLATE ME.game.notepad.close",
+        "soil": {
+            "basics": "TRANSLATE ME.game.notepad.soil.basics",
+            "tips": "TRANSLATE ME.game.notepad.soil.tips",
+            "numbers": "TRANSLATE ME.game.notepad.soil.numbers {0:0.#} {1:0.#} {2:0.00} {3:0.00} {4:0.#}"
+        },
+        "radish": {
+            "basics": "TRANSLATE ME.game.notepad.radish.basics"
+        },
+        "lettuce": {
+            "basics": "TRANSLATE ME.game.notepad.lettuce.basics",
+            "tips": "TRANSLATE ME.game.notepad.lettuce.tips"
+        },
+        "lettuce_heat": "TRANSLATE ME.game.notepad.lettuce_heat",
+        "onion": {
+            "basics": "TRANSLATE ME.game.notepad.onion.basics",
+            "tips": "TRANSLATE ME.game.notepad.onion.tips"
+        },
+        "bean": {
+            "basics": "TRANSLATE ME.game.notepad.bean.basics",
+            "tips": "TRANSLATE ME.game.notepad.bean.tips"
+        },
+        "numbers": "TRANSLATE ME.game.notepad.numbers {0:0.#} {1:0.#} {2} {3} {4:0.#} {5:0.00} {6}",
+        "ripening": "TRANSLATE ME.game.notepad.ripening {0:0.#} {1:0.#}",
+        "studyMore": {
+            "one": "TRANSLATE ME.game.notepad.studyMore.one {0}",
+            "few": "TRANSLATE ME.game.notepad.studyMore.few {0}",
+            "many": "TRANSLATE ME.game.notepad.studyMore.many {0}"
+        }
     },
     "home": {
         "radio": "TRANSLATE ME.game.home.radio",
@@ -154,9 +202,5 @@
       "save": "TRANSLATE ME.game.34",
       "options": "TRANSLATE ME.game.35",
       "mainMenu": "TRANSLATE ME.game.36"
-    },
-    "placeholder":{
-        "text": "TRANSLATE ME.game.39",
-        "return":"TRANSLATE ME.game.40"
     }
 }

@@ -42,6 +42,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             ApplyLanguage();
         }
 
+        public void Bind(GameState state) => button_ToField.Visible = state.HasField;
+
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             RectangleF imageBounds = ImageFit.Cover(ClientSize, yardImage.Size);

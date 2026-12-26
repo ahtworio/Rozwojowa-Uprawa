@@ -7,10 +7,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     // Comes while the button is down, on every tile it touches. IsClick = the button went down and up on the same tile,
     // so the player really meant this one. A press can still turn into a careless drag.
-    public class TileEventArgs(Point tile, bool isClick) : EventArgs
+    // IsDrag = the mouse just came here from another tile with the button down.
+    public class TileEventArgs(Point tile, bool isClick, bool isDrag) : EventArgs
     {
         public Point Tile => tile;
         public bool IsClick => isClick;
+        public bool IsDrag => isDrag;
     }
 
     // Draws a plot from above and tells which tile is being worked on. It never changes the plot.
@@ -32,6 +34,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int TileSize { get; private set; } = ArtTile;
         public Point CursorTile => cursor;
+        private Size Tiles => PlotWork.SizeOf(plot.Kind);
         private int Border => TileSize / 2; // a frame around the tiles, so big plants at the edge aren't cut off
 
         public PlotView()
@@ -62,22 +65,22 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         public void FitInto(Rectangle area)
         {
             // + 1: the border adds half a tile on each side
-            int zoom = Math.Min(area.Width / ((PlotWork.Columns + 1) * ArtTile), area.Height / ((PlotWork.Rows + 1) * ArtTile));
+            int zoom = Math.Min(area.Width / ((Tiles.Width + 1) * ArtTile), area.Height / ((Tiles.Height + 1) * ArtTile));
             TileSize = Math.Max(1, zoom) * ArtTile;
-            int width = (PlotWork.Columns + 1) * TileSize;
-            int height = (PlotWork.Rows + 1) * TileSize;
+            int width = (Tiles.Width + 1) * TileSize;
+            int height = (Tiles.Height + 1) * TileSize;
             SetBounds(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
         }
 
         // ---------- input ----------
 
-        private void Work(bool isClick) => TileWorked?.Invoke(this, new TileEventArgs(cursor, isClick));
+        private void Work(bool isClick, bool isDrag = false) => TileWorked?.Invoke(this, new TileEventArgs(cursor, isClick, isDrag));
 
-        private void MoveCursorToMouse(MouseEventArgs e) => MoveCursor((e.X - Border) / TileSize, (e.Y - Border) / TileSize);
+        private Point TileUnder(MouseEventArgs e) => new((e.X - Border) / TileSize, (e.Y - Border) / TileSize);
 
         private void MoveCursor(int x, int y)
         {
-            var tile = new Point(Math.Clamp(x, 0, PlotWork.Columns - 1), Math.Clamp(y, 0, PlotWork.Rows - 1));
+            var tile = new Point(Math.Clamp(x, 0, Tiles.Width - 1), Math.Clamp(y, 0, Tiles.Height - 1));
             if (tile == cursor) return;
             cursor = tile;
             Invalidate();
@@ -89,7 +92,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
             Focus();
-            MoveCursorToMouse(e);
+            MoveCursor(TileUnder(e).X, TileUnder(e).Y);
             holdTimer.Start();
             pressedTile = cursor;
             Work(false);
@@ -98,11 +101,18 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var before = cursor;
-            MoveCursorToMouse(e);
-            if (!holdTimer.Enabled || cursor == before) return;
-            pressedTile = null;
-            Work(false); // a fast drag must not wait for the timer
+            // a fast mouse jumps over tiles, so walk through all of them on the way
+            var from = cursor;
+            var to = TileUnder(e);
+            int steps = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y));
+            for (int step = 1; step <= steps; step++)
+            {
+                var before = cursor;
+                MoveCursor(from.X + (to.X - from.X) * step / steps, from.Y + (to.Y - from.Y) * step / steps);
+                if (!holdTimer.Enabled || cursor == before) continue; // cursor == before: the mouse is past the edge
+                pressedTile = null;
+                Work(false, isDrag: true);
+            }
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -135,15 +145,15 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             base.OnPaint(e);
             var g = e.Graphics;
 
-            int width = PlotWork.Columns * TileSize;
-            int height = PlotWork.Rows * TileSize;
+            int width = Tiles.Width * TileSize;
+            int height = Tiles.Height * TileSize;
             g.Clear(Color.FromArgb(112, 84, 60));
             g.TranslateTransform(Border, Border); // from here on, (0, 0) is the corner of the first tile
             using (var soil = new SolidBrush(SoilColor(plot.Water))) g.FillRectangle(soil, 0, 0, width, height);
             using (var line = new Pen(Color.FromArgb(60, 0, 0, 0)))
             {
-                for (int x = 1; x < PlotWork.Columns; x++) g.DrawLine(line, x * TileSize, 0, x * TileSize, height);
-                for (int y = 1; y < PlotWork.Rows; y++) g.DrawLine(line, 0, y * TileSize, width, y * TileSize);
+                for (int x = 1; x < Tiles.Width; x++) g.DrawLine(line, x * TileSize, 0, x * TileSize, height);
+                for (int y = 1; y < Tiles.Height; y++) g.DrawLine(line, 0, y * TileSize, width, y * TileSize);
             }
 
             g.SmoothingMode = SmoothingMode.AntiAlias;

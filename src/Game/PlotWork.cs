@@ -1,4 +1,5 @@
 ﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+using System.Drawing;
 
 namespace Rozwojowa_Uprawa.src.Game
 {
@@ -10,9 +11,10 @@ namespace Rozwojowa_Uprawa.src.Game
     // What the player can do to a plot. Every job costs time on the clock. Knows nothing about the UI.
     public class PlotWork(GameClock clock, Plot plot, SaveData data)
     {
-        public const int Columns = 8;
-        public const int Rows = 6;
-        public const int TileCount = Columns * Rows;
+        // In tiles. The field is four beds big.
+        public static Size SizeOf(PlotKind kind) => kind == PlotKind.Field ? new Size(16, 12) : new Size(8, 6);
+        public static int TilesOf(PlotKind kind) => SizeOf(kind).Width * SizeOf(kind).Height;
+
         public const string FertilizerKey = "fertilizer";
         public const string StrongFertilizerKey = "fertilizer_strong";
 
@@ -20,12 +22,13 @@ namespace Rozwojowa_Uprawa.src.Game
         private const int StartMinutes = 30;       // once per job per day
         private const int SowMinutes = 2;          // per tile
         private const int HarvestMinutes = 4;      // per tile
-        private const int WaterMinutes = 6;        // per WaterStep
-        public const int WholePlotMinutes = 240;   // tilling and fertilizing
+        private const int WaterMinutes = 6;        // per WaterStep, for a bed
+        private const int TillMinutes = 240;       // for a bed
+        public const int FertilizeMinutes = 240;   // per bag, wherever it goes
 
         private const double WaterStep = 0.5;
-        private const double TilledCompactness = 20;     // placeholder
-        private const double FertilizerStrength = 40;    // placeholder
+        public const double TilledCompactness = 20;     // placeholder
+        public const double FertilizerStrength = 40;    // for a bed; placeholder
         private const double StrongFertilizerStrength = 80; // placeholder
         private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
         private const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
@@ -35,10 +38,12 @@ namespace Rozwojowa_Uprawa.src.Game
         // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable
         public static readonly string[] QualityGroups = ["A", "B", "C"];
 
+        private readonly int bedsBig = TilesOf(plot.Kind) / TilesOf(PlotKind.Bed); // 1 for the bed itself
         private readonly HashSet<Job> startedJobs = new(); // not saved: after a reload the start is simply paid again
         private int startedWeek;
 
         public Plot Plot => plot;
+        public int TimeToTill => plot.Kind == PlotKind.Field ? 2 * TillMinutes : TillMinutes; // bigger, but with a bigger tool; placeholder
 
         public static string SeedKey(string plant) => $"seed:{plant}";
         public static string ProduceKey(string plant, string qualityGroup) => $"{plant}:{qualityGroup}";
@@ -59,7 +64,8 @@ namespace Rozwojowa_Uprawa.src.Game
 
         public WorkResult Sow(string plant, int x, int y)
         {
-            bool inside = x >= 0 && x < Columns && y >= 0 && y < Rows;
+            var size = SizeOf(plot.Kind);
+            bool inside = x >= 0 && x < size.Width && y >= 0 && y < size.Height;
             if (!inside || CropAt(x, y) != null || CountOf(SeedKey(plant)) <= 0) return WorkResult.Nothing;
             if (!TryPay(Job.Sow, SowMinutes * Plants.All[plant].Tiles)) return WorkResult.NoTime;
 
@@ -71,7 +77,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public WorkResult Water()
         {
             if (plot.Water >= PlotSimulation.MaxWater) return WorkResult.Nothing;
-            if (!TryPay(Job.Water, WaterMinutes)) return WorkResult.NoTime;
+            if (!TryPay(Job.Water, WaterMinutes * bedsBig)) return WorkResult.NoTime;
 
             plot.Water = Math.Min(PlotSimulation.MaxWater, plot.Water + WaterStep);
             return WorkResult.Done;
@@ -80,7 +86,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public WorkResult Till()
         {
             if (plot.Compactness <= TilledCompactness) return WorkResult.Nothing;
-            if (!clock.TrySpend(TimeSpan.FromMinutes(WholePlotMinutes))) return WorkResult.NoTime;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToTill))) return WorkResult.NoTime;
 
             plot.Compactness = TilledCompactness;
             return WorkResult.Done;
@@ -89,11 +95,11 @@ namespace Rozwojowa_Uprawa.src.Game
         public WorkResult Fertilize(string key = FertilizerKey)
         {
             if (plot.Fertility >= 100 || CountOf(key) <= 0) return WorkResult.Nothing;
-            if (!clock.TrySpend(TimeSpan.FromMinutes(WholePlotMinutes))) return WorkResult.NoTime;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(FertilizeMinutes))) return WorkResult.NoTime;
 
             data.Inventory[key]--;
             double strength = key == StrongFertilizerKey ? StrongFertilizerStrength : FertilizerStrength;
-            plot.Fertility = Math.Min(100, plot.Fertility + strength);
+            plot.Fertility = Math.Min(100, plot.Fertility + strength / bedsBig);
             return WorkResult.Done;
         }
 
@@ -124,7 +130,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
             string key = ProduceKey(type.Vegetable, QualityGroupOf(quality));
             data.Inventory[key] = CountOf(key) + 1;
-            plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * type.Tiles / TileCount);
+            plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * type.Tiles / TilesOf(plot.Kind));
         }
 
         // Placeholder borders

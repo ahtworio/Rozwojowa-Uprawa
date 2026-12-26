@@ -17,7 +17,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private readonly Button button_Radio, button_Sleep;
         private readonly Button button_Tend = new() { Name = "button_Tend" };
         private readonly Button button_GoodNight = new() { Name = "button_GoodNight", BackColor = SystemColors.Control };
-        private readonly List<(PlantType Plant, Button Button)> studyButtons = new();
+        private readonly List<(string Topic, Button Button)> studyButtons = new();
         private readonly ForecastView forecastView = new();
 
         private enum View { Room, Radio, Plan }
@@ -35,13 +35,11 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_GoodNight.Click += (s, e) => SleepRequested?.Invoke(this, EventArgs.Empty);
 
             button_Tend.Click += (s, e) => Choose(RoutineKind.Tend);
-            foreach (var plant in Plants.All.Values)
+            foreach (string topic in GameState.Topics)
             {
-                // the tutorial's plant never comes back, and a variety is studied as the plant it comes from
-                if (plant.FirstCycle == 0 || plant.VarietyOf != null) continue;
-                var button = new Button { Name = $"button_Study_{plant.Id}" };
-                button.Click += (s, e) => Choose(RoutineKind.Study, plant.Id);
-                studyButtons.Add((plant, button));
+                var button = new Button { Name = $"button_Study_{topic}" };
+                button.Click += (s, e) => Choose(RoutineKind.Study, topic);
+                studyButtons.Add((topic, button));
             }
 
             Control[] choices = [button_Tend, .. studyButtons.Select(study => study.Button), button_GoodNight];
@@ -66,9 +64,9 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             int x = area.X + (area.Width - ChoiceWidth) / 2;
             int y = area.Y + 24;
             button_Tend.SetBounds(x, y, ChoiceWidth, ChoiceHeight);
-            foreach (var (plant, button) in studyButtons)
+            foreach (var (topic, button) in studyButtons)
             {
-                if (!plant.IsKnownIn(state?.Cycle ?? 0)) continue; // not shown, so it gets no place either
+                if (state == null || !state.CanStudy(topic)) continue; // not shown, so it gets no place either
                 y += ChoiceHeight + ChoiceGap;
                 button.SetBounds(x, y, ChoiceWidth, ChoiceHeight);
             }
@@ -85,10 +83,10 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             FocusItem(button_GoodNight);
         }
 
-        private void Choose(RoutineKind routine, string? plant = null)
+        private void Choose(RoutineKind routine, string? topic = null)
         {
             if (state == null) return;
-            state.ChooseRoutine(routine, plant);
+            state.ChooseRoutine(routine, topic);
             RefreshAll();
         }
 
@@ -114,10 +112,10 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_GoodNight.Visible = view == View.Plan;
             button_Tend.Visible = choosing;
             Mark(button_Tend, state.Routine == RoutineKind.Tend);
-            foreach (var (plant, button) in studyButtons)
+            foreach (var (topic, button) in studyButtons)
             {
-                button.Visible = choosing && plant.IsKnownIn(state.Cycle);
-                Mark(button, state.Routine == RoutineKind.Study && state.StudyPlant == plant.Id);
+                button.Visible = choosing && state.CanStudy(topic);
+                Mark(button, state.Routine == RoutineKind.Study && state.StudyPlant == topic);
             }
             Mark(button_Radio, view == View.Radio);
             Mark(button_Sleep, view == View.Plan);
@@ -135,7 +133,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_Sleep.Text = Loc.Get("home.sleep");
             button_GoodNight.Text = Loc.Get("home.goodNight");
             button_Tend.Text = Loc.Get("home.tend");
-            foreach (var (plant, button) in studyButtons) button.Text = Loc.Format("home.study", Loc.Get($"plant.{plant.Id}"));
+            foreach (var (topic, button) in studyButtons) button.Text = Loc.Format("home.study", NotepadText.NameOf(topic));
             RefreshAll();
         }
     }

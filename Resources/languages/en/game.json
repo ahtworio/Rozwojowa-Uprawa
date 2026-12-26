@@ -14,12 +14,7 @@
     "hour": "Time: {0}"
   },
   "location": {
-      "back": "Back",
-      "field": "Field",
-      "bed": "Garden Bed",
-      "market": "Market",
-      "home": "Home",
-      "yard": "Yard"
+      "back": "Back"
   },
   "yard": {
       "toField": "To the Field",
@@ -39,9 +34,31 @@
       "noTime": "Not enough time left today."
   },
   "soil": {
-      "water": "Water",
-      "compactness": "Packed",
-      "fertility": "Fertility",
+      "name": "Soil",
+      "moisture": {
+          "name": "Moisture",
+          "value": "{0:0.#}%"
+      },
+      "density": {
+          "name": "Density",
+          "value": "{0:0.00} g/cm³"
+      },
+      "nitrogen": {
+          "name": "Nitrogen",
+          "value": "{0:0.#} g/m²"
+      },
+      "words": {
+          "dry": "dry",
+          "crumbly": "a little damp",
+          "moist": "moist",
+          "soaked": "soaked",
+          "loose": "loose",
+          "firm": "firm",
+          "hard": "hard, roots struggle",
+          "poor": "poor soil",
+          "fair": "enough for modest plants",
+          "rich": "rich soil"
+      },
       "feel": {
           "dry": "Dry dust runs through your fingers.",
           "crumbly": "It crumbles, only a little damp.",
@@ -70,12 +87,42 @@
       "onion": "Onion",
       "bean": "Bean"
   },
+  "notepad": {
+      "close": "Close",
+      "soil": {
+          "basics": "Dark soil is moist, pale soil is dry, and bluish soil holds too much water. Every harvest takes nitrogen out of it. Fertilizer brings it back, and so does rest, slowly.\n\nThe better you know the soil, the more you see when you inspect it.",
+          "tips": "Tilled soil packs down again within about five weeks, and wet soil packs down the most. In packed soil the roots grow slowly and water drains away slowly.",
+          "numbers": "Plants wilt at {0:0.#}% moisture\nThe soil can't hold more than {1:0.#}%\nPacked harder than {2:0.00} g/cm³, it slows the roots\nFreshly tilled: {3:0.00} g/cm³\nA bag of fertilizer gives the bed {4:0.#} g/m² of nitrogen"
+      },
+      "radish": {
+          "basics": "It grows fast and likes cool weather and moist soil. It is small, so there is room for one on every tile."
+      },
+      "lettuce": {
+          "basics": "It likes cool weather and moist soil. It grows big: leave a free tile on every side, or the plants crowd each other.",
+          "tips": "It eats a lot, so keep the soil rich. Best sown in weeks 3 to 7: before that the cold slows it down, later the heat does."
+      },
+      "lettuce_heat": "Summer lettuce grows slower, but it doesn't mind the heat. Best sown in weeks 4 to 12.",
+      "onion": {
+          "basics": "It likes mild weather and moist soil. It is small, so there is room for one on every tile, but it takes most of the season to grow.",
+          "tips": "Best sown in weeks 2 to 4, or it won't be ready in time. When it is almost ripe it wants dry soil, so stop watering it."
+      },
+      "bean": {
+          "basics": "It loves warmth and copes with drier soil than the others. There is room for one on every tile.",
+          "tips": "It doesn't need rich soil. Best sown in weeks 6 to 11: in spring it is far too cold for it."
+      },
+      "numbers": "Moisture: {0:0.#} to {1:0.#}%\nTemperature: {2} to {3} °C\nNitrogen: {4:0.#} g/m² or more\nSoil density: {5:0.00} g/cm³ or less\nRipe after {6} good weeks",
+      "ripening": "Moisture when almost ripe: {0:0.#} to {1:0.#}%",
+      "studyMore": {
+          "one": "Study it for {0} more week to learn more.",
+          "many": "Study it for {0} more weeks to learn more."
+      }
+  },
   "home": {
       "radio": "Radio",
       "sleep": "Go to sleep",
       "goodNight": "Good night",
       "room": "The radio tells the weather, the bed ends the day.",
-      "tend": "Tend the plants",
+      "tend": "Tend the garden bed",
       "study": "Study: {0}",
       "today": "Today",
       "question": "What will you do for the rest of the week?",
@@ -107,7 +154,7 @@
       },
       "finished": {
           "title": "Season {0} is over",
-          "message": "Your grade: {0:0.0}\n\nA new season starts now, with a new plant to grow."
+          "message": "Your grade: {0:0.0}\n\nA new season starts now, with a new plant to grow. And the field is yours now too: four times as big as the bed, and hard after years of rest. Nobody looks after it while you are at home."
       }
   },
   "ending": {
@@ -154,9 +201,5 @@
     "save": "Save",
     "options": "Options",
     "mainMenu": "Main Menu"
-  },
-  "placeholder":{
-      "text": "Implement This!",
-      "return":"Return"
   }
 }

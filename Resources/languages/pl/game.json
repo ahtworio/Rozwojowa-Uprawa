@@ -14,12 +14,7 @@
     "hour": "Godzina: {0}"
   },
   "location": {
-      "back": "Wróć",
-      "field": "Pole",
-      "bed": "Grządka",
-      "market": "Targ",
-      "home": "Dom",
-      "yard": "Podwórze"
+      "back": "Wróć"
   },
   "yard": {
       "toField": "Na Pole",
@@ -39,9 +34,31 @@
       "noTime": "Dziś nie starczy już czasu."
   },
   "soil": {
-      "water": "Woda",
-      "compactness": "Zbicie",
-      "fertility": "Żyzność",
+      "name": "Ziemia",
+      "moisture": {
+          "name": "Wilgotność",
+          "value": "{0:0.#}%"
+      },
+      "density": {
+          "name": "Gęstość",
+          "value": "{0:0.00} g/cm³"
+      },
+      "nitrogen": {
+          "name": "Azot",
+          "value": "{0:0.#} g/m²"
+      },
+      "words": {
+          "dry": "sucha",
+          "crumbly": "lekko wilgotna",
+          "moist": "wilgotna",
+          "soaked": "przemoczona",
+          "loose": "luźna",
+          "firm": "zwarta",
+          "hard": "twarda, korzeniom jest ciężko",
+          "poor": "uboga ziemia",
+          "fair": "wystarczy skromnym roślinom",
+          "rich": "żyzna ziemia"
+      },
       "feel": {
           "dry": "Suchy pył przesypuje się przez palce.",
           "crumbly": "Kruszy się, jest ledwie wilgotna.",
@@ -70,12 +87,43 @@
       "onion": "Cebula",
       "bean": "Fasola"
   },
+  "notepad": {
+      "close": "Zamknij",
+      "soil": {
+          "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
+          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
+          "numbers": "Rośliny więdną przy wilgotności {0:0.#}%\nZiemia nie utrzyma więcej niż {1:0.#}%\nGęstsza niż {2:0.00} g/cm³ spowalnia korzenie\nŚwieżo spulchniona: {3:0.00} g/cm³\nWorek nawozu daje grządce {4:0.#} g/m² azotu"
+      },
+      "radish": {
+          "basics": "Rośnie szybko, lubi chłód i wilgotną ziemię. Jest mała, więc zmieści się na każdej kratce."
+      },
+      "lettuce": {
+          "basics": "Lubi chłód i wilgotną ziemię. Rośnie duża: zostaw wolną kratkę z każdej strony, inaczej rośliny będą się tłoczyć.",
+          "tips": "Dużo je, więc dbaj o żyzną ziemię. Najlepiej siać od 3. do 7. tygodnia: wcześniej spowalnia ją zimno, później upał."
+      },
+      "lettuce_heat": "Sałata letnia rośnie wolniej, ale upał jej nie przeszkadza. Najlepiej siać od 4. do 12. tygodnia.",
+      "onion": {
+          "basics": "Lubi łagodną pogodę i wilgotną ziemię. Jest mała, więc zmieści się na każdej kratce, ale rośnie przez większość sezonu.",
+          "tips": "Najlepiej sadzić od 2. do 4. tygodnia, inaczej nie zdąży dojrzeć. Gdy jest prawie dojrzała, woli suchą ziemię, więc przestań ją podlewać."
+      },
+      "bean": {
+          "basics": "Kocha ciepło i lepiej od innych znosi suchszą ziemię. Zmieści się na każdej kratce.",
+          "tips": "Nie potrzebuje żyznej ziemi. Najlepiej siać od 6. do 11. tygodnia: wiosną jest dla niej o wiele za zimno."
+      },
+      "numbers": "Wilgotność: od {0:0.#} do {1:0.#}%\nTemperatura: od {2} do {3} °C\nAzot: co najmniej {4:0.#} g/m²\nGęstość ziemi: najwyżej {5:0.00} g/cm³\nDojrzewa po {6} dobrych tygodniach",
+      "ripening": "Wilgotność pod koniec wzrostu: od {0:0.#} do {1:0.#}%",
+      "studyMore": {
+          "one": "Ucz się o niej jeszcze {0} tydzień, aby dowiedzieć się więcej.",
+          "few": "Ucz się o niej jeszcze {0} tygodnie, aby dowiedzieć się więcej.",
+          "many": "Ucz się o niej jeszcze {0} tygodni, aby dowiedzieć się więcej."
+      }
+  },
   "home": {
       "radio": "Radio",
       "sleep": "Idź spać",
       "goodNight": "Dobranoc",
       "room": "Radio zapowie pogodę, a sen zakończy dzień.",
-      "tend": "Doglądaj roślin",
+      "tend": "Doglądaj grządki",
       "study": "Ucz się: {0}",
       "today": "Dziś",
       "question": "Co będziesz robić przez resztę tygodnia?",
@@ -107,7 +155,7 @@
       },
       "finished": {
           "title": "Koniec sezonu {0}",
-          "message": "Twoja ocena: {0:0.0}\n\nZaczyna się nowy sezon, a z nim nowa roślina do uprawy."
+          "message": "Twoja ocena: {0:0.0}\n\nZaczyna się nowy sezon, a z nim nowa roślina do uprawy. Od teraz masz też pole: cztery razy większe od grządki i twarde po latach odpoczynku. Nikt go nie dogląda, gdy jesteś w domu."
       }
   },
   "ending": {
@@ -154,9 +202,5 @@
     "save": "Zapisz Grę",
     "options": "Opcje",
     "mainMenu": "Menu Główne"
-  },
-  "placeholder":{
-    "text": "Zaimplementuj To!",
-    "return":"Powrót"
   }
 }

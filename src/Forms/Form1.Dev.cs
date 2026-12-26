@@ -1,4 +1,4 @@
-#if DEBUG
+﻿#if DEBUG
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 using Rozwojowa_Uprawa.src.Game;
 using Rozwojowa_Uprawa.src.Panels;
@@ -37,6 +37,7 @@ namespace Rozwojowa_Uprawa
                 gameState.GiveTestProduce();
                 RefreshAfterCheat();
             });
+            devPanel.AddButton("Study everything for a week", () => gameState.StudyEverything());
             devPanel.AddButton("Give seeds and fertilizer", () =>
             {
                 gameState.GiveTestSupplies();
@@ -53,7 +54,8 @@ namespace Rozwojowa_Uprawa
         private void RefreshAfterCheat()
         {
             UpdateHudClock();
-            if (plotPanel.Visible) ShowScreen(GameLocation.Bed);
+            if (bedPanel.Visible) ShowScreen(GameLocation.Bed);
+            if (fieldPanel.Visible) ShowScreen(GameLocation.Field);
             if (homePanel.Visible) ShowScreen(GameLocation.Home);
             if (marketPanel.Visible) ShowScreen(GameLocation.Market);
             devPanel.BringToFront();

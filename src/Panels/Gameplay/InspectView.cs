@@ -1,19 +1,21 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 using Rozwojowa_Uprawa.src.Game;
-using System.Globalization;
 
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
     // What the player learns by looking closely: how the plant under the cursor is doing (or how bare soil feels),
-    // and three bars with exact numbers for the soil.
+    // and the state of the soil: in words at first, as bars once the player studied the soil a little, in the end with exact numbers.
     // The water bar is painted in the colors of the bed itself, so the eye learns which color means how much water.
     public class InspectView : Control
     {
         private const double ComfortableWater = 5.6; // most plants are happy from here up to FieldCapacity
+        private const double FirmSoil = 60;    // packed harder than this is hard
+        private const double PoorFertility = 30;
+        private const double RichFertility = 60; // enough for the hungriest plant
         private const int LineHeight = 22;
-        private const int NameWidth = 84;
-        private const int NumberWidth = 40;
+        private const int NameWidth = 90;
+        private const int NumberWidth = 84;
         public const int NeededHeight = 4 * LineHeight;
 
         private static readonly Color LooseSoil = Color.FromArgb(200, 170, 130);
@@ -24,6 +26,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private Plot plot = new();
         private PlantedCrop? crop; // null = bare soil
         private double temperature;
+        private int weeksStudied;
 
         public InspectView()
         {
@@ -32,11 +35,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             Font = new Font("Segoe UI", 10F);
         }
 
-        public void ShowTile(Plot plot, PlantedCrop? crop, double temperature)
+        public void ShowTile(Plot plot, PlantedCrop? crop, double temperature, int weeksStudied)
         {
             this.plot = plot;
             this.crop = crop;
             this.temperature = temperature;
+            this.weeksStudied = weeksStudied;
             Invalidate();
         }
 
@@ -47,9 +51,17 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
             string closeUp = crop == null ? Loc.Get($"soil.feel.{Feel(plot.Water)}") : Describe(crop);
             DrawText(g, closeUp, new Rectangle(0, 0, Width, LineHeight), TextFormatFlags.HorizontalCenter);
-            DrawBar(g, 1, "water", plot.Water, "F1", PlotSimulation.MaxWater, PlotView.SoilColor);
-            DrawBar(g, 2, "compactness", plot.Compactness, "F0", 100, value => PlotView.Mix(LooseSoil, PackedSoil, value / 100));
-            DrawBar(g, 3, "fertility", plot.Fertility, "F0", 100, value => PlotView.Mix(PoorSoil, RichSoil, value / 100));
+
+            if (weeksStudied < GameState.TipsAfter)
+            {
+                DrawWord(g, 1, "moisture", Feel(plot.Water));
+                DrawWord(g, 2, "density", Hardness(plot.Compactness));
+                DrawWord(g, 3, "nitrogen", Richness(plot.Fertility));
+                return;
+            }
+            DrawBar(g, 1, "moisture", plot.Water, PlotSimulation.MaxWater, SoilUnits.Moisture, PlotView.SoilColor);
+            DrawBar(g, 2, "density", plot.Compactness, 100, SoilUnits.Density, value => PlotView.Mix(LooseSoil, PackedSoil, value / 100));
+            DrawBar(g, 3, "nitrogen", plot.Fertility, 100, SoilUnits.Nitrogen, value => PlotView.Mix(PoorSoil, RichSoil, value / 100));
         }
 
         private string Describe(PlantedCrop crop)
@@ -67,12 +79,40 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             return "soaked";
         }
 
-        private void DrawBar(Graphics g, int line, string key, double value, string format, double max, Func<double, Color> colorOf)
+        private static string Hardness(double compactness)
+        {
+            if (compactness <= PlotSimulation.LooseEnough) return "loose";
+            if (compactness <= FirmSoil) return "firm";
+            return "hard";
+        }
+
+        private static string Richness(double fertility)
+        {
+            if (fertility < PoorFertility) return "poor";
+            if (fertility < RichFertility) return "fair";
+            return "rich";
+        }
+
+        private void DrawWord(Graphics g, int line, string key, string word)
+        {
+            DrawName(g, line, key);
+            DrawText(g, Loc.Get($"soil.words.{word}"), new Rectangle(NameWidth, line * LineHeight, Width - NameWidth, LineHeight), TextFormatFlags.Left);
+        }
+
+        private void DrawName(Graphics g, int line, string key)
+        {
+            DrawText(g, Loc.Get($"soil.{key}.name"), new Rectangle(6, line * LineHeight, NameWidth, LineHeight), TextFormatFlags.Left);
+        }
+
+        private void DrawBar(Graphics g, int line, string key, double value, double max, Func<double, double> toRealUnit, Func<double, Color> colorOf)
         {
             int y = line * LineHeight;
             var bar = new Rectangle(NameWidth, y + 3, Width - NameWidth - NumberWidth, LineHeight - 6);
-            DrawText(g, Loc.Get($"soil.{key}"), new Rectangle(6, y, NameWidth, LineHeight), TextFormatFlags.Left);
-            DrawText(g, value.ToString(format, CultureInfo.GetCultureInfo(Loc.Code)), new Rectangle(bar.Right, y, NumberWidth, LineHeight), TextFormatFlags.HorizontalCenter);
+            DrawName(g, line, key);
+            if (weeksStudied >= GameState.NumbersAfter)
+            {
+                DrawText(g, Loc.Format($"soil.{key}.value", toRealUnit(value)), new Rectangle(bar.Right, y, NumberWidth, LineHeight), TextFormatFlags.HorizontalCenter);
+            }
 
             for (int x = 0; x < bar.Width; x++)
             {

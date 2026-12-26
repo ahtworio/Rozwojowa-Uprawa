@@ -12,6 +12,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public const double DroughtLevel = 3;
         public const double FieldCapacity = 8;
         public const double MaxWater = 10;
+        public const double LooseEnough = 45; // soil packed harder than this slows the roots down
 
         private const double EvaporationPerDegree = 0.03; // 0.18 mm per °C, fitted to Polish monthly averages
         private const double DrainBase = 1;               // a guess, tune by testing
@@ -84,7 +85,7 @@ namespace Rozwojowa_Uprawa.src.Game
                 (temperature < type.Temperature.Min ? Problem.Cold : Problem.Hot, type.Temperature.Factor(temperature)),
                 (Problem.Hungry, Math.Clamp(plot.Fertility / type.Fertility, 0, 1)),
                 (Problem.Crowded, CrowdingFactor(plot, crop, type)),
-                (Problem.Packed, Math.Clamp(1 - 0.5 * (plot.Compactness - 45) / 35, 0.5, 1)) // full up to 45, half at 80
+                (Problem.Packed, Math.Clamp(1 - 0.5 * (plot.Compactness - LooseEnough) / 35, 0.5, 1)) // half at 80, the most soil can settle to
             ];
             var worst = factors.MinBy(factor => factor.Factor);
             return worst.Factor < 1 ? worst : (Problem.None, 1);

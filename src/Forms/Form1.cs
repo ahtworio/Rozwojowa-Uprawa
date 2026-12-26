@@ -1,4 +1,4 @@
-using Rozwojowa_Uprawa.src.Framework;
+﻿using Rozwojowa_Uprawa.src.Framework;
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 using Rozwojowa_Uprawa.src.Game;
 using Rozwojowa_Uprawa.src.Panels;
@@ -18,16 +18,17 @@ namespace Rozwojowa_Uprawa
         private readonly GameSlotsPanel slotsPanel = new();
         private readonly HudPanel hudPanel = new();
         private readonly YardPanel yardPanel = new();
-        private readonly LocationPanel locationPanel = new();
-        private readonly PlotPanel plotPanel = new();
+        private readonly PlotPanel bedPanel = new();
+        private readonly PlotPanel fieldPanel = new();
         private readonly HomePanel homePanel = new();
         private readonly MarketPanel marketPanel = new();
         private readonly MessagePanel messagePanel = new();
+        private readonly NotepadPanel notepadPanel = new();
         private readonly PausePanel pausePanel = new();
         private readonly GameState gameState = new();
 
         private const int AutosavesKept = 3;
-        private NavigablePanel[] GameScreens => [yardPanel, locationPanel, plotPanel, homePanel, marketPanel];
+        private NavigablePanel[] GameScreens => [yardPanel, bedPanel, fieldPanel, homePanel, marketPanel];
 
         public Form1(WindowSettings settings)
         {
@@ -77,6 +78,11 @@ namespace Rozwojowa_Uprawa
             messagePanel.CloseRequested += (s, e) => messagePanel.Dismiss();
             Controls.Add(messagePanel);
 
+            notepadPanel.Dock = DockStyle.Fill;
+            notepadPanel.Visible = false;
+            notepadPanel.CloseRequested += (s, e) => notepadPanel.Dismiss();
+            Controls.Add(notepadPanel);
+
             //game screens
             yardPanel.Visible = false;
             yardPanel.TravelRequested += (s, place) => ShowScreen(place);
@@ -84,13 +90,7 @@ namespace Rozwojowa_Uprawa
             yardPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
             Controls.Add(yardPanel);
 
-            locationPanel.Visible = false;
-            locationPanel.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
-            locationPanel.CloseRequested += (s, e) => pausePanel.Open(this);
-            locationPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
-            Controls.Add(locationPanel);
-
-            foreach (var screen in new GameplayPanel[] { plotPanel, homePanel, marketPanel })
+            foreach (var screen in new GameplayPanel[] { bedPanel, fieldPanel, homePanel, marketPanel })
             {
                 screen.Visible = false;
                 screen.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
@@ -104,7 +104,7 @@ namespace Rozwojowa_Uprawa
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
-            hudPanel.NotepadClicked += (s, e) => Notify("", Loc.Get("placeholder.text")); //set this to correct location once the feature is done
+            hudPanel.NotepadClicked += (s, e) => OpenNotepad();
             yardPanel.ChestClicked += (s, e) => Notify(Loc.Get("yard.chest"), ChestText.Describe(gameState.BedWork));
             hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
@@ -255,11 +255,17 @@ namespace Rozwojowa_Uprawa
             }
         }
 
+        private void OpenNotepad()
+        {
+            notepadPanel.Bind(gameState);
+            notepadPanel.Open(this);
+        }
+
         // ---------- the end of a day ----------
 
         private void AskToSleep()
         {
-            if (gameState.IsLastDay && gameState.BedWork.Plot.Crops.Count > 0)
+            if (gameState.IsLastDay && gameState.IsAnythingGrowing)
             {
                 Confirm(Loc.Get("sleep.leftovers.title"), Loc.Get("sleep.leftovers.message"), GoToSleep);
                 return;
@@ -318,11 +324,16 @@ namespace Rozwojowa_Uprawa
             switch (place)
             {
                 case GameLocation.Yard:
+                    yardPanel.Bind(gameState);
                     screen = yardPanel;
                     break;
                 case GameLocation.Bed:
-                    plotPanel.Bind(gameState.BedWork, gameState.Cycle, gameState.CurrentWeather.Temperature);
-                    screen = plotPanel;
+                    bedPanel.Bind(gameState, gameState.BedWork);
+                    screen = bedPanel;
+                    break;
+                case GameLocation.Field:
+                    fieldPanel.Bind(gameState, gameState.FieldWork);
+                    screen = fieldPanel;
                     break;
                 case GameLocation.Home:
                     homePanel.Bind(gameState);
@@ -333,9 +344,7 @@ namespace Rozwojowa_Uprawa
                     screen = marketPanel;
                     break;
                 default:
-                    locationPanel.Bind(place);
-                    screen = locationPanel;
-                    break;
+                    throw new ArgumentOutOfRangeException(nameof(place), place, null);
             }
             HideGameScreens(keep: screen);
             PlaceScreen(screen);

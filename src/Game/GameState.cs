@@ -8,7 +8,7 @@ namespace Rozwojowa_Uprawa.src.Game
     public class GameState
     {
         public const int LastCycle = 2; // 0 = the tutorial, 1 and 2 are graded
-        private const double TendWater = 5; // tending never lets a plot get drier than this; placeholder
+        private const double TendWater = 5; // tending never lets the bed get drier than this; placeholder
 
         // Given at the start of a cycle, on top of whatever is left. The tutorial fills the whole bed, later packs only half of it.
         private static readonly (string Key, int Count)[][] StarterPacks =
@@ -22,11 +22,14 @@ namespace Rozwojowa_Uprawa.src.Game
         public int Slot { get; private set; }
         private SaveData data = new();
         public PlotWork BedWork { get; private set; } = null!; // set by TryLoad, and no game screen opens before a load
+        public PlotWork FieldWork { get; private set; } = null!; // same
         public Market Market { get; private set; } = null!;  // same
         public WeatherWeek CurrentWeather => data.Weather[Math.Min(Clock.Week, GameClock.CycleLength) - 1]; // weeks count from 1, lists from 0
 
         public int Cycle => data.Cycle;
         public bool IsTutorial => data.Cycle == 0;
+        public bool HasField => data.Cycle >= 2; // before that it just lies there, resting and getting hard
+        public bool IsAnythingGrowing => data.Plots.Any(plot => plot.Crops.Count > 0);
         public bool IsGameOver => data.Cycle > LastCycle;
         // Sleeping now ends the cycle. The tutorial is over once its radishes are sown and out of the ground again.
         public bool IsLastDay => Clock.Week >= GameClock.CycleLength
@@ -35,6 +38,17 @@ namespace Rozwojowa_Uprawa.src.Game
         // What happens on the six automatic days. Stays the same until the player picks something else.
         public RoutineKind? Routine => data.Routine;
         public string? StudyPlant => data.StudyPlant;
+
+        // What has a page in the notepad: the soil, and every plant except for varieties, which share a page with the plant they come from
+        public const string SoilTopic = "soil";
+        public static readonly string[] Topics = [SoilTopic, .. Plants.All.Values.Where(plant => plant.VarietyOf == null).Select(plant => plant.Id)];
+        public bool IsKnown(string topic) => topic == SoilTopic || Plants.All[topic].IsKnownIn(data.Cycle);
+        public bool CanStudy(string topic) => !IsTutorial && IsKnown(topic);
+
+        // Weeks of study a page of the notepad needs: words come first, exact numbers last. Placeholders, tune by play-testing.
+        public const int TipsAfter = 1;
+        public const int NumbersAfter = 4;
+        public int WeeksStudied(string topic) => data.Knowledge.GetValueOrDefault(topic);
 
         public static SaveData NewGame()
         {
@@ -78,17 +92,24 @@ namespace Rozwojowa_Uprawa.src.Game
 
             data.Plots.RemoveAll(plot => plot == null); // [null] in a hand-edited save gets past the deserializer
             foreach (var plot in data.Plots) plot.Crops.RemoveAll(crop => crop == null);
-            var bed = data.Plots.Find(plot => plot.Kind == PlotKind.Bed);
-            if (bed == null) // a new game
-            {
-                bed = new Plot();
-                data.Plots.Add(bed);
-            }
-            BedWork = new PlotWork(Clock, bed, data);
+            BedWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Bed), data);
+            FieldWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Field), data);
             Market = new Market(Clock, data);
             // nothing chosen yet, or a broken choice in a hand-edited save
             if (data.Routine != RoutineKind.Study || data.StudyPlant == null) data.Routine = RoutineKind.Tend;
             return true;
+        }
+
+        private Plot FindOrAddPlot(PlotKind kind)
+        {
+            var plot = data.Plots.Find(plot => plot.Kind == kind);
+            if (plot == null) // a new game, or a save from before there was a field
+            {
+                plot = new Plot { Kind = kind };
+                if (kind == PlotKind.Field) plot.Compactness = 70; // nobody tilled it for years; placeholder
+                data.Plots.Add(plot);
+            }
+            return plot;
         }
 
         public void ChooseRoutine(RoutineKind routine, string? studyPlant = null)
@@ -114,7 +135,7 @@ namespace Rozwojowa_Uprawa.src.Game
         // Call at the start of a day. A player with nothing growing and no way to get seeds finds a pack on the doorstep.
         public bool TryRescue()
         {
-            if (IsTutorial || BedWork.Plot.Crops.Count > 0 || !Market.CantGetSeeds()) return false;
+            if (IsTutorial || IsAnythingGrowing || !Market.CantGetSeeds()) return false;
             var pack = Market.OffersOf(Market.SeedStall)[0];
             data.Inventory[pack.Key] = data.Inventory.GetValueOrDefault(pack.Key) + pack.Count;
             return true;
@@ -127,7 +148,8 @@ namespace Rozwojowa_Uprawa.src.Game
                 foreach (Plot plot in data.Plots)
                 {
                     // the first day was the played one, the routine starts after it
-                    if (day > 0 && data.Routine == RoutineKind.Tend) plot.Water = Math.Max(plot.Water, TendWater);
+                    // and one person can only tend the bed, the field is on its own
+                    if (day > 0 && data.Routine == RoutineKind.Tend && plot.Kind == PlotKind.Bed) plot.Water = Math.Max(plot.Water, TendWater);
                     PlotSimulation.SimulateDay(plot, CurrentWeather.RainByDay[day], CurrentWeather.Temperature);
                 }
             }
@@ -140,6 +162,7 @@ namespace Rozwojowa_Uprawa.src.Game
         private CycleResult EndCycle()
         {
             BedWork.CollectLeftovers();
+            FieldWork.CollectLeftovers();
             var result = new CycleResult(data.Cycle, Grades.ForCycle(data, data.Cycle, Math.Min(Clock.Week, GameClock.CycleLength)));
 
             data.Cycle++;
@@ -157,7 +180,7 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             foreach (var plant in Plants.All.Values)
             {
-                if (plant.IsKnownIn(data.Cycle)) data.Inventory[PlotWork.SeedKey(plant.Id)] = PlotWork.TileCount;
+                if (plant.IsKnownIn(data.Cycle)) data.Inventory[PlotWork.SeedKey(plant.Id)] = PlotWork.TilesOf(HasField ? PlotKind.Field : PlotKind.Bed);
             }
             data.Inventory[PlotWork.FertilizerKey] = 3;
         }
@@ -170,6 +193,12 @@ namespace Rozwojowa_Uprawa.src.Game
                 if (plant.VarietyOf != null) continue;
                 foreach (string group in PlotWork.QualityGroups) data.Inventory[PlotWork.ProduceKey(plant.Id, group)] = 10;
             }
+        }
+
+        // Dev panel only
+        public void StudyEverything()
+        {
+            foreach (string topic in Topics) data.Knowledge[topic] = WeeksStudied(topic) + 1;
         }
 
         public SaveData ToSaveData()

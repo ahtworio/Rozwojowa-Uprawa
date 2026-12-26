@@ -33,7 +33,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_Fertilize = AddMenuButton("button_Fertilize", () => { if (work != null) Report(work.Fertilize()); });
 
             button_StrongFertilizer = AddMenuButton("button_StrongFertilizer", () => { if (work != null) Report(work.Fertilize(PlotWork.StrongFertilizerKey)); });
-            button_Inspect = AddMenuButton("button_Inspect", () => Inspect(!inspecting));
+            button_Inspect = AddMenuButton("button_Inspect", LookCloser);
 
             view.TileWorked += View_TileWorked;
             view.CursorMoved += (s, e) => ShowInspected();
@@ -76,7 +76,24 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             Mark(button_Inspect, on);
         }
 
+        private void LookCloser()
+        {
+            Inspect(!inspecting);
+            state?.Tutorial.Saw(TutorialStep.Inspect);
+            RaisePlayerActed();
+        }
+
         // ---------- working ----------
+
+        private static TutorialStep StepOf(Job job)
+        {
+            switch (job)
+            {
+                case Job.Sow: return TutorialStep.Sow;
+                case Job.Water: return TutorialStep.Water;
+                default: return TutorialStep.Harvest;
+            }
+        }
 
         private void TakeTool(Job job, string plant = "")
         {
@@ -88,7 +105,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         private void View_TileWorked(object? sender, TileEventArgs e)
         {
-            if (work == null) return;
+            if (state == null || work == null) return;
+            if (state.Tutorial.LockOf(StepOf(tool)) != ButtonLock.Open) return;
 
             switch (tool)
             {
@@ -112,32 +130,42 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         {
             if (result == WorkResult.Nothing) return;
             SetStatus(result == WorkResult.NoTime ? Loc.Get("plot.noTime") : "");
-            if (result == WorkResult.Done) RaiseTimeSpent();
+            if (result == WorkResult.Done) RaisePlayerActed();
             RefreshAll();
         }
 
         // ---------- showing ----------
 
-        private void RefreshAll()
+        public override void RefreshAll()
         {
             if (state == null || work == null) return;
+
+            var tutorial = state.Tutorial;
+            bool inHand = tutorial.LockOf(StepOf(tool)) == ButtonLock.Open; // a tool from an earlier step is put away
+            LockBack(tutorial.LockOfBack(GameLocation.Bed));
+            LockMenuButton(button_Water, tutorial.LockOf(TutorialStep.Water));
+            LockMenuButton(button_Harvest, tutorial.LockOf(TutorialStep.Harvest));
+            LockMenuButton(button_Till, tutorial.LockOf(TutorialStep.Till));
+            LockMenuButton(button_Fertilize, tutorial.LockOf(TutorialStep.Fertilize));
+            LockMenuButton(button_Inspect, tutorial.LockOf(TutorialStep.Inspect));
 
             foreach (var (plant, button) in seedButtons)
             {
                 int seeds = work.CountOf(PlotWork.SeedKey(plant.Id));
-                button.Enabled = seeds > 0;
+                LockMenuButton(button, tutorial.LockOf(TutorialStep.Sow));
+                if (seeds == 0) button.Enabled = false;
                 button.Text = Loc.Format("plot.sow", Loc.Get($"plant.{plant.Id}"), seeds);
-                Mark(button, tool == Job.Sow && seedInHand == plant.Id);
+                Mark(button, inHand && tool == Job.Sow && seedInHand == plant.Id);
             }
             button_Till.Text = Loc.Format("plot.till", work.TimeToTill / 60);
             int fertilizer = work.CountOf(PlotWork.FertilizerKey);
-            button_Fertilize.Enabled = fertilizer > 0;
+            if (fertilizer == 0) button_Fertilize.Enabled = false;
             button_Fertilize.Text = Loc.Format("plot.fertilize", PlotWork.FertilizeMinutes / 60, fertilizer);
             int strong = work.CountOf(PlotWork.StrongFertilizerKey);
             button_StrongFertilizer.Enabled = strong > 0;
             button_StrongFertilizer.Text = Loc.Format("plot.fertilizeStrong", PlotWork.FertilizeMinutes / 60, strong);
-            Mark(button_Water, tool == Job.Water);
-            Mark(button_Harvest, tool == Job.Harvest);
+            Mark(button_Water, inHand && tool == Job.Water);
+            Mark(button_Harvest, inHand && tool == Job.Harvest);
 
             view.ShowPlot(work.Plot, state.CurrentWeather.Temperature);
             ShowInspected();

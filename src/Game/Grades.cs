@@ -17,7 +17,7 @@ namespace Rozwojowa_Uprawa.src.Game
             double filled = 0;
             foreach (var record in data.HarvestLog)
             {
-                if (record == null || record.Cycle != cycle) continue; // null = a hand-edited save
+                if (record.Cycle != cycle) continue;
                 if (!Plants.All.TryGetValue(record.Plant, out var type)) continue;
                 filled += record.Count * type.Tiles * type.GrowthWeeks * record.Quality / 10;
             }

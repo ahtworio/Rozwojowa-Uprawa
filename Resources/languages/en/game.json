@@ -147,10 +147,37 @@
           "message": "This is the last day. Whatever is still growing will be collected overnight, but in worse shape than if you harvest it yourself. Sleep anyway?"
       }
   },
+  "tutorial": {
+      "day1": {
+          "title": "Your first garden",
+          "message": "In this short first season you grow radishes, one step at a time.\n\nThe box on the right always says what to do next. Buttons unlock when you need them."
+      },
+      "day2": {
+          "title": "Two weeks later",
+          "message": "It hardly rained while you were busy elsewhere. The radishes have come up, but they don't look happy.\n\nGo and see what is wrong."
+      },
+      "day3": {
+          "title": "Harvest time",
+          "message": "The water helped, and a few weeks later the radishes are ripe.\n\nDon't leave ripe plants in the ground for long: they only get worse."
+      },
+      "hint": {
+          "Radio": "Turn on the radio. It tells you the weather for the next two weeks.",
+          "Till": "Go to the garden bed and till it. Roots need loose soil.",
+          "Fertilize": "Fertilize the bed. Plants take their food out of the soil.",
+          "Sow": "Take the radish seeds and sow all of them. Hold the mouse button and drag to go faster.",
+          "Sleep": "That's all for today. Go home and go to sleep.",
+          "Inspect": "Go to the garden bed, click Inspect and point at a plant. What does it say?",
+          "Notepad": "What do radishes like? Look it up in the notepad.",
+          "Water": "They are thirsty. Take the water and hold the mouse button over the bed until the soil is dark.",
+          "Harvest": "Harvest all the radishes. You can drag here too.",
+          "Chest": "Your harvest is in the chest next to the house. Take a look.",
+          "Market": "Go to the market. Pick what you want, put enough radishes on the table to cover the price, and trade."
+      }
+  },
   "cycle": {
       "tutorial": {
           "title": "Your first harvest",
-          "message": "Your grade: {0:0.0}\n\nThis one was just for practice, so it doesn't count. A whole season starts now."
+          "message": "Your grade: {0:0.0}\n\nThis one was just for practice, so it doesn't count. A whole season starts now, and nothing is locked anymore.\n\nNew: before you sleep, pick what to do for the rest of the week. Tend the bed, or study to learn more about the soil and your plants."
       },
       "finished": {
           "title": "Season {0} is over",

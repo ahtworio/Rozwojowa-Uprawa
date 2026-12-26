@@ -148,10 +148,37 @@
           "message": "To ostatni dzień. To, co jeszcze rośnie, zostanie zebrane w nocy, ale w gorszym stanie niż przy ręcznym zbiorze. Iść spać mimo to?"
       }
   },
+  "tutorial": {
+      "day1": {
+          "title": "Twój pierwszy ogród",
+          "message": "W tym krótkim pierwszym sezonie wyhodujesz rzodkiewki, krok po kroku.\n\nRamka po prawej zawsze mówi, co zrobić dalej. Przyciski odblokują się, gdy będą potrzebne."
+      },
+      "day2": {
+          "title": "Dwa tygodnie później",
+          "message": "Prawie nie padało, a tobie wypadły inne zajęcia. Rzodkiewki wzeszły, ale nie wyglądają najlepiej.\n\nIdź i sprawdź, co im dolega."
+      },
+      "day3": {
+          "title": "Pora zbiorów",
+          "message": "Woda pomogła i kilka tygodni później rzodkiewki są dojrzałe.\n\nNie zostawiaj dojrzałych roślin zbyt długo w ziemi, bo będą coraz gorsze."
+      },
+      "hint": {
+          "Radio": "Włącz radio. Powie ci, jaka będzie pogoda przez następne dwa tygodnie.",
+          "Till": "Idź na grządkę i spulchnij ją. Korzenie potrzebują luźnej ziemi.",
+          "Fertilize": "Nawieź grządkę. Rośliny czerpią pokarm z ziemi.",
+          "Sow": "Weź nasiona rzodkiewki i posiej wszystkie. Przytrzymaj przycisk myszy i przeciągaj, będzie szybciej.",
+          "Sleep": "Na dziś to wszystko. Wróć do domu i idź spać.",
+          "Inspect": "Idź na grządkę, kliknij „Przyjrzyj się” i wskaż roślinę. Co jej jest?",
+          "Notepad": "Co lubi rzodkiewka? Sprawdź w notatniku.",
+          "Water": "Chce im się pić. Weź wodę i trzymaj przycisk myszy nad grządką, aż ziemia ściemnieje.",
+          "Harvest": "Zbierz wszystkie rzodkiewki. Tu też możesz przeciągać.",
+          "Chest": "Twoje zbiory są w skrzyni obok domu. Zajrzyj do niej.",
+          "Market": "Idź na targ. Wybierz, co chcesz dostać, połóż tyle rzodkiewek, żeby starczyło na cenę, i wymień."
+      }
+  },
   "cycle": {
       "tutorial": {
           "title": "Pierwsze zbiory",
-          "message": "Twoja ocena: {0:0.0}\n\nTo była tylko próba, więc się nie liczy. Teraz zaczyna się cały sezon."
+          "message": "Twoja ocena: {0:0.0}\n\nTo była tylko próba, więc ta ocena się nie liczy. Teraz zaczyna się cały sezon i nic już nie jest zablokowane.\n\nNowość: przed snem wybierz, co robić przez resztę tygodnia. Doglądaj grządki albo ucz się o ziemi i swoich roślinach."
       },
       "finished": {
           "title": "Koniec sezonu {0}",

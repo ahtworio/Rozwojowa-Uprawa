@@ -126,11 +126,19 @@ namespace Rozwojowa_Uprawa.src.Game
             if (!Plants.All.TryGetValue(crop.Plant, out var type) || crop.Growth < HalfGrown) return; // just pulled out
 
             double quality = crop.Quality * Math.Min(1, crop.Growth) * qualityShare; // unripe = worse
-            data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = crop.Plant, Quality = quality, Count = 1 });
+            Log(crop.Plant, quality);
 
             string key = ProduceKey(type.Vegetable, QualityGroupOf(quality));
             data.Inventory[key] = CountOf(key) + 1;
             plot.Fertility = Math.Max(0, plot.Fertility - type.Fertility * HarvestFertilityShare * type.Tiles / TilesOf(plot.Kind));
+        }
+
+        // Equal crops share one record, or a full field would fill the save with hundreds of copies
+        private void Log(string plant, double quality)
+        {
+            var same = data.HarvestLog.Find(old => old.Cycle == data.Cycle && old.Week == clock.Week && old.Plant == plant && old.Quality == quality);
+            if (same != null) same.Count++;
+            else data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = plant, Quality = quality, Count = 1 });
         }
 
         // Placeholder borders

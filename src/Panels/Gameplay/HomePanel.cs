@@ -97,17 +97,23 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             if (state == null || !state.Clock.TrySpend(RadioTime)) return;
             forecastView.ShowForecast(state.ListenToRadio());
             view = View.Radio;
-            RaiseTimeSpent();
+            state.Tutorial.Saw(TutorialStep.Radio);
+            RaisePlayerActed();
             RefreshAll();
         }
 
         // ---------- showing ----------
 
-        private void RefreshAll()
+        public override void RefreshAll()
         {
             if (state == null) return;
 
-            bool choosing = view == View.Plan && !state.IsLastDay; // no week follows the last day, so there is nothing to plan
+            LockMenuButton(button_Radio, state.Tutorial.LockOf(TutorialStep.Radio));
+            LockMenuButton(button_Sleep, state.Tutorial.LockOf(TutorialStep.Sleep));
+            LockBack(state.Tutorial.LockOfBack(GameLocation.Home));
+
+            // no week follows the last day, and the tutorial has only one plan
+            bool choosing = view == View.Plan && !state.IsLastDay && !state.IsTutorial;
             forecastView.Visible = view == View.Radio;
             button_GoodNight.Visible = view == View.Plan;
             button_Tend.Visible = choosing;
@@ -122,7 +128,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
             if (view == View.Radio) SetStatus(Loc.Get("home.forecast"));
             else if (state.IsLastDay) SetStatus(Loc.Get("home.lastDay"));
-            else if (view == View.Plan) SetStatus(Loc.Get("home.question"));
+            else if (choosing) SetStatus(Loc.Get("home.question"));
+            else if (view == View.Plan) SetStatus("");
             else SetStatus(Loc.Get("home.room"));
         }
 

@@ -43,6 +43,11 @@ namespace Rozwojowa_Uprawa
                 gameState.GiveTestSupplies();
                 RefreshAfterCheat();
             });
+            devPanel.AddButton("Tutorial: hide new buttons / grey", () =>
+            {
+                Tutorial.HidesNewButtons = !Tutorial.HidesNewButtons;
+                RefreshAfterCheat();
+            });
             devPanel.AddButton("Weather: print summer (12345, 0)", () => PrintSummer(WeatherGenerator.Generate(12345, 0)));
             devPanel.AddButton("Weather: same seed twice", CompareSameSeed);
             devPanel.AddButton("Weather: July over 100 cycles", CountJulyRain);
@@ -56,6 +61,7 @@ namespace Rozwojowa_Uprawa
             UpdateHudClock();
             if (bedPanel.Visible) ShowScreen(GameLocation.Bed);
             if (fieldPanel.Visible) ShowScreen(GameLocation.Field);
+            if (yardPanel.Visible) ShowScreen(GameLocation.Yard);
             if (homePanel.Visible) ShowScreen(GameLocation.Home);
             if (marketPanel.Visible) ShowScreen(GameLocation.Market);
             devPanel.BringToFront();

@@ -20,7 +20,7 @@ namespace Rozwojowa_Uprawa.src.Panels
         private readonly List<(string Topic, Button Button)> tabs = new();
 
         private GameState? state;
-        private string openTopic = GameState.SoilTopic;
+        private string openTopic = "radish"; // the page the tutorial asks for
 
         public NotepadPanel()
         {

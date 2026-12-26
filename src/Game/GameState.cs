@@ -24,6 +24,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public PlotWork BedWork { get; private set; } = null!; // set by TryLoad, and no game screen opens before a load
         public PlotWork FieldWork { get; private set; } = null!; // same
         public Market Market { get; private set; } = null!;  // same
+        public Tutorial Tutorial { get; private set; } = null!; // same
         public WeatherWeek CurrentWeather => data.Weather[Math.Min(Clock.Week, GameClock.CycleLength) - 1]; // weeks count from 1, lists from 0
 
         public int Cycle => data.Cycle;
@@ -87,14 +88,17 @@ namespace Rozwojowa_Uprawa.src.Game
             }
             if (!usableWeather) 
             { 
-                data.Weather = WeatherGenerator.Generate(data.WeatherSeed, data.Cycle);
+                int seed = IsTutorial ? Tutorial.WeatherSeed : data.WeatherSeed;
+                data.Weather = WeatherGenerator.Generate(seed, data.Cycle);
             }
 
-            data.Plots.RemoveAll(plot => plot == null); // [null] in a hand-edited save gets past the deserializer
+            data.HarvestLog.RemoveAll(record => record == null); // [null] in a hand-edited save gets past the deserializer
+            data.Plots.RemoveAll(plot => plot == null);
             foreach (var plot in data.Plots) plot.Crops.RemoveAll(crop => crop == null);
             BedWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Bed), data);
             FieldWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Field), data);
             Market = new Market(Clock, data);
+            Tutorial = new Tutorial(this);
             // nothing chosen yet, or a broken choice in a hand-edited save
             if (data.Routine != RoutineKind.Study || data.StudyPlant == null) data.Routine = RoutineKind.Tend;
             return true;
@@ -127,9 +131,28 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             if (IsLastDay) return EndCycle();
 
+            int tutorialDay = Tutorial.Day; // before the week changes it
+            PassWeek();
+            if (IsTutorial && IsAnythingGrowing) SkipQuietWeeks(tutorialDay);
+            return null;
+        }
+
+        private void PassWeek()
+        {
             LiveThroughWeek();
             Clock.AdvanceWeek();
-            return null;
+        }
+
+        // The tutorial only plays the days that have something new to show
+        private void SkipQuietWeeks(int tutorialDay)
+        {
+            if (tutorialDay == 1)
+            {
+                PassWeek();
+                BedWork.Plot.Water = Tutorial.ThirstyWater;
+                return;
+            }
+            while (!IsLastDay && Tutorial.Day == 2) PassWeek();
         }
 
         // Call at the start of a day. A player with nothing growing and no way to get seeds finds a pack on the doorstep.

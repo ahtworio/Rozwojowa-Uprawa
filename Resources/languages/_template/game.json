@@ -148,6 +148,33 @@
             "message": "TRANSLATE ME.game.sleep.leftovers.message"
         }
     },
+    "tutorial": {
+        "day1": {
+            "title": "TRANSLATE ME.game.tutorial.day1.title",
+            "message": "TRANSLATE ME.game.tutorial.day1.message"
+        },
+        "day2": {
+            "title": "TRANSLATE ME.game.tutorial.day2.title",
+            "message": "TRANSLATE ME.game.tutorial.day2.message"
+        },
+        "day3": {
+            "title": "TRANSLATE ME.game.tutorial.day3.title",
+            "message": "TRANSLATE ME.game.tutorial.day3.message"
+        },
+        "hint": {
+            "Radio": "TRANSLATE ME.game.tutorial.hint.Radio",
+            "Till": "TRANSLATE ME.game.tutorial.hint.Till",
+            "Fertilize": "TRANSLATE ME.game.tutorial.hint.Fertilize",
+            "Sow": "TRANSLATE ME.game.tutorial.hint.Sow",
+            "Sleep": "TRANSLATE ME.game.tutorial.hint.Sleep",
+            "Inspect": "TRANSLATE ME.game.tutorial.hint.Inspect",
+            "Notepad": "TRANSLATE ME.game.tutorial.hint.Notepad",
+            "Water": "TRANSLATE ME.game.tutorial.hint.Water",
+            "Harvest": "TRANSLATE ME.game.tutorial.hint.Harvest",
+            "Chest": "TRANSLATE ME.game.tutorial.hint.Chest",
+            "Market": "TRANSLATE ME.game.tutorial.hint.Market"
+        }
+    },
     "cycle": {
         "tutorial": {
             "title": "TRANSLATE ME.game.cycle.tutorial.title",

@@ -80,7 +80,11 @@ namespace Rozwojowa_Uprawa
 
             notepadPanel.Dock = DockStyle.Fill;
             notepadPanel.Visible = false;
-            notepadPanel.CloseRequested += (s, e) => notepadPanel.Dismiss();
+            notepadPanel.CloseRequested += (s, e) =>
+            {
+                notepadPanel.Dismiss();
+                UpdateTutorial();
+            };
             Controls.Add(notepadPanel);
 
             //game screens
@@ -94,7 +98,11 @@ namespace Rozwojowa_Uprawa
             {
                 screen.Visible = false;
                 screen.YardRequested += (s, e) => ShowScreen(GameLocation.Yard);
-                screen.TimeSpent += (s, e) => UpdateHudClock();
+                screen.PlayerActed += (s, e) =>
+                {
+                    UpdateHudClock();
+                    UpdateTutorial();
+                };
                 screen.CloseRequested += (s, e) => pausePanel.Open(this);
                 screen.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
                 Controls.Add(screen);
@@ -105,7 +113,12 @@ namespace Rozwojowa_Uprawa
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
             Controls.Add(hudPanel);
             hudPanel.NotepadClicked += (s, e) => OpenNotepad();
-            yardPanel.ChestClicked += (s, e) => Notify(Loc.Get("yard.chest"), ChestText.Describe(gameState.BedWork));
+            yardPanel.ChestClicked += (s, e) =>
+            {
+                gameState.Tutorial.Saw(TutorialStep.Chest);
+                UpdateTutorial();
+                Notify(Loc.Get("yard.chest"), ChestText.Describe(gameState.BedWork));
+            };
             hudPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             hudPanel.TabEdgeReached += (s, edgeArgs) => 
             {
@@ -113,6 +126,7 @@ namespace Rozwojowa_Uprawa
                 edgeArgs.Handled = true;
             };
             UpdateHudClock();
+            SetupTutorial();
 
             //pause menu construction
             pausePanel.Dock = DockStyle.Fill;
@@ -231,6 +245,7 @@ namespace Rozwojowa_Uprawa
             UpdateHudClock();
             hudPanel.Visible = true;
             ShowScreen(GameLocation.Home); // a day starts at home
+            if (gameState.IsTutorial) NotifyTutorialDay();
         }
         private bool TrySave(SaveKind kind) => TryDiskWork(() =>
         {
@@ -257,6 +272,7 @@ namespace Rozwojowa_Uprawa
 
         private void OpenNotepad()
         {
+            gameState.Tutorial.Saw(TutorialStep.Notepad);
             notepadPanel.Bind(gameState);
             notepadPanel.Open(this);
         }
@@ -284,6 +300,7 @@ namespace Rozwojowa_Uprawa
             if (!TrySave(SaveKind.Auto)) return; // the error is on screen, don't cover it
             if (gameState.IsGameOver) ShowEnding();
             else if (result != null) ShowCycleResult(result);
+            else if (gameState.IsTutorial) NotifyTutorialDay();
             else if (rescued) Notify(Loc.Get("rescue.title"), Loc.Get("rescue.message"));
         }
 
@@ -351,7 +368,9 @@ namespace Rozwojowa_Uprawa
             screen.Open(this);
 
             hudPanel.BringToFront();
+            label_Hint.BringToFront();
             PlaceHud();
+            UpdateTutorial();
         }
 
         private void PlaceScreen(NavigablePanel screen)
@@ -360,13 +379,18 @@ namespace Rozwojowa_Uprawa
             if (screen is GameplayPanel gameplay) gameplay.PlaceContents(hudPanel.Width);
         }
 
-        private void PlaceHud() => hudPanel.SetBounds(ClientSize.Width - hudPanel.Width, 0, hudPanel.Width, hudPanel.Height);
+        private void PlaceHud()
+        {
+            hudPanel.SetBounds(ClientSize.Width - hudPanel.Width, 0, hudPanel.Width, hudPanel.Height);
+            label_Hint.SetBounds(hudPanel.Left, hudPanel.Bottom, hudPanel.Width, HintHeight);
+        }
 
         private void ReturnToMenu()
         {
            
             if (hudPanel.Visible) hudPanel.Dismiss();
             HideGameScreens();
+            UpdateTutorial();
             if (pausePanel.Visible) pausePanel.Dismiss();
             if (settingsPanel.Visible) CloseSettings();
             mainMenuPanel.setContinueEnabled();

@@ -1,4 +1,5 @@
 ﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Game;
 
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
@@ -13,7 +14,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private const int StatusHeight = 40;
 
         public event EventHandler? YardRequested;
-        public event EventHandler? TimeSpent; // the clock moved, so the HUD has to be updated
+        public event EventHandler? PlayerActed; // the clock may have moved, or a step of the tutorial may be done
 
         private readonly List<Button> menu = new(); // from top to bottom, without Back
         private readonly HashSet<Button> hiddenButtons = new();
@@ -29,7 +30,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         protected void SetStatus(string text) => label_Status.Text = text;
 
-        protected void RaiseTimeSpent() => TimeSpent?.Invoke(this, EventArgs.Empty);
+        protected void RaisePlayerActed() => PlayerActed?.Invoke(this, EventArgs.Empty);
 
         // ---------- the button column ----------
 
@@ -53,10 +54,21 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button.Visible = show;
         }
 
+        // Only the tutorial locks buttons. A hidden one keeps its place, so nothing moves around when it appears.
+        protected void LockMenuButton(Button button, ButtonLock state)
+        {
+            button.Visible = state != ButtonLock.Hidden && !hiddenButtons.Contains(button);
+            button.Enabled = state == ButtonLock.Open;
+        }
+
+        protected void LockBack(ButtonLock state) => LockMenuButton(button_Back, state);
+
         protected static void Mark(Button button, bool chosen)
         {
             button.BackColor = chosen ? Color.Khaki : SystemColors.Control;
         }
+
+        public abstract void RefreshAll();
 
         // ---------- layout ----------
 

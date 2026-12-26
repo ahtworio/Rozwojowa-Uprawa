@@ -42,7 +42,20 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             ApplyLanguage();
         }
 
-        public void Bind(GameState state) => button_ToField.Visible = state.HasField;
+        public void Bind(GameState state)
+        {
+            Lock(button_ToHome, state.Tutorial.LockOf(GameLocation.Home));
+            Lock(button_ToBed, state.Tutorial.LockOf(GameLocation.Bed));
+            Lock(button_ToMarket, state.Tutorial.LockOf(GameLocation.Market));
+            Lock(button_Chest, state.Tutorial.LockOf(TutorialStep.Chest));
+            button_ToField.Visible = state.HasField;
+        }
+
+        private static void Lock(Button button, ButtonLock state)
+        {
+            button.Visible = state != ButtonLock.Hidden;
+            button.Enabled = state == ButtonLock.Open;
+        }
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {

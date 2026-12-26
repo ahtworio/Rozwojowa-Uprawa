@@ -34,6 +34,12 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private int visitedWeek; // not saved: after a reload the way is simply paid again
 
+        // Got something from a stall already. Asked by the tutorial, where the chest starts without any of these.
+        public bool HasDealt => data.StallOffer.Values.Any(goodwill => goodwill > 0)
+            || Stalls.Any(stall => stall.Items.Any(item => data.Inventory.GetValueOrDefault(item.Key) > 0));
+        public bool HasProduce => Plants.All.Keys.Any(plant =>
+            PlotWork.QualityGroups.Any(group => data.Inventory.GetValueOrDefault(PlotWork.ProduceKey(plant, group)) > 0));
+
         public double GoodwillOf(Stall stall) => data.StallOffer.GetValueOrDefault(stall.Id);
 
         // What this stall has for sale right now. In the tutorial it already sells the seeds of the first real season.

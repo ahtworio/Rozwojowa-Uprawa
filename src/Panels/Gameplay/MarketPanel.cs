@@ -115,7 +115,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             // a gift may have put a new item in front of "gift", so find the same choice again
             chosen = item == null ? Offers().Count - 1 : Offers().IndexOf(item);
             SetStatus(Loc.Get(item == null ? "market.thanks" : "market.done"));
-            RaiseTimeSpent();
+            RaisePlayerActed();
             RefreshAll();
         }
 
@@ -149,9 +149,11 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             }
         }
 
-        private void RefreshAll()
+        public override void RefreshAll()
         {
             if (state == null) return;
+
+            LockBack(state.Tutorial.LockOfBack(GameLocation.Market));
 
             foreach (var (each, button) in stallButtons) Mark(button, each == stall);
 

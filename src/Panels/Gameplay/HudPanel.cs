@@ -25,6 +25,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             ApplyLanguage();
         }
 
+        public void LockNotepad(ButtonLock state)
+        {
+            button_Notepad.Visible = state != ButtonLock.Hidden;
+            button_Notepad.Enabled = state == ButtonLock.Open;
+        }
+
         protected override void ApplyLanguage()
         {
             button_Pause.Text = Loc.Get("hud.pause");

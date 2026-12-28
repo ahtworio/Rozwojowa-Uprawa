@@ -55,7 +55,7 @@
         public Dictionary<string, int> Knowledge { get; set; } = new();
         public RoutineKind? Routine { get; set; }   // null = not chosen yet
         public string? StudyPlant { get; set; }   // only used when Routine == Study
-        public Dictionary<string, double> StallOffer { get; set; } = new();
+        public Dictionary<string, decimal> StallOffer { get; set; } = new();
         public int WeatherSeed { get; set; } = Random.Shared.Next();
     }
 }

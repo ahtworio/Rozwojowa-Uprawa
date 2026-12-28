@@ -43,8 +43,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             TabStop = true;
             holdTimer.Tick += (s, e) =>
             {
-                if (MouseButtons != MouseButtons.Left) { holdTimer.Stop(); return; } // released outside the window, or a popup took the mouse
-                Work(false);
+                if (MouseButtons.HasFlag(MouseButtons.Left)) Work(false);
+                else holdTimer.Stop(); // released outside the window
             };
         }
 
@@ -118,8 +118,17 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (e.Button != MouseButtons.Left) return;
             holdTimer.Stop();
             if (cursor == pressedTile) Work(true);
+            pressedTile = null;
+        }
+
+        // A menu or popup opened with the button still down: the work ends here, and letting go later is not a click
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            holdTimer.Stop();
             pressedTile = null;
         }
 
@@ -158,9 +167,11 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var crop in plot.Crops) DrawCrop(g, crop);
-            foreach (int tile in plot.Weeds) DrawWeed(g, tile % Tiles.Width, tile / Tiles.Width);
+            using var blade = new Pen(Color.FromArgb(40, 95, 30), TileSize / 12f);
+            foreach (int tile in plot.Weeds) DrawWeed(g, blade, tile % Tiles.Width, tile / Tiles.Width);
             g.SmoothingMode = SmoothingMode.None;
 
+            if (!Enabled) return; // only a picture
             using var frame = new Pen(Color.White, 2);
             g.DrawRectangle(frame, cursor.X * TileSize + 1, cursor.Y * TileSize + 1, TileSize - 2, TileSize - 2);
         }
@@ -190,11 +201,10 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         }
 
         // Three blades of grass, on top of the plants so that none can hide
-        private void DrawWeed(Graphics g, int x, int y)
+        private void DrawWeed(Graphics g, Pen blade, int x, int y)
         {
             float left = x * TileSize;
             float bottom = (y + 0.95f) * TileSize;
-            using var blade = new Pen(Color.FromArgb(40, 95, 30), TileSize / 12f);
             g.DrawLine(blade, left + 0.25f * TileSize, bottom, left + 0.12f * TileSize, bottom - 0.4f * TileSize);
             g.DrawLine(blade, left + 0.28f * TileSize, bottom, left + 0.28f * TileSize, bottom - 0.55f * TileSize);
             g.DrawLine(blade, left + 0.31f * TileSize, bottom, left + 0.46f * TileSize, bottom - 0.4f * TileSize);

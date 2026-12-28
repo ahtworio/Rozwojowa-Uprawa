@@ -23,6 +23,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         protected GameplayPanel()
         {
+            EscapeCloses = true; // closing a game screen means pausing
             button_Back.Click += (s, e) => YardRequested?.Invoke(this, EventArgs.Empty);
             Controls.Add(button_Back);
             Controls.Add(label_Status);

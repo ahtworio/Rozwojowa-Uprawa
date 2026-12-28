@@ -20,7 +20,7 @@ namespace Rozwojowa_Uprawa.src.Panels
         private readonly List<(string Topic, Button Button)> tabs = new();
 
         private GameState? state;
-        private string openTopic = "radish"; // the page the tutorial asks for
+        private string openTopic = GameState.SoilTopic;
 
         public NotepadPanel()
         {
@@ -44,7 +44,7 @@ namespace Rozwojowa_Uprawa.src.Panels
             ApplyLanguage();
         }
 
-        // Opens on the page the player read last, if the plant is still around
+        // Opens on the page the player read last, if the plant is still around. In the tutorial always on the radish.
         public void Bind(GameState state)
         {
             this.state = state;
@@ -57,7 +57,8 @@ namespace Rozwojowa_Uprawa.src.Panels
                 button.SetBounds(x, Edge, TabWidth, RowHeight);
                 x += TabWidth + TabGap;
             }
-            if (!state.IsKnown(openTopic)) openTopic = GameState.SoilTopic;
+            if (state.IsTutorial) openTopic = "radish"; // the page the tutorial asks for
+            else if (!state.IsKnown(openTopic)) openTopic = GameState.SoilTopic;
             TurnTo(openTopic);
         }
 

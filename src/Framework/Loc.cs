@@ -15,7 +15,7 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         private static Dictionary<string, string> fallback = new();
         private static Dictionary<string, string> current = new();
-        private static CultureInfo culture = CultureInfo.InvariantCulture;
+        public static CultureInfo Culture { get; private set; } = CultureInfo.InvariantCulture;
 
         public static string Code { get; private set; } = DefaultCode;
         public static event EventHandler? Changed;
@@ -50,8 +50,8 @@ namespace Rozwojowa_Uprawa.src.Framework
             fallback = Read(DefaultCode);
             current = code == DefaultCode ? fallback : Read(code);
             Code = code;
-            try { culture = new CultureInfo(code); }
-            catch (CultureNotFoundException) { culture = CultureInfo.InvariantCulture; }
+            try { Culture = new CultureInfo(code); }
+            catch (CultureNotFoundException) { Culture = CultureInfo.InvariantCulture; }
             Changed?.Invoke(null, EventArgs.Empty);
         }
 
@@ -97,14 +97,14 @@ namespace Rozwojowa_Uprawa.src.Framework
         {
             foreach (var text in Candidates(key))
             {
-                try { return string.Format(culture, text, args); }
+                try { return string.Format(Culture, text, args); }
                 catch (FormatException) { }
             }
             return Get(key);
         }
         // General date and time in the game language's format (the same one Format uses)
         // Loc.cs
-        public static string Date(DateTime value) => value.ToLocalTime().ToString("g", culture);
+        public static string Date(DateTime value) => value.ToLocalTime().ToString("g", Culture);
 
         public static string Plural(string key, int n)
         {

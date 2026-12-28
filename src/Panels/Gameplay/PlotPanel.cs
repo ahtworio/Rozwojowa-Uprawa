@@ -47,13 +47,16 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         // Shows a plot. Call it again whenever something outside this screen changed it.
         public void Bind(GameState state, PlotWork work)
         {
+            if (this.work != work) tool = Job.Water; // another save was loaded, so somebody else's tool goes back to the shed
             this.work = work;
             this.state = state;
             foreach (var (plant, button) in seedButtons)
             {
                 // a special variety only takes up space once the player owns some
                 bool owned = plant.VarietyOf == null || work.CountOf(PlotWork.SeedKey(plant.Id)) > 0;
-                ShowMenuButton(button, plant.IsKnownIn(state.Cycle) && owned);
+                bool shown = plant.IsKnownIn(state.Cycle) && owned;
+                ShowMenuButton(button, shown);
+                if (!shown && seedInHand == plant.Id) tool = Job.Water; // no button, so no seeds in hand either
             }
             ShowMenuButton(button_StrongFertilizer, work.CountOf(PlotWork.StrongFertilizerKey) > 0);
             SetStatus("");

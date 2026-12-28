@@ -92,19 +92,13 @@ namespace Rozwojowa_Uprawa.src.Game
                 data.Weather = WeatherGenerator.Generate(Seed, data.Cycle);
             }
 
-            data.HarvestLog.RemoveAll(record => record == null); // [null] in a hand-edited save gets past the deserializer
-            data.Plots.RemoveAll(plot => plot == null);
-            foreach (var plot in data.Plots)
-            {
-                plot.Crops.RemoveAll(crop => crop == null);
-                plot.Weeds.RemoveAll(tile => tile < 0 || tile >= PlotWork.TilesOf(plot.Kind));
-            }
             BedWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Bed), data);
             FieldWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Field), data);
             Market = new Market(Clock, data);
             Tutorial = new Tutorial(this);
             // nothing chosen yet, or a broken choice in a hand-edited save
-            if (data.Routine != RoutineKind.Study || data.StudyPlant == null) data.Routine = RoutineKind.Tend;
+            bool canStudy = Topics.Contains(data.StudyPlant) && CanStudy(data.StudyPlant!);
+            if (data.Routine != RoutineKind.Study || !canStudy) data.Routine = RoutineKind.Tend;
             return true;
         }
 
@@ -126,7 +120,7 @@ namespace Rozwojowa_Uprawa.src.Game
             data.StudyPlant = studyPlant;
         }
 
-        public List<ForecastDay> ListenToRadio() => Forecast.Read(data, Clock.Week);
+        public List<ForecastDay> ListenToRadio() => Forecast.Read(data, Seed, Clock.Week);
         public double GradeOf(int cycle) => Grades.ForCycle(data, cycle);
         public double AverageGrade => Grades.Average(data);
 

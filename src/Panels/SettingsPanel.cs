@@ -94,7 +94,7 @@ namespace Rozwojowa_Uprawa.src.Panels
                 .ToArray();
 
             comboBox_WindowSizes.DataSource = available;
-            comboBox_WindowSizes.SelectedItem = available.Contains(settings.Size) ? settings.Size : available[^1];
+            comboBox_WindowSizes.SelectedItem = available.Contains(settings.Size) ? settings.Size : available.LastOrDefault(); // null on a screen too small for any size
 
             selectedMode = settings.Mode;
             radio_WMode_Windowed.Checked = settings.Mode == WindowMode.Windowed;
@@ -122,10 +122,8 @@ namespace Rozwojowa_Uprawa.src.Panels
 
         private void btnApply_Click(object sender, EventArgs e)
         {
-            if (comboBox_WindowSizes.SelectedItem is not WindowSizeOption option) return;
-
             settings.Mode = selectedMode;
-            settings.Size = option;
+            if (comboBox_WindowSizes.SelectedItem is WindowSizeOption size) settings.Size = size;
             if (comboBox_Language.SelectedItem is LangItem language)
             {
                 settings.Language = language.Code;

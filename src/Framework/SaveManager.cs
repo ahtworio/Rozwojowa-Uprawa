@@ -1,4 +1,4 @@
-using Rozwojowa_Uprawa.src.Framework.SaveStruct;
+﻿using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 using Rozwojowa_Uprawa.src.Game;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -163,6 +163,7 @@ namespace Rozwojowa_Uprawa.src.Framework
                 if (!IsUsable(entry)) return null;
                 entry.SavedAt = entry.SavedAt.ToUniversalTime(); // one clock for sorting, whatever the file says
                 entry = Migrate(entry);
+                Repair(entry.Data);
                 entry.FilePath = path;
                 entry.Slot = slot;
                 return entry;
@@ -181,6 +182,18 @@ namespace Rozwojowa_Uprawa.src.Framework
             if (entry.SavedAt == default) return false;    // can't be ordered, so it can't be trusted
             if (GameClock.IsInvalid(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes),entry.Data.Week)) return false; // would break continue so we hide it
             return true;
+        }
+        // Mends what a hand-edited save can get past the deserializer. Done here, because the save cards draw the bed before the game is loaded.
+        private static void Repair(SaveData data)
+        {
+            data.HarvestLog.RemoveAll(record => record == null);
+            data.Plots.RemoveAll(plot => plot == null);
+            foreach (var plot in data.Plots)
+            {
+                plot.Crops.RemoveAll(crop => crop == null || !PlotWork.IsInside(plot.Kind, crop.X, crop.Y)); // nobody could ever harvest it
+                foreach (var crop in plot.Crops) crop.Growth = Math.Clamp(crop.Growth, 0, 1);
+                plot.Weeds.RemoveAll(tile => tile < 0 || tile >= PlotWork.TilesOf(plot.Kind));
+            }
         }
         // Upgrades old saves step by step. Add a block here whenever you bump CurrentVersion.
         private static SaveEntry Migrate(SaveEntry entry)

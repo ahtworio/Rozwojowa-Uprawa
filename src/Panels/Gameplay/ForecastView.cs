@@ -2,7 +2,6 @@
 using Rozwojowa_Uprawa.src.Framework.SaveStruct;
 using Rozwojowa_Uprawa.src.Game;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 
 namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 {
@@ -11,6 +10,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
     {
         private const int Gap = 6;
         private const int MaxCardHeight = 190;
+        private static readonly StringFormat Centered = new() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
 
         private List<ForecastDay> days = new();
 
@@ -44,15 +44,13 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             int alpha = (int)(255 * (0.25 + 0.75 * day.Certainty)); // even a pure guess stays readable
             using var paper = new SolidBrush(Color.FromArgb(alpha, 250, 246, 232));
             using var ink = new SolidBrush(Color.FromArgb(alpha, 40, 40, 40));
-            using var centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             g.FillRectangle(paper, card);
 
-            var culture = CultureInfo.GetCultureInfo(Loc.Code);
-            string name = index == 0 ? Loc.Get("home.today") : culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((index + 1) % 7)); // a week starts on Monday
+            string name = index == 0 ? Loc.Get("home.today") : Loc.Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((index + 1) % 7)); // a week starts on Monday
             int line = card.Height / 5;
-            g.DrawString(name, Font, ink, new RectangleF(card.X, card.Y, card.Width, line), centered);
-            g.DrawString($"{day.Temperature:F0} °C", Font, ink, new RectangleF(card.X, card.Bottom - 2 * line, card.Width, line), centered);
-            g.DrawString(Loc.Get($"rain.{day.Rain}"), Font, ink, new RectangleF(card.X, card.Bottom - line, card.Width, line), centered);
+            g.DrawString(name, Font, ink, new RectangleF(card.X, card.Y, card.Width, line), Centered);
+            g.DrawString($"{day.Temperature:F0} °C", Font, ink, new RectangleF(card.X, card.Bottom - 2 * line, card.Width, line), Centered);
+            g.DrawString(Loc.Get($"rain.{day.Rain}"), Font, ink, new RectangleF(card.X, card.Bottom - line, card.Width, line), Centered);
 
             DrawSky(g, day.Rain, alpha, new Rectangle(card.X, card.Y + line, card.Width, 2 * line));
         }

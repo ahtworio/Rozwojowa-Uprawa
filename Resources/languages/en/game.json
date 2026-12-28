@@ -129,7 +129,7 @@
       "sleep": "Go to sleep",
       "goodNight": "Good night",
       "room": "The radio tells the weather, the bed ends the day.",
-      "tend": "Tend the garden bed",
+      "tend": "Water the garden bed",
       "study": "Study: {0}",
       "today": "Today",
       "question": "What will you do for the rest of the week?",
@@ -185,7 +185,7 @@
   "cycle": {
       "tutorial": {
           "title": "Your first harvest",
-          "message": "Your grade: {0:0.0}\n\nThis one was just for practice, so it doesn't count. A whole season starts now, and nothing is locked anymore.\n\nNew: before you sleep, pick what to do for the rest of the week. Tend the bed, or study to learn more about the soil and your plants."
+          "message": "Your grade: {0:0.0}\n\nThis one was just for practice, so it doesn't count. A whole season starts now, and nothing is locked anymore.\n\nNew: before you sleep, pick what to do for the rest of the week. Water the bed, or study to learn more about the soil and your plants."
       },
       "finished": {
           "title": "Season {0} is over",

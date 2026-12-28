@@ -14,6 +14,7 @@ namespace Rozwojowa_Uprawa.src.Game
     {
         // In tiles. The field is four beds big.
         public static Size SizeOf(PlotKind kind) => kind == PlotKind.Field ? new Size(16, 12) : new Size(8, 6);
+        public static bool IsInside(PlotKind kind, int x, int y) => x >= 0 && x < SizeOf(kind).Width && y >= 0 && y < SizeOf(kind).Height;
         public static int TilesOf(PlotKind kind) => SizeOf(kind).Width * SizeOf(kind).Height;
 
         public const string FertilizerKey = "fertilizer";
@@ -43,7 +44,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private readonly int bedsBig = TilesOf(plot.Kind) / TilesOf(PlotKind.Bed); // 1 for the bed itself
         private readonly HashSet<Job> startedJobs = new(); // not saved: after a reload the start is simply paid again
-        private int startedWeek;
+        private int startedDay;
 
         public Plot Plot => plot;
         // The field is bigger, but so are the tools for it; placeholders
@@ -72,9 +73,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
         public WorkResult Sow(string plant, int x, int y)
         {
-            var size = SizeOf(plot.Kind);
-            bool inside = x >= 0 && x < size.Width && y >= 0 && y < size.Height;
-            if (!inside || CropAt(x, y) != null || CountOf(SeedKey(plant)) <= 0) return WorkResult.Nothing;
+            if (!IsInside(plot.Kind, x, y) || CropAt(x, y) != null || CountOf(SeedKey(plant)) <= 0) return WorkResult.Nothing;
             if (HasWeed(x, y)) return WorkResult.WeedsInTheWay;
             if (!TryPay(Job.Sow, SowMinutes * Plants.All[plant].Tiles)) return WorkResult.NoTime;
 
@@ -176,10 +175,10 @@ namespace Rozwojowa_Uprawa.src.Game
         // Takes the time for one bit of work. False = the day is too short, and then nothing may change.
         private bool TryPay(Job job, int minutes)
         {
-            if (startedWeek != clock.Week) // one played day per week, so a new week is a new day
+            if (startedDay != clock.PlayedDay)
             {
                 startedJobs.Clear();
-                startedWeek = clock.Week;
+                startedDay = clock.PlayedDay;
             }
 
             if (!startedJobs.Contains(job)) minutes += StartMinutes;

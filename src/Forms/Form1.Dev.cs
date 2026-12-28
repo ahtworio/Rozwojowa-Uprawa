@@ -17,39 +17,33 @@ namespace Rozwojowa_Uprawa
             devPanel.CloseRequested += (s, e) => devPanel.Dismiss();
             Controls.Add(devPanel);
 
-            devPanel.AddButton("Clock: +1 hour", () =>
-            {
-                gameState.Clock.TrySpend(TimeSpan.FromHours(1));
-                UpdateHudClock();
-            });
-            devPanel.AddButton("Sleep (keeps the plan)", () =>
-            {
-                gameState.Sleep();
-                RefreshAfterCheat();
-            });
-            devPanel.AddButton("Skip the tutorial / to the last week", () =>
+            AddCheat("Clock: +1 hour", () => gameState.Clock.TrySpend(TimeSpan.FromHours(1)));
+            AddCheat("Sleep (keeps the plan)", () => gameState.Sleep());
+            AddCheat("Skip the tutorial / to the last week", () =>
             {
                 if (gameState.IsTutorial) while (gameState.Sleep() == null) { }
                 else gameState.Clock.TrySetClock(gameState.Clock.TimeOfDay, GameClock.CycleLength);
-                RefreshAfterCheat();
             });
-            devPanel.AddButton("Give produce", () =>
-            {
-                gameState.GiveTestProduce();
-                RefreshAfterCheat();
-            });
-            devPanel.AddButton("Study everything for a week", () => gameState.StudyEverything());
-            devPanel.AddButton("Give seeds and fertilizer", () =>
-            {
-                gameState.GiveTestSupplies();
-                RefreshAfterCheat();
-            });
+            AddCheat("Give produce", () => gameState.GiveTestProduce());
+            AddCheat("Study everything for a week", () => gameState.StudyEverything());
+            AddCheat("Give seeds and fertilizer", () => gameState.GiveTestSupplies());
             devPanel.AddButton("Weather: print summer (12345, 0)", () => PrintSummer(WeatherGenerator.Generate(12345, 0)));
             devPanel.AddButton("Weather: same seed twice", CompareSameSeed);
             devPanel.AddButton("Weather: July over 100 cycles", CountJulyRain);
             devPanel.AddButton("Water: neglected bed (12345, 0)", PrintDrySummer);
             devPanel.AddButton("Water: drought over 100 summers", CountDryDays);
             devPanel.AddButton("Plants: 100 summers", PrintPlants);
+        }
+
+        // A button that changes the running game. On the main menu there is none yet.
+        private void AddCheat(string text, Action cheat)
+        {
+            devPanel.AddButton(text, () =>
+            {
+                if (!hudPanel.Visible) return;
+                cheat();
+                RefreshAfterCheat();
+            });
         }
 
         private void RefreshAfterCheat()

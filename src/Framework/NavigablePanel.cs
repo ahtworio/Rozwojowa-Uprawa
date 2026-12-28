@@ -87,6 +87,9 @@ namespace Rozwojowa_Uprawa.src.Framework
         // instead of walking the groups in order. For panels laid out as columns or cards.
         protected bool SpatialNavigation { get; set; }
 
+        // Opt-in: Escape closes at once, from anywhere, instead of leaving the item and visiting the last group first.
+        protected bool EscapeCloses { get; set; }
+
         // backdrop: null = use the panel's UseBackdrop, true/false = force it for this call
         public void Open(Form host, bool? backdrop = null)
         {
@@ -378,6 +381,12 @@ namespace Rozwojowa_Uprawa.src.Framework
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (EscapeCloses && keyData == Keys.Escape)
+            {
+                RaiseCloseRequested();
+                return true;
+            }
+
             var nav = Snapshot();
             Log($"key {keyData}, index {nav.Index}, items {nav.Items.Count}");
             if (nav.Index < 0) return RecoverFocus(keyData) || base.ProcessCmdKey(ref msg, keyData);

@@ -9,6 +9,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public const int DayEndHour = 22;
         public int Week { get; private set; }
         public TimeSpan TimeOfDay { get; private set; }
+        public int PlayedDay { get; private set; } // counts every new day and never repeats, unlike Week, which starts over each season. Not saved.
 
         public int WeeksLeft => (CycleLength - Week);
 
@@ -18,6 +19,7 @@ namespace Rozwojowa_Uprawa.src.Game
         }
         public void Reset()
         {
+            PlayedDay++;
             Week = 1;
             TimeOfDay = TimeSpan.FromHours(DayStartHour);
         }
@@ -44,6 +46,7 @@ namespace Rozwojowa_Uprawa.src.Game
             return false;
         }
         public void AdvanceWeek() { 
+            PlayedDay++;
             Week += 1;
             TimeOfDay = TimeSpan.FromHours(DayStartHour);
         }

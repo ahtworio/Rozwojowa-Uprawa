@@ -19,6 +19,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private GameState? state;
         private Stall stall = Market.Stalls[0];
         private int chosen; // index into Offers()
+        private Rectangle goodsColumn;
         private readonly Dictionary<(string Plant, string Group), int> table = new(); // what the player has put down
 
         public MarketPanel()
@@ -70,7 +71,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
         private StallItem? Wanted => Offers().ElementAtOrDefault(chosen);
         private int Have(string plant, string group) => state?.BedWork.CountOf(PlotWork.ProduceKey(plant, group)) ?? 0;
-        private double TableValue => table.Sum(pile => pile.Value * Market.ValueOf(stall, pile.Key.Plant, pile.Key.Group));
+        private decimal TableValue => table.Sum(pile => pile.Value * Market.ValueOf(stall, pile.Key.Plant, pile.Key.Group));
 
         private void VisitStall(Stall stall)
         {
@@ -95,7 +96,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                 int count = Have(plant, group);
                 if (Wanted is { } item)
                 {
-                    double missing = item.Price - TableValue;
+                    decimal missing = item.Price - TableValue;
                     count = Math.Min(count, (int)Math.Ceiling(missing / Market.ValueOf(stall, plant, group)));
                 }
                 if (count > 0) table[pile] = count;
@@ -130,13 +131,22 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             label_Goods.SetBounds(right, area.Y, width, RowHeight);
             int bottom = area.Bottom - RowHeight;
             int columnHeight = bottom - RowHeight - (area.Y + RowHeight);
-            var owned = goods.Where(good => Have(good.Plant, good.Group) > 0).Select(good => good.Button).ToList();
             PlaceColumn(itemButtons, new Rectangle(area.X, area.Y + RowHeight, width, columnHeight));
-            PlaceColumn(owned, new Rectangle(right, area.Y + RowHeight, width, columnHeight));
+            goodsColumn = new Rectangle(right, area.Y + RowHeight, width, columnHeight);
+            PlaceGoods();
 
             button_Trade.SetBounds(area.X + (area.Width - width) / 2, bottom, width, RowHeight);
             label_Table.SetBounds(area.X, bottom - RowHeight, area.Width, RowHeight);
             label_Goodwill.SetBounds(area.X, area.Y + RowHeight + itemButtons.Count * (RowHeight + RowGap), width, 2 * RowHeight);
+        }
+
+        // Also after a deal: a kind that is sold out leaves no hole behind
+        private void PlaceGoods()
+        {
+            if (goodsColumn.Width <= 0) return; // the screen has no size yet
+
+            var owned = goods.Where(good => Have(good.Plant, good.Group) > 0);
+            PlaceColumn(owned.Select(good => good.Button).ToList(), goodsColumn);
         }
 
         private static void PlaceColumn(List<Button> buttons, Rectangle column)
@@ -175,6 +185,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                     Loc.Get($"plant.{plant}"), group, have, Market.ValueOf(stall, plant, group), onTable);
                 Mark(button, onTable > 0);
             }
+            PlaceGoods();
 
             int price = Wanted?.Price ?? 0;
             label_Table.Text = Loc.Format("market.table", TableValue, price);

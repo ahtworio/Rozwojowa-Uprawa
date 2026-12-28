@@ -14,10 +14,10 @@ namespace Rozwojowa_Uprawa.src.Game
 
         // The rolls depend only on the seed and the day, so reopening the radio or reloading the game never changes its mind.
         // A wrong day can only correct itself as it comes closer.
-        public static List<ForecastDay> Read(SaveData data, int week)
+        public static List<ForecastDay> Read(SaveData data, int seed, int week)
         {
             var forecast = new List<ForecastDay>();
-            var random = new Random(data.WeatherSeed + data.Cycle + 500_000); // far away from the seeds the weather itself uses
+            var random = new Random(seed + data.Cycle + 500_000); // far away from the seeds the weather itself uses
             int today = (week - 1) * 7;
 
             for (int day = 0; day < GameClock.CycleLength * 7 && day < today + Days; day++)

@@ -130,7 +130,7 @@
       "sleep": "Idź spać",
       "goodNight": "Dobranoc",
       "room": "Radio zapowie pogodę, a sen zakończy dzień.",
-      "tend": "Doglądaj grządki",
+      "tend": "Podlewaj grządkę",
       "study": "Ucz się: {0}",
       "today": "Dziś",
       "question": "Co będziesz robić przez resztę tygodnia?",
@@ -186,7 +186,7 @@
   "cycle": {
       "tutorial": {
           "title": "Pierwsze zbiory",
-          "message": "Twoja ocena: {0:0.0}\n\nTo była tylko próba, więc ta ocena się nie liczy. Teraz zaczyna się cały sezon i nic już nie jest zablokowane.\n\nNowość: przed snem wybierz, co robić przez resztę tygodnia. Doglądaj grządki albo ucz się o ziemi i swoich roślinach."
+          "message": "Twoja ocena: {0:0.0}\n\nTo była tylko próba, więc ta ocena się nie liczy. Teraz zaczyna się cały sezon i nic już nie jest zablokowane.\n\nNowość: przed snem wybierz, co robić przez resztę tygodnia. Podlewaj grządkę albo ucz się o ziemi i swoich roślinach."
       },
       "finished": {
           "title": "Koniec sezonu {0}",

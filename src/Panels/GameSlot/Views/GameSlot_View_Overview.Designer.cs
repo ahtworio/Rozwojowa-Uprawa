@@ -34,11 +34,9 @@
             panel_Overview = new TableLayoutPanel();
             tableLayoutPanel2 = new TableLayoutPanel();
             button_DeleteSlot = new Button();
-            pictureBox_Thumbnail = new PictureBox();
             label_SaveData = new Label();
             panel_Overview.SuspendLayout();
             tableLayoutPanel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBox_Thumbnail).BeginInit();
             SuspendLayout();
             // 
             // label_Slot
@@ -82,7 +80,6 @@
             panel_Overview.Controls.Add(button_Continue, 0, 4);
             panel_Overview.Controls.Add(button_Saves, 0, 3);
             panel_Overview.Controls.Add(tableLayoutPanel2, 0, 0);
-            panel_Overview.Controls.Add(pictureBox_Thumbnail, 0, 1);
             panel_Overview.Controls.Add(label_SaveData, 0, 2);
             panel_Overview.Dock = DockStyle.Fill;
             panel_Overview.Location = new Point(0, 0);
@@ -124,16 +121,6 @@
             button_DeleteSlot.UseVisualStyleBackColor = false;
             button_DeleteSlot.Click += btnDelete_Click;
             // 
-            // pictureBox_Thumbnail
-            // 
-            pictureBox_Thumbnail.Dock = DockStyle.Fill;
-            pictureBox_Thumbnail.Location = new Point(3, 43);
-            pictureBox_Thumbnail.MaximumSize = new Size(334, 247);
-            pictureBox_Thumbnail.Name = "pictureBox_Thumbnail";
-            pictureBox_Thumbnail.Size = new Size(334, 152);
-            pictureBox_Thumbnail.TabIndex = 4;
-            pictureBox_Thumbnail.TabStop = false;
-            // 
             // label_SaveData
             // 
             label_SaveData.AutoSize = true;
@@ -154,7 +141,6 @@
             panel_Overview.PerformLayout();
             tableLayoutPanel2.ResumeLayout(false);
             tableLayoutPanel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)pictureBox_Thumbnail).EndInit();
             ResumeLayout(false);
         }
 
@@ -166,7 +152,6 @@
         private TableLayoutPanel panel_Overview;
         private TableLayoutPanel tableLayoutPanel2;
         private Button button_DeleteSlot;
-        private PictureBox pictureBox_Thumbnail;
         private Label label_SaveData;
     }
 }

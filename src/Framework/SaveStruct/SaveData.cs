@@ -3,6 +3,7 @@
     public enum PlotKind {Bed, Field}
     public enum RoutineKind {Study,Tend}
     public enum RainIntensity {None, Drizzle, Rain, Storm}
+    public enum EventKind {Slugs, Frost, Hail, Mole, Neighbour, Fair}
 
     public class PlantedCrop
     {
@@ -56,6 +57,7 @@
         public RoutineKind? Routine { get; set; }   // null = not chosen yet
         public string? StudyPlant { get; set; }   // only used when Routine == Study
         public Dictionary<string, decimal> StallOffer { get; set; } = new();
+        public List<EventKind> Events { get; set; } = new(); // what already stopped a week this season
         public int WeatherSeed { get; set; } = Random.Shared.Next();
     }
 }

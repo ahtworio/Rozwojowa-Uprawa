@@ -68,7 +68,11 @@ namespace Rozwojowa_Uprawa
             confirmPanel.Dock = DockStyle.Fill;   // covers the whole form, so nothing behind is clickable
             confirmPanel.UseBackdrop = true;
             confirmPanel.Visible = false;
-            confirmPanel.CloseRequested += (s, e) => confirmPanel.Dismiss();
+            confirmPanel.CloseRequested += (s, e) =>
+            {
+                confirmPanel.Dismiss();
+                confirmPanel.WhenClosed?.Invoke();
+            };
             Controls.Add(confirmPanel);
 
             //placeholder popup construction
@@ -216,9 +220,9 @@ namespace Rozwojowa_Uprawa
             hudPanel.SetTime(gameState.Clock.Week, weeksLeft, gameState.Clock.TimeOfDay);
         }
 
-        private void Confirm(string title, string message, Action? onYes)
+        private void Confirm(string title, string message, Action? onYes, Action? onNo = null)
         {
-            confirmPanel.Ask(title, message, onYes);
+            confirmPanel.Ask(title, message, onYes, onNo);
             confirmPanel.Open(this);
         }
         private void Notify(string title, string message)
@@ -292,6 +296,25 @@ namespace Rozwojowa_Uprawa
         private void GoToSleep()
         {
             var result = gameState.Sleep();
+            if (gameState.Event is { } kind) AskForHelp(kind);
+            else WakeUp(result);
+        }
+
+        // Something stopped the week. The rest of it passes after the answer.
+        private void AskForHelp(EventKind kind)
+        {
+            string question = Loc.Get($"event.{kind}.question") + "\n\n" + Loc.Format("event.cost", WeekEvents.HoursOf(kind));
+            Confirm(Loc.Get($"event.{kind}.title"), question, () => Answer(kind, true), () => Answer(kind, false));
+        }
+
+        private void Answer(EventKind kind, bool help)
+        {
+            int number = gameState.AnswerEvent(help);
+            WakeUp(null, kind, Loc.Format($"event.{kind}.{(help ? "helped" : "ignored")}", number));
+        }
+
+        private void WakeUp(CycleResult? result, EventKind? happened = null, string news = "")
+        {
             bool rescued = !gameState.IsGameOver && gameState.TryRescue();
             if (gameState.IsGameOver) ReturnToMenu();
             else ShowScreen(GameLocation.Home);
@@ -301,6 +324,11 @@ namespace Rozwojowa_Uprawa
             if (gameState.IsGameOver) ShowEnding();
             else if (result != null) ShowCycleResult(result);
             else if (gameState.IsTutorial) NotifyTutorialDay();
+            else if (happened != null) // it may be the reason for the rescue, so both fit in one message
+            {
+                if (rescued) news += "\n\n" + Loc.Get("rescue.message");
+                Notify(Loc.Get($"event.{happened}.title"), news);
+            }
             else if (rescued) Notify(Loc.Get("rescue.title"), Loc.Get("rescue.message"));
         }
 

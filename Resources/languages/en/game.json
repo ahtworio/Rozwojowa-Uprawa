@@ -226,6 +226,45 @@
       "fertilizer": "Fertilizer",
       "fertilizer_strong": "Strong fertilizer"
   },
+  "event": {
+      "cost": "It would cost you {0} h of your next day in the garden.",
+      "Slugs": {
+          "title": "Slugs!",
+          "question": "After all that rain, slugs are crawling over your garden bed.\n\nPick them off by hand?",
+          "helped": "You carried a whole bucket of slugs far away from the garden. Your plants are safe.",
+          "ignored": "The slugs had a feast. Plants bitten: {0}\n\nThe smallest ones are gone, the bigger ones are full of holes."
+      },
+      "Frost": {
+          "title": "A cold night",
+          "question": "There will be a frost tonight, and beans can't stand it.\n\nCover them?",
+          "helped": "The covered beans didn't even notice the frost.",
+          "ignored": "The frost burned the leaves of your beans. Plants hurt: {0}\n\nBeans sown in the second half of May are safe from it."
+      },
+      "Hail": {
+          "title": "Hail is coming",
+          "question": "A dark storm cloud is coming, and there is hail in it.\n\nRun out and cover your plants?",
+          "helped": "The hail drummed on the covers for ten minutes. Your plants are fine.",
+          "ignored": "The hail tore up the leaves. Plants hurt: {0}"
+      },
+      "Mole": {
+          "title": "A mole!",
+          "question": "There are fresh molehills in the garden bed. A mole doesn't eat plants, but its tunnels tear up their roots.\n\nDrive it away with noise and garlic?",
+          "helped": "The mole had enough of the noise and moved to the meadow.",
+          "ignored": "The mole looked for earthworms all week. Plants dug up: {0}\n\nAt least its tunnels loosened the soil."
+      },
+      "Neighbour": {
+          "title": "Someone at the door",
+          "question": "Your neighbour's fence fell over, and it is too heavy for one person.\n\nGive a hand?",
+          "helped": "The fence is standing again. You got a bag of fertilizer as a thank you.",
+          "ignored": "The fence is standing again. It just took someone else all day."
+      },
+      "Fair": {
+          "title": "Village fair",
+          "question": "There is a fair in the village today. Both sellers from the market will be there.\n\nGo there?",
+          "helped": "You drank lemonade with both sellers and talked about vegetables. Goodwill at both stalls: +{0}",
+          "ignored": "You could hear the music all evening. It sounded like fun."
+      }
+  },
   "rescue": {
       "title": "A gift on the doorstep",
       "message": "You have no seeds left and nothing to trade. A kind neighbour left you a few seeds."

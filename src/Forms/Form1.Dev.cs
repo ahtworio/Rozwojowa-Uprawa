@@ -18,7 +18,11 @@ namespace Rozwojowa_Uprawa
             Controls.Add(devPanel);
 
             AddCheat("Clock: +1 hour", () => gameState.Clock.TrySpend(TimeSpan.FromHours(1)));
-            AddCheat("Sleep (keeps the plan)", () => gameState.Sleep());
+            AddCheat("Sleep (keeps the plan)", () =>
+            {
+                gameState.Sleep();
+                gameState.AnswerEvent(false); // does nothing in a quiet week
+            });
             AddCheat("Skip the tutorial / to the last week", () =>
             {
                 if (gameState.IsTutorial) while (gameState.Sleep() == null) { }
@@ -27,6 +31,7 @@ namespace Rozwojowa_Uprawa
             AddCheat("Give produce", () => gameState.GiveTestProduce());
             AddCheat("Study everything for a week", () => gameState.StudyEverything());
             AddCheat("Give seeds and fertilizer", () => gameState.GiveTestSupplies());
+            foreach (var kind in Enum.GetValues<EventKind>()) AddCheat($"Event tonight: {kind}", () => gameState.ForceEvent(kind));
             devPanel.AddButton("Weather: print summer (12345, 0)", () => PrintSummer(WeatherGenerator.Generate(12345, 0)));
             devPanel.AddButton("Weather: same seed twice", CompareSameSeed);
             devPanel.AddButton("Weather: July over 100 cycles", CountJulyRain);
@@ -35,12 +40,12 @@ namespace Rozwojowa_Uprawa
             devPanel.AddButton("Plants: 100 summers", PrintPlants);
         }
 
-        // A button that changes the running game. On the main menu there is none yet.
+        // A button that changes the running game. There is none on the main menu, and during an event the week is only half over.
         private void AddCheat(string text, Action cheat)
         {
             devPanel.AddButton(text, () =>
             {
-                if (!hudPanel.Visible) return;
+                if (!hudPanel.Visible || gameState.Event != null) return;
                 cheat();
                 RefreshAfterCheat();
             });

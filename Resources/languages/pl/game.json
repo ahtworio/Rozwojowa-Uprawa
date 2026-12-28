@@ -227,6 +227,45 @@
       "fertilizer": "Nawóz",
       "fertilizer_strong": "Mocny nawóz"
   },
+  "event": {
+      "cost": "Zajmie to {0} h z twojego następnego dnia w ogrodzie.",
+      "Slugs": {
+          "title": "Ślimaki!",
+          "question": "Po tych wszystkich deszczach po grządce pełzają ślimaki.\n\nPozbierać je ręcznie?",
+          "helped": "Całe wiadro ślimaków trafiło daleko od ogrodu. Rośliny są bezpieczne.",
+          "ignored": "Ślimaki urządziły sobie ucztę. Nadgryzione rośliny: {0}\n\nPo najmniejszych nic nie zostało, większe są całe w dziurach."
+      },
+      "Frost": {
+          "title": "Zimna noc",
+          "question": "W nocy będzie przymrozek, a fasola go nie znosi.\n\nPrzykryć ją?",
+          "helped": "Przykryta fasola nawet nie zauważyła przymrozku.",
+          "ignored": "Przymrozek zwarzył liście fasoli. Uszkodzone rośliny: {0}\n\nFasola posiana w drugiej połowie maja jest przed nim bezpieczna."
+      },
+      "Hail": {
+          "title": "Idzie grad",
+          "question": "Nadciąga ciemna burzowa chmura, a w niej grad.\n\nWybiec i przykryć rośliny?",
+          "helped": "Grad bębnił w osłony przez dziesięć minut. Roślinom nic się nie stało.",
+          "ignored": "Grad podziurawił liście. Uszkodzone rośliny: {0}"
+      },
+      "Mole": {
+          "title": "Kret!",
+          "question": "Na grządce wyrosły świeże kopce. Kret nie zjada roślin, ale kopiąc tunele, niszczy ich korzenie.\n\nPrzepłoszyć go hałasem i czosnkiem?",
+          "helped": "Kret miał dość hałasu i wyniósł się na łąkę.",
+          "ignored": "Kret przez cały tydzień szukał dżdżownic. Wykopane rośliny: {0}\n\nZa to jego tunele spulchniły ziemię."
+      },
+      "Neighbour": {
+          "title": "Ktoś puka do drzwi",
+          "question": "Sąsiadom przewrócił się płot, a w pojedynkę nie da się go podnieść.\n\nPomóc?",
+          "helped": "Płot znowu stoi. W podziękowaniu dostajesz worek nawozu.",
+          "ignored": "Płot znowu stoi. Tylko komuś innemu zajęło to cały dzień."
+      },
+      "Fair": {
+          "title": "Festyn",
+          "question": "We wsi jest dziś festyn. Będą na nim sprzedawcy z obu straganów.\n\nPójść?",
+          "helped": "Była lemoniada i długa rozmowa o warzywach. Sympatia na obu straganach: +{0}",
+          "ignored": "Muzykę było słychać przez cały wieczór. Chyba dobrze się bawili."
+      }
+  },
   "rescue": {
       "title": "Prezent pod drzwiami",
       "message": "Nie masz już nasion ani niczego na wymianę. Życzliwi sąsiedzi zostawili ci trochę nasion."

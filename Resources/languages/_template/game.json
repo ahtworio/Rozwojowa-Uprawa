@@ -227,6 +227,45 @@
         "fertilizer": "TRANSLATE ME.game.item.fertilizer",
         "fertilizer_strong": "TRANSLATE ME.game.item.fertilizer_strong"
     },
+    "event": {
+        "cost": "TRANSLATE ME.game.event.cost {0}",
+        "Slugs": {
+            "title": "TRANSLATE ME.game.event.Slugs.title",
+            "question": "TRANSLATE ME.game.event.Slugs.question",
+            "helped": "TRANSLATE ME.game.event.Slugs.helped",
+            "ignored": "TRANSLATE ME.game.event.Slugs.ignored {0}"
+        },
+        "Frost": {
+            "title": "TRANSLATE ME.game.event.Frost.title",
+            "question": "TRANSLATE ME.game.event.Frost.question",
+            "helped": "TRANSLATE ME.game.event.Frost.helped",
+            "ignored": "TRANSLATE ME.game.event.Frost.ignored {0}"
+        },
+        "Hail": {
+            "title": "TRANSLATE ME.game.event.Hail.title",
+            "question": "TRANSLATE ME.game.event.Hail.question",
+            "helped": "TRANSLATE ME.game.event.Hail.helped",
+            "ignored": "TRANSLATE ME.game.event.Hail.ignored {0}"
+        },
+        "Mole": {
+            "title": "TRANSLATE ME.game.event.Mole.title",
+            "question": "TRANSLATE ME.game.event.Mole.question",
+            "helped": "TRANSLATE ME.game.event.Mole.helped",
+            "ignored": "TRANSLATE ME.game.event.Mole.ignored {0}"
+        },
+        "Neighbour": {
+            "title": "TRANSLATE ME.game.event.Neighbour.title",
+            "question": "TRANSLATE ME.game.event.Neighbour.question",
+            "helped": "TRANSLATE ME.game.event.Neighbour.helped",
+            "ignored": "TRANSLATE ME.game.event.Neighbour.ignored"
+        },
+        "Fair": {
+            "title": "TRANSLATE ME.game.event.Fair.title",
+            "question": "TRANSLATE ME.game.event.Fair.question",
+            "helped": "TRANSLATE ME.game.event.Fair.helped {0}",
+            "ignored": "TRANSLATE ME.game.event.Fair.ignored"
+        }
+    },
     "rescue": {
         "title": "TRANSLATE ME.game.rescue.title",
         "message": "TRANSLATE ME.game.rescue.message"

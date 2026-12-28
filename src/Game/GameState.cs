@@ -72,6 +72,7 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             if (!Clock.TrySetClock(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes), entry.Data.Week)) return false;
             Slot = entry.Slot;
+            Event = null;
             data = entry.Data;
             data.Cycle = Math.Clamp(data.Cycle, 0, LastCycle + 1); // a hand-edited save must not crash the game
             bool usableWeather = data.Weather.Count == GameClock.CycleLength; // if ever false at the end, weather has errors and needs to be regenerated
@@ -128,6 +129,12 @@ namespace Rozwojowa_Uprawa.src.Game
         public CycleResult? Sleep()
         {
             if (IsLastDay) return EndCycle();
+            if (!IsTutorial && RollEvent() is { } roll)
+            {
+                (Event, eventDay) = roll;
+                LiveThroughDays(0, eventDay);
+                return null; // the rest of the week waits for AnswerEvent
+            }
 
             int tutorialDay = Tutorial.Day; // before the week changes it
             PassWeek();
@@ -137,8 +144,51 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private void PassWeek()
         {
-            LiveThroughWeek();
+            LiveThroughDays(0, DaysInWeek);
             Clock.AdvanceWeek();
+        }
+
+        // ---------- events ----------
+
+        // Set = the week stopped in the middle, and the player has to answer. Never in a save: the game is only saved on played days.
+        public EventKind? Event { get; private set; }
+        private int eventDay;
+
+        // Fixed luck like the weeds, so going to sleep again after a reload brings the same event
+        private (EventKind, int)? RollEvent()
+        {
+            if (forcedEvent is { } forced)
+            {
+                forcedEvent = null;
+                return (forced, 3);
+            }
+            return WeekEvents.Roll(data, Clock.Week, HasField, EventLuck());
+        }
+
+        // One list of lucky numbers per season, and each week takes its own from it.
+        // Seeds that differ only by the week would not be random enough: their first rolls follow a pattern.
+        private Random EventLuck()
+        {
+            var season = new Random(Seed + data.Cycle + 700_000);
+            for (int week = 1; week < Clock.Week; week++) season.Next();
+            return new Random(season.Next());
+        }
+
+        // Finishes the week. Returns the number the message about it shows: hurt plants or goodwill.
+        public int AnswerEvent(bool help)
+        {
+            if (Event is not { } kind) return 0;
+
+            int number;
+            if (help) number = WeekEvents.Help(kind, data);
+            else number = WeekEvents.Ignore(kind, data, HasField, EventLuck());
+
+            Event = null;
+            data.Events.Add(kind);
+            LiveThroughDays(eventDay, DaysInWeek);
+            Clock.AdvanceWeek();
+            if (help) Clock.TrySpend(TimeSpan.FromHours(WeekEvents.HoursOf(kind)));
+            return number;
         }
 
         // The tutorial only plays the days that have something new to show
@@ -166,11 +216,13 @@ namespace Rozwojowa_Uprawa.src.Game
             return true;
         }
 
-        private void LiveThroughWeek()
+        private const int DaysInWeek = 7;
+
+        private void LiveThroughDays(int first, int end)
         {
             // fixed luck, so reloading a save can't give a cleaner week
-            var luck = new Random(Seed + 1000 * data.Cycle + Clock.Week);
-            for (int day = 0; day < CurrentWeather.RainByDay.Length; day++)
+            var luck = new Random(Seed + 1000 * data.Cycle + Clock.Week + 100_000 * first);
+            for (int day = first; day < end; day++)
             {
                 foreach (Plot plot in data.Plots)
                 {
@@ -182,7 +234,7 @@ namespace Rozwojowa_Uprawa.src.Game
                     if (plot.Kind == PlotKind.Bed || HasField) PlotSimulation.SpreadWeeds(plot, CurrentWeather.Temperature, luck);
                 }
             }
-            if (data.Routine == RoutineKind.Study && data.StudyPlant is { } plant)
+            if (end == DaysInWeek && data.Routine == RoutineKind.Study && data.StudyPlant is { } plant)
             {
                 data.Knowledge[plant] = data.Knowledge.GetValueOrDefault(plant) + 1;
             }
@@ -195,6 +247,7 @@ namespace Rozwojowa_Uprawa.src.Game
             var result = new CycleResult(data.Cycle, Grades.ForCycle(data, data.Cycle, Math.Min(Clock.Week, GameClock.CycleLength)));
 
             data.Cycle++;
+            data.Events.Clear();
             Clock.Reset();
             if (!IsGameOver)
             {
@@ -223,6 +276,10 @@ namespace Rozwojowa_Uprawa.src.Game
                 foreach (string group in PlotWork.QualityGroups) data.Inventory[PlotWork.ProduceKey(plant.Id, group)] = 10;
             }
         }
+
+        // Dev panel only: what stops the next week, whatever the season and the weather
+        private EventKind? forcedEvent;
+        public void ForceEvent(EventKind kind) => forcedEvent = kind;
 
         // Dev panel only
         public void StudyEverything()

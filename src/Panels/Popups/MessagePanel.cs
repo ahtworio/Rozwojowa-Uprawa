@@ -4,7 +4,7 @@ namespace Rozwojowa_Uprawa.src.Panels
 {
     public partial class MessagePanel : NavigablePanel
     {
-        private const int MaxTextWidth = 460;
+        private const int MaxTextWidth = 18; // in text lines, so it grows when Windows scales the text
 
         public MessagePanel()
         {
@@ -40,7 +40,7 @@ namespace Rozwojowa_Uprawa.src.Panels
             label_Message.Text = message;
 
             // the box grows with the text, but never below its designed size
-            var text = TextRenderer.MeasureText(message, label_Message.Font, new Size(MaxTextWidth, 0), TextFormatFlags.WordBreak);
+            var text = TextRenderer.MeasureText(message, label_Message.Font, new Size(MaxTextWidth * label_Message.Font.Height, 0), TextFormatFlags.WordBreak);
             panel_Box.Size = new Size(Math.Max(320, text.Width + 40), Math.Max(240, text.Height + label_Title.Height + button_OK.Height + 40));
             CenterBox();
         }

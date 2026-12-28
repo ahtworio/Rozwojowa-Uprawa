@@ -31,7 +31,12 @@
         "till": "TRANSLATE ME.game.plot.till ({0})",
         "inspect": "TRANSLATE ME.game.plot.inspect",
         "fertilize": "TRANSLATE ME.game.plot.fertilize ({0}, {1})",
-        "noTime": "TRANSLATE ME.game.plot.noTime"
+        "weed": "TRANSLATE ME.game.plot.weed {0}",
+        "problem": {
+            "NoTime": "TRANSLATE ME.game.plot.problem.NoTime",
+            "PlantsInTheWay": "TRANSLATE ME.game.plot.problem.PlantsInTheWay",
+            "WeedsInTheWay": "TRANSLATE ME.game.plot.problem.WeedsInTheWay"
+        }
     },
     "soil": {
         "name": "TRANSLATE ME.game.soil.name",
@@ -68,6 +73,7 @@
     },
     "inspect": {
         "plant": "TRANSLATE ME.game.inspect.plant {0} {1} {2:0.#} {3}",
+        "weed": "TRANSLATE ME.game.inspect.weed",
         "state": {
             "None": "TRANSLATE ME.game.inspect.state.None",
             "Ripe": "TRANSLATE ME.game.inspect.state.Ripe",
@@ -77,7 +83,8 @@
             "Hot": "TRANSLATE ME.game.inspect.state.Hot",
             "Hungry": "TRANSLATE ME.game.inspect.state.Hungry",
             "Crowded": "TRANSLATE ME.game.inspect.state.Crowded",
-            "Packed": "TRANSLATE ME.game.inspect.state.Packed"
+            "Packed": "TRANSLATE ME.game.inspect.state.Packed",
+            "Weeds": "TRANSLATE ME.game.inspect.state.Weeds"
         }
     },
     "plant": {
@@ -170,6 +177,7 @@
             "Inspect": "TRANSLATE ME.game.tutorial.hint.Inspect",
             "Notepad": "TRANSLATE ME.game.tutorial.hint.Notepad",
             "Water": "TRANSLATE ME.game.tutorial.hint.Water",
+            "Weed": "TRANSLATE ME.game.tutorial.hint.Weed",
             "Harvest": "TRANSLATE ME.game.tutorial.hint.Harvest",
             "Chest": "TRANSLATE ME.game.tutorial.hint.Chest",
             "Market": "TRANSLATE ME.game.tutorial.hint.Market"

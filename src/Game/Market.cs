@@ -70,6 +70,7 @@ namespace Rozwojowa_Uprawa.src.Game
             double paid = 0;
             foreach (var ((plant, group), count) in payment)
             {
+                if (count == 0) continue;
                 if (count < 0 || data.Inventory.GetValueOrDefault(PlotWork.ProduceKey(plant, group)) < count) return WorkResult.Nothing;
                 paid += count * ValueOf(stall, plant, group);
             }
@@ -77,7 +78,11 @@ namespace Rozwojowa_Uprawa.src.Game
             if (paid <= 0 || paid < price) return WorkResult.Nothing;
             if (!TryVisit()) return WorkResult.NoTime;
 
-            foreach (var ((plant, group), count) in payment) data.Inventory[PlotWork.ProduceKey(plant, group)] -= count;
+            foreach (var ((plant, group), count) in payment) 
+            {
+                if (count == 0) continue;
+                data.Inventory[PlotWork.ProduceKey(plant, group)] -= count; 
+            }
             if (item != null) data.Inventory[item.Key] = data.Inventory.GetValueOrDefault(item.Key) + item.Count;
             data.StallOffer[stall.Id] = GoodwillOf(stall) + paid - price;
             return WorkResult.Done;

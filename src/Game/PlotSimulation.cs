@@ -3,7 +3,7 @@
 namespace Rozwojowa_Uprawa.src.Game
 {
     // The worst thing a plant has to live with right now. None = a perfect day.
-    public enum Problem { None, Dry, Wet, Cold, Hot, Hungry, Crowded, Packed }
+    public enum Problem { None, Dry, Wet, Cold, Hot, Hungry, Crowded, Packed, Weeds }
 
     // What one day does to a plot: first the soil, then the plants in it. Knows nothing about saves, the clock or the UI.
     public static class PlotSimulation
@@ -25,6 +25,10 @@ namespace Rozwojowa_Uprawa.src.Game
         private const double RipeningStart = 0.8;         // the last fifth of the growth
         private const double CrowdingPerNeighbour = 0.15; // placeholder
         private const double MinCrowding = 0.2;           // placeholder
+
+        private const double WeedChancePerDegree = 0.004; // per tile and day; placeholder
+        private const int HarmlessWeeds = 2;              // around a plant; placeholder
+        private const double WeedLoss = 0.12;             // per weed above that; placeholder
 
         public static void SimulateDay(Plot plot, RainIntensity rain, double temperature)
         {
@@ -50,6 +54,15 @@ namespace Rozwojowa_Uprawa.src.Game
             if (plot.Crops.Count == 0) plot.Fertility = Math.Min(100, plot.Fertility + FallowRecovery); // resting soil recovers
 
             foreach (var crop in plot.Crops) GrowCrop(plot, crop, temperature);
+        }
+
+        // Weeds come up anywhere, also under the plants, and the warmer it is, the faster
+        public static void SpreadWeeds(Plot plot, double temperature, Random luck)
+        {
+            for (int tile = 0; tile < PlotWork.TilesOf(plot.Kind); tile++)
+            {
+                if (luck.NextDouble() < WeedChancePerDegree * temperature && !plot.Weeds.Contains(tile)) plot.Weeds.Add(tile);
+            }
         }
 
         private static void GrowCrop(Plot plot, PlantedCrop crop, double temperature)
@@ -85,7 +98,8 @@ namespace Rozwojowa_Uprawa.src.Game
                 (temperature < type.Temperature.Min ? Problem.Cold : Problem.Hot, type.Temperature.Factor(temperature)),
                 (Problem.Hungry, Math.Clamp(plot.Fertility / type.Fertility, 0, 1)),
                 (Problem.Crowded, CrowdingFactor(plot, crop, type)),
-                (Problem.Packed, Math.Clamp(1 - 0.5 * (plot.Compactness - LooseEnough) / 35, 0.5, 1)) // half at 80, the most soil can settle to
+                (Problem.Packed, Math.Clamp(1 - 0.5 * (plot.Compactness - LooseEnough) / 35, 0.5, 1)), // half at 80, the most soil can settle to
+                (Problem.Weeds, WeedFactor(plot, crop))
             ];
             var worst = factors.MinBy(factor => factor.Factor);
             return worst.Factor < 1 ? worst : (Problem.None, 1);
@@ -95,6 +109,14 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             int neighbours = plot.Crops.Count(other => other != crop && double.Hypot(other.X - crop.X, other.Y - crop.Y) < type.Spacing);
             return Math.Max(MinCrowding, 1 - CrowdingPerNeighbour * neighbours);
+        }
+
+        // Weeds on the plant's own tile and on the eight around it
+        private static double WeedFactor(Plot plot, PlantedCrop crop)
+        {
+            int columns = PlotWork.SizeOf(plot.Kind).Width;
+            int weeds = plot.Weeds.Count(tile => Math.Abs(tile % columns - crop.X) <= 1 && Math.Abs(tile / columns - crop.Y) <= 1);
+            return Math.Min(1, 1 - WeedLoss * (weeds - HarmlessWeeds));
         }
 
         private static double RainWater(RainIntensity rain) => rain switch

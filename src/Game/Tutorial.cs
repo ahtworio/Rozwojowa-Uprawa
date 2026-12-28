@@ -3,7 +3,7 @@
 namespace Rozwojowa_Uprawa.src.Game
 {
     // Every step is one button the player learns, in the order the buttons are introduced. Sleep comes back at the end of each day.
-    public enum TutorialStep { Radio, Till, Fertilize, Sow, Sleep, Inspect, Notepad, Water, Harvest, Chest, Market }
+    public enum TutorialStep { Radio, Till, Fertilize, Sow, Sleep, Inspect, Notepad, Water, Weed, Harvest, Chest, Market }
 
     public enum ButtonLock { Open, Locked, Hidden }
 
@@ -11,13 +11,10 @@ namespace Rozwojowa_Uprawa.src.Game
     // The current step is read from the plants, the soil and the chest, so it needs no place in the save and can't disagree with them.
     public class Tutorial(GameState state)
     {
-        public const int WeatherSeed = 1501;    // a mild spring with a dry start, the same for everyone
+        public const int Seed = 3220;           // a mild spring with a dry start, and weeds: the same for everyone
         public const double ThirstyWater = 1.5; // the soil on the second day
         private const double WateredWell = 7;
         private static readonly TimeSpan LongestJob = TimeSpan.FromHours(4.5);
-
-        // How buttons look before their first step: true = not there at all, false = grey. The author is still choosing.
-        public static bool HidesNewButtons { get; set; } = true;
 
         // Looking at something leaves no trace in the save. After a reload the player just looks again.
         private readonly HashSet<TutorialStep> seen = new();
@@ -31,7 +28,7 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             get
             {
-                if (Bed.Plot.Crops.Any(crop => crop.Growth >= 1)) return 3;
+                if (Bed.Plot.Crops.Count > 0 && Bed.Plot.Crops.All(crop => crop.Growth >= 1)) return 3; // weeds make some ripen later
                 if (CanSow) return 1;
                 if (state.IsLastDay) return 3;
                 return state.Clock.Week == 1 ? 1 : 2;
@@ -58,6 +55,7 @@ namespace Rozwojowa_Uprawa.src.Game
         {
             bool untouched = Bed.Plot.Crops.Count == 0 && Bed.Plot.Compactness > PlotWork.TilledCompactness;
             if (untouched && !seen.Contains(TutorialStep.Radio)) return TutorialStep.Radio;
+            if (Bed.Plot.Weeds.Count > 0) return TutorialStep.Weed; // only in old saves: nothing can be tilled or sown before that
             if (untouched) return TutorialStep.Till;
             if (Bed.CountOf(PlotWork.FertilizerKey) > 0 && Bed.Plot.Fertility < 100) return TutorialStep.Fertilize;
             return CanSow ? TutorialStep.Sow : TutorialStep.Sleep;
@@ -65,7 +63,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private TutorialStep ThirstyStep()
         {
-            if (Bed.Plot.Water >= WateredWell) return TutorialStep.Sleep;
+            if (Bed.Plot.Water >= WateredWell) return Bed.Plot.Weeds.Count > 0 ? TutorialStep.Weed : TutorialStep.Sleep;
             if (!seen.Contains(TutorialStep.Inspect)) return TutorialStep.Inspect;
             if (!seen.Contains(TutorialStep.Notepad)) return TutorialStep.Notepad;
             return TutorialStep.Water;
@@ -102,7 +100,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private static ButtonLock Closed(bool introduced)
         {
-            return introduced || !HidesNewButtons ? ButtonLock.Locked : ButtonLock.Hidden;
+            return introduced ? ButtonLock.Locked : ButtonLock.Hidden;
         }
 
         // The last button introduced so far. At bedtime, that is the last one of the day.
@@ -114,7 +112,7 @@ namespace Rozwojowa_Uprawa.src.Game
                 switch (Day)
                 {
                     case 1: return TutorialStep.Sleep;
-                    case 2: return TutorialStep.Water;
+                    case 2: return TutorialStep.Weed;
                     default: return TutorialStep.Market;
                 }
             }

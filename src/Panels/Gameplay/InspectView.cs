@@ -24,7 +24,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private static readonly Color RichSoil = Color.FromArgb(70, 125, 50);
 
         private Plot plot = new();
-        private PlantedCrop? crop; // null = bare soil
+        private PlantedCrop? crop; // null = bare soil or a weed
+        private bool weed;
         private double temperature;
         private int weeksStudied;
 
@@ -35,10 +36,11 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             Font = new Font("Segoe UI", 10F);
         }
 
-        public void ShowTile(Plot plot, PlantedCrop? crop, double temperature, int weeksStudied)
+        public void ShowTile(Plot plot, PlantedCrop? crop, bool weed, double temperature, int weeksStudied)
         {
             this.plot = plot;
             this.crop = crop;
+            this.weed = weed;
             this.temperature = temperature;
             this.weeksStudied = weeksStudied;
             Invalidate();
@@ -49,8 +51,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             base.OnPaint(e);
             var g = e.Graphics;
 
-            string closeUp = crop == null ? Loc.Get($"soil.feel.{Feel(plot.Water)}") : Describe(crop);
-            DrawText(g, closeUp, new Rectangle(0, 0, Width, LineHeight), TextFormatFlags.HorizontalCenter);
+            DrawText(g, CloseUp(), new Rectangle(0, 0, Width, LineHeight), TextFormatFlags.HorizontalCenter);
 
             if (weeksStudied < GameState.TipsAfter)
             {
@@ -62,6 +63,13 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             DrawBar(g, 1, "moisture", plot.Water, PlotSimulation.MaxWater, SoilUnits.Moisture, PlotView.SoilColor);
             DrawBar(g, 2, "density", plot.Compactness, 100, SoilUnits.Density, value => PlotView.Mix(LooseSoil, PackedSoil, value / 100));
             DrawBar(g, 3, "nitrogen", plot.Fertility, 100, SoilUnits.Nitrogen, value => PlotView.Mix(PoorSoil, RichSoil, value / 100));
+        }
+
+        private string CloseUp()
+        {
+            if (crop != null) return Describe(crop);
+            if (weed) return Loc.Get("inspect.weed");
+            return Loc.Get($"soil.feel.{Feel(plot.Water)}");
         }
 
         private string Describe(PlantedCrop crop)
@@ -113,10 +121,10 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             {
                 DrawText(g, Loc.Format($"soil.{key}.value", toRealUnit(value)), new Rectangle(bar.Right, y, NumberWidth, LineHeight), TextFormatFlags.HorizontalCenter);
             }
-
+            using var pen = new Pen(Color.Black);
             for (int x = 0; x < bar.Width; x++)
             {
-                using var pen = new Pen(colorOf(max * x / bar.Width));
+                pen.Color = (colorOf(max * x / bar.Width));
                 g.DrawLine(pen, bar.X + x, bar.Y, bar.X + x, bar.Bottom);
             }
 

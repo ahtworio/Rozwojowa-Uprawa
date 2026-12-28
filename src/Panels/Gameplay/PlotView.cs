@@ -158,6 +158,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var crop in plot.Crops) DrawCrop(g, crop);
+            foreach (int tile in plot.Weeds) DrawWeed(g, tile % Tiles.Width, tile / Tiles.Width);
             g.SmoothingMode = SmoothingMode.None;
 
             using var frame = new Pen(Color.White, 2);
@@ -188,6 +189,17 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             g.DrawEllipse(outline, centerX - size / 2, centerY - size / 2, size, size);
         }
 
+        // Three blades of grass, on top of the plants so that none can hide
+        private void DrawWeed(Graphics g, int x, int y)
+        {
+            float left = x * TileSize;
+            float bottom = (y + 0.95f) * TileSize;
+            using var blade = new Pen(Color.FromArgb(40, 95, 30), TileSize / 12f);
+            g.DrawLine(blade, left + 0.25f * TileSize, bottom, left + 0.12f * TileSize, bottom - 0.4f * TileSize);
+            g.DrawLine(blade, left + 0.28f * TileSize, bottom, left + 0.28f * TileSize, bottom - 0.55f * TileSize);
+            g.DrawLine(blade, left + 0.31f * TileSize, bottom, left + 0.46f * TileSize, bottom - 0.4f * TileSize);
+        }
+
         private static Color PlantColor(string plant) => plant switch
         {
             "radish" => Color.FromArgb(214, 62, 96),
@@ -207,6 +219,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             Problem.Hungry => Color.FromArgb(235, 235, 220),
             Problem.Crowded => Color.FromArgb(150, 60, 170),
             Problem.Packed => Color.FromArgb(110, 110, 110),
+            Problem.Weeds => Color.FromArgb(70, 90, 40),
             _ => Color.Black
         };
 

@@ -68,6 +68,7 @@ namespace Rozwojowa_Uprawa.src.Panels
             HookPreview(trackBar_MstrVol, AudioBus.Sfx);   // master has no sound of its own, so use SFX
             HookPreview(trackBar_SFXVol, AudioBus.Sfx);
             HookPreview(trackBar_VoiceVol, AudioBus.Voice); // same file for now, so the Voice slider is audible
+            label_VoiceVolume.Visible = trackBar_VoiceVol.Visible = false; // nobody talks in the game yet; delete this line when somebody does
             //
             radio_WMode_Windowed.Tag = WindowMode.Windowed;
             radio_WMode_Fullscreen.Tag = WindowMode.Fullscreen;

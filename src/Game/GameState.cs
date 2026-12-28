@@ -29,6 +29,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
         public int Cycle => data.Cycle;
         public bool IsTutorial => data.Cycle == 0;
+        private int Seed => IsTutorial ? Tutorial.Seed : data.WeatherSeed;
         public bool HasField => data.Cycle >= 2; // before that it just lies there, resting and getting hard
         public bool IsAnythingGrowing => data.Plots.Any(plot => plot.Crops.Count > 0);
         public bool IsGameOver => data.Cycle > LastCycle;
@@ -88,13 +89,16 @@ namespace Rozwojowa_Uprawa.src.Game
             }
             if (!usableWeather) 
             { 
-                int seed = IsTutorial ? Tutorial.WeatherSeed : data.WeatherSeed;
-                data.Weather = WeatherGenerator.Generate(seed, data.Cycle);
+                data.Weather = WeatherGenerator.Generate(Seed, data.Cycle);
             }
 
             data.HarvestLog.RemoveAll(record => record == null); // [null] in a hand-edited save gets past the deserializer
             data.Plots.RemoveAll(plot => plot == null);
-            foreach (var plot in data.Plots) plot.Crops.RemoveAll(crop => crop == null);
+            foreach (var plot in data.Plots)
+            {
+                plot.Crops.RemoveAll(crop => crop == null);
+                plot.Weeds.RemoveAll(tile => tile < 0 || tile >= PlotWork.TilesOf(plot.Kind));
+            }
             BedWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Bed), data);
             FieldWork = new PlotWork(Clock, FindOrAddPlot(PlotKind.Field), data);
             Market = new Market(Clock, data);
@@ -152,7 +156,11 @@ namespace Rozwojowa_Uprawa.src.Game
                 BedWork.Plot.Water = Tutorial.ThirstyWater;
                 return;
             }
-            while (!IsLastDay && Tutorial.Day == 2) PassWeek();
+            while (!IsLastDay && Tutorial.Day == 2)
+            {
+                BedWork.Plot.Weeds.Clear(); // the player just learned to weed, so the skipped weeks were good ones
+                PassWeek();
+            }
         }
 
         // Call at the start of a day. A player with nothing growing and no way to get seeds finds a pack on the doorstep.
@@ -166,6 +174,8 @@ namespace Rozwojowa_Uprawa.src.Game
 
         private void LiveThroughWeek()
         {
+            // fixed luck, so reloading a save can't give a cleaner week
+            var luck = new Random(Seed + 1000 * data.Cycle + Clock.Week);
             for (int day = 0; day < CurrentWeather.RainByDay.Length; day++)
             {
                 foreach (Plot plot in data.Plots)
@@ -174,6 +184,8 @@ namespace Rozwojowa_Uprawa.src.Game
                     // and one person can only tend the bed, the field is on its own
                     if (day > 0 && data.Routine == RoutineKind.Tend && plot.Kind == PlotKind.Bed) plot.Water = Math.Max(plot.Water, TendWater);
                     PlotSimulation.SimulateDay(plot, CurrentWeather.RainByDay[day], CurrentWeather.Temperature);
+                    // before the field belongs to the player, somebody mows it
+                    if (plot.Kind == PlotKind.Bed || HasField) PlotSimulation.SpreadWeeds(plot, CurrentWeather.Temperature, luck);
                 }
             }
             if (data.Routine == RoutineKind.Study && data.StudyPlant is { } plant)
@@ -192,7 +204,7 @@ namespace Rozwojowa_Uprawa.src.Game
             Clock.Reset();
             if (!IsGameOver)
             {
-                data.Weather = WeatherGenerator.Generate(data.WeatherSeed, data.Cycle);
+                data.Weather = WeatherGenerator.Generate(Seed, data.Cycle);
                 AddStarterPack(data);
             }
             return result;

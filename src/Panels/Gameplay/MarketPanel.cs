@@ -108,7 +108,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             if (state == null) return;
             var item = Wanted;
             var result = state.Market.Trade(stall, item, table);
-            if (result == WorkResult.NoTime) SetStatus(Loc.Get("plot.noTime"));
+            if (result == WorkResult.NoTime) SetStatus(Loc.Get("plot.problem.NoTime"));
             if (result != WorkResult.Done) return;
 
             table.Clear();

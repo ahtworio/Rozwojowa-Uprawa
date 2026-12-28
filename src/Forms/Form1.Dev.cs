@@ -27,9 +27,10 @@ namespace Rozwojowa_Uprawa
                 gameState.Sleep();
                 RefreshAfterCheat();
             });
-            devPanel.AddButton("Skip to the last week", () =>
+            devPanel.AddButton("Skip the tutorial / to the last week", () =>
             {
-                gameState.Clock.TrySetClock(gameState.Clock.TimeOfDay, GameClock.CycleLength);
+                if (gameState.IsTutorial) while (gameState.Sleep() == null) { }
+                else gameState.Clock.TrySetClock(gameState.Clock.TimeOfDay, GameClock.CycleLength);
                 RefreshAfterCheat();
             });
             devPanel.AddButton("Give produce", () =>
@@ -41,11 +42,6 @@ namespace Rozwojowa_Uprawa
             devPanel.AddButton("Give seeds and fertilizer", () =>
             {
                 gameState.GiveTestSupplies();
-                RefreshAfterCheat();
-            });
-            devPanel.AddButton("Tutorial: hide new buttons / grey", () =>
-            {
-                Tutorial.HidesNewButtons = !Tutorial.HidesNewButtons;
                 RefreshAfterCheat();
             });
             devPanel.AddButton("Weather: print summer (12345, 0)", () => PrintSummer(WeatherGenerator.Generate(12345, 0)));

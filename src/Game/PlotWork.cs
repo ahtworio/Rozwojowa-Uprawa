@@ -3,10 +3,11 @@ using System.Drawing;
 
 namespace Rozwojowa_Uprawa.src.Game
 {
-    public enum Job { Sow, Water, Till, Fertilize, Harvest }
+    public enum Job { Sow, Water, Weed, Till, Fertilize, Harvest }
 
     // Nothing = there was nothing to do here (tile taken, no seeds, bed already full of water...), and it cost no time.
-    public enum WorkResult { Done, Nothing, NoTime }
+    // PlantsInTheWay, WeedsInTheWay = something has to be cleared first.
+    public enum WorkResult { Done, Nothing, NoTime, PlantsInTheWay, WeedsInTheWay }
 
     // What the player can do to a plot. Every job costs time on the clock. Knows nothing about the UI.
     public class PlotWork(GameClock clock, Plot plot, SaveData data)
@@ -22,6 +23,8 @@ namespace Rozwojowa_Uprawa.src.Game
         private const int StartMinutes = 30;       // once per job per day
         private const int SowMinutes = 2;          // per tile
         private const int HarvestMinutes = 4;      // per tile
+        private const int WeedMinutes = 18;        // per weed in the bed
+        private const int FieldWeedMinutes = 6;    // and in the field, with a bigger fork
         private const int WaterMinutes = 6;        // per WaterStep, for a bed
         private const int TillMinutes = 240;       // for a bed
         public const int FertilizeMinutes = 240;   // per bag, wherever it goes
@@ -43,12 +46,17 @@ namespace Rozwojowa_Uprawa.src.Game
         private int startedWeek;
 
         public Plot Plot => plot;
-        public int TimeToTill => plot.Kind == PlotKind.Field ? 2 * TillMinutes : TillMinutes; // bigger, but with a bigger tool; placeholder
+        // The field is bigger, but so are the tools for it; placeholders
+        public int TimeToTill => plot.Kind == PlotKind.Field ? 2 * TillMinutes : TillMinutes;
+        private int MinutesPerWeed => plot.Kind == PlotKind.Field ? FieldWeedMinutes : WeedMinutes;
 
         public static string SeedKey(string plant) => $"seed:{plant}";
         public static string ProduceKey(string plant, string qualityGroup) => $"{plant}:{qualityGroup}";
         public int CountOf(string key) => data.Inventory.GetValueOrDefault(key);
         public PlantedCrop? CropAt(int x, int y) => plot.Crops.Find(crop => crop.X == x && crop.Y == y);
+
+        public bool HasWeed(int x, int y) => plot.Weeds.Contains(TileNumber(x, y));
+        private int TileNumber(int x, int y) => y * SizeOf(plot.Kind).Width + x;
 
         // Would a plant here crowd another one, or be crowded by it?
         public bool IsTooClose(string plant, int x, int y)
@@ -67,6 +75,7 @@ namespace Rozwojowa_Uprawa.src.Game
             var size = SizeOf(plot.Kind);
             bool inside = x >= 0 && x < size.Width && y >= 0 && y < size.Height;
             if (!inside || CropAt(x, y) != null || CountOf(SeedKey(plant)) <= 0) return WorkResult.Nothing;
+            if (HasWeed(x, y)) return WorkResult.WeedsInTheWay;
             if (!TryPay(Job.Sow, SowMinutes * Plants.All[plant].Tiles)) return WorkResult.NoTime;
 
             data.Inventory[SeedKey(plant)]--;
@@ -83,9 +92,23 @@ namespace Rozwojowa_Uprawa.src.Game
             return WorkResult.Done;
         }
 
+        // Digging also loosens the soil a bit, so a bed that is weeded often doesn't get hard between the plants.
+        // All tiles together would take it about two thirds of the way to freshly tilled.
+        public WorkResult Weed(int x, int y)
+        {
+            if (!HasWeed(x, y)) return WorkResult.Nothing;
+            if (!TryPay(Job.Weed, MinutesPerWeed)) return WorkResult.NoTime;
+
+            plot.Weeds.Remove(TileNumber(x, y));
+            plot.Compactness -= Math.Max(0, plot.Compactness - TilledCompactness) / TilesOf(plot.Kind);
+            return WorkResult.Done;
+        }
+
         public WorkResult Till()
         {
             if (plot.Compactness <= TilledCompactness) return WorkResult.Nothing;
+            if (plot.Crops.Count > 0) return WorkResult.PlantsInTheWay;
+            if (plot.Weeds.Count > 0) return WorkResult.WeedsInTheWay;
             if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToTill))) return WorkResult.NoTime;
 
             plot.Compactness = TilledCompactness;
@@ -136,6 +159,7 @@ namespace Rozwojowa_Uprawa.src.Game
         // Equal crops share one record, or a full field would fill the save with hundreds of copies
         private void Log(string plant, double quality)
         {
+            quality = Math.Round(quality, 1); // or no two crops would ever be equal
             var same = data.HarvestLog.Find(old => old.Cycle == data.Cycle && old.Week == clock.Week && old.Plant == plant && old.Quality == quality);
             if (same != null) same.Count++;
             else data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = plant, Quality = quality, Count = 1 });

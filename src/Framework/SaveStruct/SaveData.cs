@@ -1,4 +1,4 @@
-namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
+﻿namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
 {
     public enum PlotKind {Bed, Field}
     public enum RoutineKind {Study,Tend}
@@ -17,6 +17,7 @@ namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
     {
         public PlotKind Kind { get; set; }
         public List<PlantedCrop> Crops { get; set; } = new();
+        public List<int> Weeds { get; set; } = new(); // tile numbers, counted row by row: y * columns + x
         public double Water { get; set; } = 5.0;
         public double Compactness { get; set; } = 50;
         public double Fertility { get; set; } = 75;

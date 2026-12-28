@@ -31,7 +31,12 @@
       "till": "Spulchnij ({0} h)",
       "inspect": "Przyjrzyj się",
       "fertilize": "Nawieź ({0} h, zostało {1})",
-      "noTime": "Dziś nie starczy już czasu."
+      "weed": "Wypiel (chwasty: {0})",
+      "problem": {
+          "NoTime": "Dziś nie starczy już czasu.",
+          "PlantsInTheWay": "Spulchnić można tylko puste miejsce. Między roślinami ziemię rozluźnia pielenie.",
+          "WeedsInTheWay": "Przeszkadzają chwasty. Najpierw trzeba wypielić."
+      }
   },
   "soil": {
       "name": "Ziemia",
@@ -68,6 +73,7 @@
   },
   "inspect": {
       "plant": "{0}: wzrost {1}%, jakość {2:0.#}. {3}",
+      "weed": "Chwast. Zabiera wodę i światło roślinom wokół.",
       "state": {
           "None": "Ma się dobrze.",
           "Ripe": "Dojrzałe!",
@@ -77,7 +83,8 @@
           "Hot": "Za gorąco.",
           "Hungry": "Uboga ziemia.",
           "Crowded": "Za ciasno.",
-          "Packed": "Zbita ziemia."
+          "Packed": "Zbita ziemia.",
+          "Weeds": "Za dużo chwastów."
       }
   },
   "plant": {
@@ -90,8 +97,8 @@
   "notepad": {
       "close": "Zamknij",
       "soil": {
-          "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
-          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
+          "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek. Chwasty wracają co tydzień, a gdy jest ciepło, szybciej.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
+          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. Spulchnić można tylko puste miejsce, ale pielenie też rozluźnia ziemię. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
           "numbers": "Rośliny więdną przy wilgotności {0:0.#}%\nZiemia nie utrzyma więcej niż {1:0.#}%\nGęstsza niż {2:0.00} g/cm³ spowalnia korzenie\nŚwieżo spulchniona: {3:0.00} g/cm³\nWorek nawozu daje grządce {4:0.#} g/m² azotu"
       },
       "radish": {
@@ -159,7 +166,7 @@
       },
       "day3": {
           "title": "Pora zbiorów",
-          "message": "Woda pomogła i kilka tygodni później rzodkiewki są dojrzałe.\n\nNie zostawiaj dojrzałych roślin zbyt długo w ziemi, bo będą coraz gorsze."
+          "message": "Podlewanie i pielenie pomogły. Kilka tygodni później rzodkiewki są dojrzałe.\n\nNie zostawiaj dojrzałych roślin zbyt długo w ziemi, bo będą coraz gorsze."
       },
       "hint": {
           "Radio": "Włącz radio. Powie ci, jaka będzie pogoda przez następne dwa tygodnie.",
@@ -170,6 +177,7 @@
           "Inspect": "Idź na grządkę, kliknij „Przyjrzyj się” i wskaż roślinę. Co jej jest?",
           "Notepad": "Co lubi rzodkiewka? Sprawdź w notatniku.",
           "Water": "Chce im się pić. Weź wodę i trzymaj przycisk myszy nad grządką, aż ziemia ściemnieje.",
+          "Weed": "Wyrosły też chwasty. Wypiel całą grządkę i wyciągaj je z korzeniami, bo okradają twoje rzodkiewki.",
           "Harvest": "Zbierz wszystkie rzodkiewki. Tu też możesz przeciągać.",
           "Chest": "Twoje zbiory są w skrzyni obok domu. Zajrzyj do niej.",
           "Market": "Idź na targ. Wybierz, co chcesz dostać, połóż tyle rzodkiewek, żeby starczyło na cenę, i wymień."

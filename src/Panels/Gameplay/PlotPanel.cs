@@ -9,12 +9,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private readonly PlotView view = new() { Name = "plotView" };
         private readonly InspectView inspectView = new() { Name = "inspectView", Visible = false };
         private readonly List<(PlantType Plant, Button Button)> seedButtons = new();
-        private readonly Button button_Water, button_Harvest, button_Till, button_Fertilize, button_StrongFertilizer, button_Inspect;
+        private readonly Button button_Water, button_Harvest, button_Weed, button_Till, button_Fertilize, button_StrongFertilizer, button_Inspect;
 
         private GameState? state;
         private PlotWork? work;
 
-        // the tool in hand: water, harvest, or sowing one kind of plant
+        // the tool in hand: water, harvest, the weeding fork, or sowing one kind of plant
         private Job tool = Job.Water;
         private string seedInHand = "";
         private bool inspecting;
@@ -29,6 +29,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             }
             button_Water = AddMenuButton("button_Water", () => TakeTool(Job.Water));
             button_Harvest = AddMenuButton("button_Harvest", () => TakeTool(Job.Harvest));
+            button_Weed = AddMenuButton("button_Weed", () => TakeTool(Job.Weed));
             button_Till = AddMenuButton("button_Till", () => { if (work != null) Report(work.Till()); });
             button_Fertilize = AddMenuButton("button_Fertilize", () => { if (work != null) Report(work.Fertilize()); });
 
@@ -91,6 +92,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             {
                 case Job.Sow: return TutorialStep.Sow;
                 case Job.Water: return TutorialStep.Water;
+                case Job.Weed: return TutorialStep.Weed;
                 default: return TutorialStep.Harvest;
             }
         }
@@ -119,6 +121,9 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                     // only holding pours: the press already watered, and a quick swipe must not cost hours
                     if (!e.IsClick && !e.IsDrag) Report(work.Water());
                     break;
+                case Job.Weed:
+                    Report(work.Weed(e.Tile.X, e.Tile.Y));
+                    break;
                 case Job.Harvest:
                     bool ripe = work.CropAt(e.Tile.X, e.Tile.Y) is { Growth: >= 1 };
                     if (ripe || e.IsClick) Report(work.Harvest(e.Tile.X, e.Tile.Y)); // dragging never pulls out unripe plants
@@ -129,7 +134,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private void Report(WorkResult result)
         {
             if (result == WorkResult.Nothing) return;
-            SetStatus(result == WorkResult.NoTime ? Loc.Get("plot.noTime") : "");
+            SetStatus(result == WorkResult.Done ? "" : Loc.Get($"plot.problem.{result}"));
             if (result == WorkResult.Done) RaisePlayerActed();
             RefreshAll();
         }
@@ -145,6 +150,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             LockBack(tutorial.LockOfBack(GameLocation.Bed));
             LockMenuButton(button_Water, tutorial.LockOf(TutorialStep.Water));
             LockMenuButton(button_Harvest, tutorial.LockOf(TutorialStep.Harvest));
+            LockMenuButton(button_Weed, tutorial.LockOf(TutorialStep.Weed));
             LockMenuButton(button_Till, tutorial.LockOf(TutorialStep.Till));
             LockMenuButton(button_Fertilize, tutorial.LockOf(TutorialStep.Fertilize));
             LockMenuButton(button_Inspect, tutorial.LockOf(TutorialStep.Inspect));
@@ -157,6 +163,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                 button.Text = Loc.Format("plot.sow", Loc.Get($"plant.{plant.Id}"), seeds);
                 Mark(button, inHand && tool == Job.Sow && seedInHand == plant.Id);
             }
+            button_Weed.Text = Loc.Format("plot.weed", work.Plot.Weeds.Count);
             button_Till.Text = Loc.Format("plot.till", work.TimeToTill / 60);
             int fertilizer = work.CountOf(PlotWork.FertilizerKey);
             if (fertilizer == 0) button_Fertilize.Enabled = false;
@@ -166,6 +173,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_StrongFertilizer.Text = Loc.Format("plot.fertilizeStrong", PlotWork.FertilizeMinutes / 60, strong);
             Mark(button_Water, inHand && tool == Job.Water);
             Mark(button_Harvest, inHand && tool == Job.Harvest);
+            Mark(button_Weed, inHand && tool == Job.Weed);
 
             view.ShowPlot(work.Plot, state.CurrentWeather.Temperature);
             ShowInspected();
@@ -174,8 +182,8 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private void ShowInspected()
         {
             if (state == null || work == null) return;
-            var crop = work.CropAt(view.CursorTile.X, view.CursorTile.Y);
-            inspectView.ShowTile(work.Plot, crop, state.CurrentWeather.Temperature, state.WeeksStudied(GameState.SoilTopic));
+            var tile = view.CursorTile;
+            inspectView.ShowTile(work.Plot, work.CropAt(tile.X, tile.Y), work.HasWeed(tile.X, tile.Y), state.CurrentWeather.Temperature, state.WeeksStudied(GameState.SoilTopic));
         }
 
         protected override void ApplyLanguage()

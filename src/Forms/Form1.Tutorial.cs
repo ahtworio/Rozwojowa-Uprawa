@@ -21,7 +21,7 @@ namespace Rozwojowa_Uprawa
 
         private void SetupTutorial()
         {
-            Controls.Add(label_Hint);
+            stage.Controls.Add(label_Hint);
             Loc.Changed += (s, e) => UpdateTutorial();
         }
 

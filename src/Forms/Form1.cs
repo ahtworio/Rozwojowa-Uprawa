@@ -13,6 +13,7 @@ namespace Rozwojowa_Uprawa
         private readonly WindowSettings windowSettings;
         private readonly SettingsPanel settingsPanel = new();
         private readonly ConfirmPanel confirmPanel = new();
+        private readonly TransitionPanel transition = new();
         private readonly MainMenuPanel mainMenuPanel = new();
         private readonly AboutPanel aboutPanel = new();
         private readonly GameSlotsPanel slotsPanel = new();
@@ -25,6 +26,7 @@ namespace Rozwojowa_Uprawa
         private readonly MessagePanel messagePanel = new();
         private readonly NotepadPanel notepadPanel = new();
         private readonly PausePanel pausePanel = new();
+        private readonly StagePanel stage = new();
         private readonly GameState gameState = new();
 
         private const int AutosavesKept = 3;
@@ -49,10 +51,19 @@ namespace Rozwojowa_Uprawa
             settingsPanel.CloseRequested += (s, e) => CloseSettings();
             settingsPanel.ApplyClicked += (s, e) =>
             {
+                var oldLook = (ClientSize, Loc.Code);
                 Loc.Load(windowSettings.Language);
                 windowSettings.ApplyTo(this);
                 windowSettings.ApplyAudio();
                 windowSettings.Save();
+
+                if (pausePanel.Visible && oldLook != (ClientSize, Loc.Code)) // the picture of the game behind the menu is out of date: open both again
+                {
+                    CloseSettings();
+                    pausePanel.Dismiss();
+                    pausePanel.Open(this);
+                    OpenSettings();
+                }
             };
             Controls.Add(settingsPanel);
             settingsPanel.BringToFront(); // draws over the other controls
@@ -79,7 +90,11 @@ namespace Rozwojowa_Uprawa
             messagePanel.Dock = DockStyle.Fill;
             messagePanel.UseBackdrop = true;                 // set in code, so it doesn't depend on the designer
             messagePanel.Visible = false;
-            messagePanel.CloseRequested += (s, e) => messagePanel.Dismiss();
+            messagePanel.CloseRequested += (s, e) =>
+            {
+                messagePanel.Dismiss();
+                messagePanel.WhenClosed?.Invoke();
+            };
             Controls.Add(messagePanel);
 
             notepadPanel.Dock = DockStyle.Fill;
@@ -96,7 +111,7 @@ namespace Rozwojowa_Uprawa
             yardPanel.TravelRequested += (s, place) => ShowScreen(place);
             yardPanel.CloseRequested += (s, e) => pausePanel.Open(this);
             yardPanel.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
-            Controls.Add(yardPanel);
+            stage.Controls.Add(yardPanel);
 
             foreach (var screen in new GameplayPanel[] { bedPanel, fieldPanel, homePanel, marketPanel })
             {
@@ -109,13 +124,13 @@ namespace Rozwojowa_Uprawa
                 };
                 screen.CloseRequested += (s, e) => pausePanel.Open(this);
                 screen.TabEdgeReached += (s, edgeArgs) => MoveFocusTo(hudPanel, edgeArgs);
-                Controls.Add(screen);
+                stage.Controls.Add(screen);
             }
             homePanel.SleepRequested += (s, e) => AskToSleep();
 
             hudPanel.Visible = false;
             hudPanel.PauseClicked += (s, e) => pausePanel.Open(this); 
-            Controls.Add(hudPanel);
+            stage.Controls.Add(hudPanel);
             hudPanel.NotepadClicked += (s, e) => OpenNotepad();
             yardPanel.ChestClicked += (s, e) =>
             {
@@ -131,6 +146,10 @@ namespace Rozwojowa_Uprawa
             };
             UpdateHudClock();
             SetupTutorial();
+            hudPanel.BringToFront(); // they lie on top of the screens, and the screens never move
+            label_Hint.BringToFront();
+
+            Controls.Add(transition);
 
             //pause menu construction
             pausePanel.Dock = DockStyle.Fill;
@@ -146,8 +165,13 @@ namespace Rozwojowa_Uprawa
             pausePanel.SaveClicked += (s, e) =>
             {
                 if (TrySave(SaveKind.Manual)) Notify(Loc.Get("dialog.information.saved.title"), Loc.Get("dialog.information.saved.message"));
+                else NotifySaveFailed();
             };
-            pausePanel.MainMenuClicked += (s, e) => Confirm(Loc.Get("dialog.leaveGame.title"), Loc.Get("dialog.leaveGame.message"), ReturnToMenu);
+            pausePanel.MainMenuClicked += (s, e) => Confirm(Loc.Get("dialog.leaveGame.title"), Loc.Get("dialog.leaveGame.message"), () => transition.Cover(this, () =>
+            {
+                ReturnToMenu();
+                transition.Rest(() => transition.Uncover());
+            }));
 
             //main menu panel construction
             mainMenuPanel.OptionsClicked += (s, e) => OpenSettings();
@@ -158,7 +182,7 @@ namespace Rozwojowa_Uprawa
                 if (SaveManager.GetLatestOverall() is { } latest) StartGame(latest);
             };
             mainMenuPanel.CloseRequested += (s, e) => Confirm(Loc.Get("dialog.quitGame.title"),Loc.Get("dialog.quitGame.message"), Close);
-            Controls.Add(mainMenuPanel);
+            stage.Controls.Add(mainMenuPanel);
             mainMenuPanel.SendToBack();
 
             //slots panel construction
@@ -172,13 +196,13 @@ namespace Rozwojowa_Uprawa
             slotsPanel.StartNewGameRequested += (s, slot) =>
             {
                 // a slot only counts as used after its first save, so a new game writes one right away
-                TryDiskWork(() => SaveManager.Save(slot, "", GameState.NewGame(), SaveKind.Auto));
+                if (!TryDiskWork(() => SaveManager.Save(slot, "", GameState.NewGame(), SaveKind.Auto))) NotifySaveFailed();
                 slotsPanel.ReloadAll();
             };
             slotsPanel.DeleteSlotRequested += (s, slot) =>
                 Confirm(Loc.Get("dialog.deleteSlot.title"),Loc.Format("dialog.deleteSlot.message", slot), () =>
                 {
-                    TryDiskWork(() => SaveManager.DeleteSlot(slot));
+                    if (!TryDiskWork(() => SaveManager.DeleteSlot(slot))) NotifySaveFailed();
                     slotsPanel.ReloadAll();
                 });
             slotsPanel.ContinueRequested += (s, entry) =>
@@ -192,28 +216,41 @@ namespace Rozwojowa_Uprawa
                 StartGame(entry);
             };
             Controls.Add(slotsPanel);
+            Controls.Add(stage); // the last one lies at the bottom, under all menus and popups
             //NOTE: this kind of panel construction is tiring to write and could possibly be completely unecessary
             //or at least much smaller if parts of construct sequence could be moved to the related panel.
 #if DEBUG
             SetupDevPanel();
 #endif
         }
-        //background bullshit
-        private readonly Image background = Properties.Resources.MMenu_BG;
 
-        protected override void OnPaintBackground(PaintEventArgs e)
-        {
-            RectangleF bounds = ImageFit.Cover(ClientSize, background.Size);
-            e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            e.Graphics.DrawImage(background,bounds);
-        }
         private void Form1_Load(object sender, EventArgs e)
         {
+            HideFromScreen(true); // until the first picture is painted, or the window is seen white and half its size
             windowSettings.ApplyTo(this); // starting state
             mainMenuPanel.setContinueEnabled();
-            mainMenuPanel.Open(this, backdrop: false); // focus the menu on startup
+            settingsPanel.CreateWindows();
             _=Audio.PlayMusicAsync("music/menu.opus");
         }
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            mainMenuPanel.FocusFirst(); // not in Load: before the window is shown, nothing can take the focus
+            Refresh();
+            HideFromScreen(false);
+        }
+
+        // The window is there and paints itself, but Windows doesn't put it on the screen
+        private void HideFromScreen(bool hide)
+        {
+            const int DWMWA_CLOAK = 13;
+            int value = hide ? 1 : 0;
+            DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref value, sizeof(int));
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
         private void UpdateHudClock()
         {
             int? weeksLeft = gameState.IsTutorial ? null : gameState.Clock.WeeksLeft;
@@ -225,31 +262,48 @@ namespace Rozwojowa_Uprawa
             confirmPanel.Ask(title, message, onYes, onNo);
             confirmPanel.Open(this);
         }
-        private void Notify(string title, string message)
+        private void Notify(string title, string message, Action? whenClosed = null)
         {
-            messagePanel.Tell(title, message);
+            messagePanel.Tell(title, message, whenClosed);
             messagePanel.Open(this);
         }
         private void StartGame(SaveEntry entry)
         {
+            transition.Cover(this, () =>
+            {
+                var news = EnterGame(entry);
+                if (hudPanel.Visible) transition.ShowTitle(DateTitle(), () => transition.Uncover(news));
+                else transition.Rest(() => transition.Uncover(news)); // back on the menu
+            });
+        }
+
+        private string DateTitle()
+        {
+            if (gameState.IsTutorial) return Loc.Format("transition.week", gameState.Clock.Week);
+            return Loc.Format("transition.season", gameState.Cycle, gameState.Clock.Week);
+        }
+
+        // Returns the popup that waits for the player there, if there is one
+        private Action? EnterGame(SaveEntry entry)
+        {
             if (slotsPanel.Visible) slotsPanel.Dismiss();
+            if (settingsPanel.Visible) CloseSettings();
+            if (aboutPanel.Visible) aboutPanel.Dismiss();
             if (mainMenuPanel.Visible) mainMenuPanel.Dismiss();
             if (!gameState.TryLoad(entry)) //this should never happen, but i prefer to be safe
             {
                 ReturnToMenu();
-                Notify(Loc.Get("dialog.information.saveBroken.title"), Loc.Get("dialog.information.saveBroken.message"));
-                return;
+                return () => Notify(Loc.Get("dialog.information.saveBroken.title"), Loc.Get("dialog.information.saveBroken.message"));
             }
             if (gameState.IsGameOver)
             {
                 ReturnToMenu();
-                ShowEnding();
-                return;
+                return ShowEnding;
             }
             UpdateHudClock();
             hudPanel.Visible = true;
             ShowScreen(GameLocation.Home); // a day starts at home
-            if (gameState.IsTutorial) NotifyTutorialDay();
+            return gameState.IsTutorial ? NotifyTutorialDay : null;
         }
         private bool TrySave(SaveKind kind) => TryDiskWork(() =>
         {
@@ -257,7 +311,8 @@ namespace Rozwojowa_Uprawa
             SaveManager.Prune(gameState.Slot, SaveKind.Auto, AutosavesKept);
         });
 
-        // Everything that writes or deletes save files goes through here: a full or locked disk is told to the player, it doesn't crash the game.
+        // Everything that writes or deletes save files goes through here: a full or locked disk doesn't crash the game.
+        // False = it failed, and the caller tells the player when there is something to see (NotifySaveFailed).
         private bool TryDiskWork(Action work)
         {
             try
@@ -268,11 +323,13 @@ namespace Rozwojowa_Uprawa
             catch(Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 //*Kaboom?*
-                Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message"));
                 Debug.WriteLine(ex.Message);
                 return false;
             }
         }
+
+        private void NotifySaveFailed(Action? whenClosed = null)
+            => Notify(Loc.Get("dialog.information.saveFailed.title"), Loc.Get("dialog.information.saveFailed.message"), whenClosed);
 
         private void OpenNotepad()
         {
@@ -295,9 +352,17 @@ namespace Rozwojowa_Uprawa
 
         private void GoToSleep()
         {
-            var result = gameState.Sleep();
-            if (gameState.Event is { } kind) AskForHelp(kind);
-            else WakeUp(result);
+            transition.Cover(this, () =>
+            {
+                // the tutorial skips weeks, and after the last day no week follows, so there are no days to watch
+                bool watching = !gameState.IsTutorial && !gameState.IsLastDay;
+                if (watching) transition.ShowWeek(DateTitle(), gameState.ThisWeek());
+
+                var result = gameState.Sleep();
+                if (gameState.Event is { } kind) transition.PassDays(gameState.EventDay + 1, () => AskForHelp(kind));
+                else if (watching) transition.PassDays(GameState.DaysInWeek, () => WakeUp(result));
+                else WakeUp(result);
+            });
         }
 
         // Something stopped the week. The rest of it passes after the answer.
@@ -310,9 +375,11 @@ namespace Rozwojowa_Uprawa
         private void Answer(EventKind kind, bool help)
         {
             int number = gameState.AnswerEvent(help);
-            WakeUp(null, kind, Loc.Format($"event.{kind}.{(help ? "helped" : "ignored")}", number));
+            string news = Loc.Format($"event.{kind}.{(help ? "helped" : "ignored")}", number);
+            transition.PassDays(GameState.DaysInWeek, () => WakeUp(null, kind, news));
         }
 
+        // Behind the curtain: the new day gets ready, then the curtain opens
         private void WakeUp(CycleResult? result, EventKind? happened = null, string news = "")
         {
             bool rescued = !gameState.IsGameOver && gameState.TryRescue();
@@ -320,7 +387,19 @@ namespace Rozwojowa_Uprawa
             else ShowScreen(GameLocation.Home);
             UpdateHudClock();
 
-            if (!TrySave(SaveKind.Auto)) return; // the error is on screen, don't cover it
+            // Saved right away, so quitting now loses nothing. If it fails, the player hears about it once the curtain is open, and the news of the day come after it.
+            bool saved = TrySave(SaveKind.Auto);
+            void Start() => StartDay(result, rescued, happened, news);
+            void Open() => transition.Uncover(saved ? Start : () => NotifySaveFailed(Start));
+            transition.Rest(() =>
+            {
+                if (gameState.IsGameOver) Open();
+                else transition.ShowTitle(DateTitle(), Open);
+            });
+        }
+
+        private void StartDay(CycleResult? result, bool rescued, EventKind? happened, string news)
+        {
             if (gameState.IsGameOver) ShowEnding();
             else if (result != null) ShowCycleResult(result);
             else if (gameState.IsTutorial) NotifyTutorialDay();
@@ -393,10 +472,7 @@ namespace Rozwojowa_Uprawa
             }
             HideGameScreens(keep: screen);
             PlaceScreen(screen);
-            screen.Open(this);
-
-            hudPanel.BringToFront();
-            label_Hint.BringToFront();
+            screen.Open(this, toFront: false);
             PlaceHud();
             UpdateTutorial();
         }
@@ -422,7 +498,7 @@ namespace Rozwojowa_Uprawa
             if (pausePanel.Visible) pausePanel.Dismiss();
             if (settingsPanel.Visible) CloseSettings();
             mainMenuPanel.setContinueEnabled();
-            mainMenuPanel.Open(this, backdrop: false);
+            mainMenuPanel.Open(this, backdrop: false, toFront: false);
         }
 
         private void OpenSettings()
@@ -478,6 +554,8 @@ namespace Rozwojowa_Uprawa
             if (settingsPanel.Visible) PlaceRightPanel(settingsPanel);
             if (aboutPanel.Visible) PlaceRightPanel(aboutPanel);
             if (slotsPanel.Visible) slotsPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            stage.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            mainMenuPanel.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
             PlaceHud();
             foreach (var screen in GameScreens)
             {
@@ -486,7 +564,6 @@ namespace Rozwojowa_Uprawa
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            background.Dispose();
             Audio.Shutdown();
             base.OnFormClosed(e);
         }

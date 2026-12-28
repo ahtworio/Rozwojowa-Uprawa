@@ -29,12 +29,14 @@
       "water": "Podlewaj",
       "harvest": "Zbieraj",
       "till": "Spulchnij ({0} h)",
+      "loosen": "Pazurki ({0} h)",
       "inspect": "Przyjrzyj się",
       "fertilize": "Nawieź ({0} h, zostało {1})",
       "weed": "Wypiel (chwasty: {0})",
       "problem": {
           "NoTime": "Dziś nie starczy już czasu.",
-          "PlantsInTheWay": "Spulchnić można tylko puste miejsce. Między roślinami ziemię rozluźnia pielenie.",
+          "PlantsInTheWay": "Spulchnić można tylko puste miejsce. Między roślinami użyj pazurków.",
+          "LooseAlready": "Ziemia jest już wystarczająco luźna.",
           "WeedsInTheWay": "Przeszkadzają chwasty. Najpierw trzeba wypielić."
       }
   },
@@ -98,7 +100,7 @@
       "close": "Zamknij",
       "soil": {
           "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek. Chwasty wracają co tydzień, a gdy jest ciepło, szybciej.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
-          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. Spulchnić można tylko puste miejsce, ale pielenie też rozluźnia ziemię. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
+          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. Spulchnić można tylko puste miejsce. Między roślinami użyj pazurków. Pielenie też trochę pomaga. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
           "numbers": "Rośliny więdną przy wilgotności {0:0.#}%\nZiemia nie utrzyma więcej niż {1:0.#}%\nGęstsza niż {2:0.00} g/cm³ spowalnia korzenie\nŚwieżo spulchniona: {3:0.00} g/cm³\nWorek nawozu daje grządce {4:0.#} g/m² azotu"
       },
       "radish": {
@@ -226,6 +228,10 @@
       "seed_lettuce_heat": "Nasiona sałaty letniej",
       "fertilizer": "Nawóz",
       "fertilizer_strong": "Mocny nawóz"
+  },
+  "transition": {
+      "week": "Tydzień {0}",
+      "season": "Sezon {0}, tydzień {1}"
   },
   "event": {
       "cost": "Zajmie to {0} h z twojego następnego dnia w ogrodzie.",

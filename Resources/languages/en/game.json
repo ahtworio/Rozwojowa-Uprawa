@@ -29,12 +29,14 @@
       "water": "Water",
       "harvest": "Harvest",
       "till": "Till ({0} h)",
+      "loosen": "Hand cultivator ({0} h)",
       "inspect": "Inspect",
       "fertilize": "Fertilize ({0} h, {1} left)",
       "weed": "Dig out weeds ({0})",
       "problem": {
           "NoTime": "Not enough time left today.",
-          "PlantsInTheWay": "Only an empty plot can be tilled. Between the plants, digging out weeds loosens the soil.",
+          "PlantsInTheWay": "Only an empty plot can be tilled. Between the plants, use the hand cultivator.",
+          "LooseAlready": "The soil is loose enough already.",
           "WeedsInTheWay": "Weeds are in the way. Dig them out first."
       }
   },
@@ -98,7 +100,7 @@
       "close": "Close",
       "soil": {
           "basics": "Dark soil is moist, pale soil is dry, and bluish soil holds too much water. Every harvest takes nitrogen out of it. Fertilizer brings it back, and so does rest, slowly. Weeds come back every week, faster when it's warm.\n\nThe better you know the soil, the more you see when you inspect it.",
-          "tips": "Tilled soil packs down again within about five weeks, and wet soil packs down the most. You can only till an empty plot, but digging out weeds loosens the soil too. In packed soil the roots grow slowly and water drains away slowly.",
+          "tips": "Tilled soil packs down again within about five weeks, and wet soil packs down the most. You can only till an empty plot. Between the plants, use the hand cultivator. Digging out weeds helps a little too. In packed soil the roots grow slowly and water drains away slowly.",
           "numbers": "Plants wilt at {0:0.#}% moisture\nThe soil can't hold more than {1:0.#}%\nPacked harder than {2:0.00} g/cm³, it slows the roots\nFreshly tilled: {3:0.00} g/cm³\nA bag of fertilizer gives the bed {4:0.#} g/m² of nitrogen"
       },
       "radish": {
@@ -225,6 +227,10 @@
       "seed_lettuce_heat": "Summer lettuce seeds",
       "fertilizer": "Fertilizer",
       "fertilizer_strong": "Strong fertilizer"
+  },
+  "transition": {
+      "week": "Week {0}",
+      "season": "Season {0}, week {1}"
   },
   "event": {
       "cost": "It would cost you {0} h of your next day in the garden.",

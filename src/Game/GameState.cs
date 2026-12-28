@@ -73,6 +73,7 @@ namespace Rozwojowa_Uprawa.src.Game
             if (!Clock.TrySetClock(TimeSpan.FromMinutes(entry.Data.TimeOfDayMinutes), entry.Data.Week)) return false;
             Slot = entry.Slot;
             Event = null;
+            forcedEvent = null;
             data = entry.Data;
             data.Cycle = Math.Clamp(data.Cycle, 0, LastCycle + 1); // a hand-edited save must not crash the game
             bool usableWeather = data.Weather.Count == GameClock.CycleLength; // if ever false at the end, weather has errors and needs to be regenerated
@@ -121,6 +122,7 @@ namespace Rozwojowa_Uprawa.src.Game
             data.StudyPlant = studyPlant;
         }
 
+        public List<ForecastDay> ThisWeek() => CurrentWeather.RainByDay.Select(rain => new ForecastDay(rain, CurrentWeather.Temperature, 1)).ToList();
         public List<ForecastDay> ListenToRadio() => Forecast.Read(data, Seed, Clock.Week);
         public double GradeOf(int cycle) => Grades.ForCycle(data, cycle);
         public double AverageGrade => Grades.Average(data);
@@ -128,11 +130,13 @@ namespace Rozwojowa_Uprawa.src.Game
         // Ends the played day. Usually the week passes; on the last day of a cycle, the cycle ends and its result comes back.
         public CycleResult? Sleep()
         {
+            var forced = forcedEvent;
+            forcedEvent = null; // the button said "tonight", so it doesn't wait for a better night
             if (IsLastDay) return EndCycle();
-            if (!IsTutorial && RollEvent() is { } roll)
+            if (!IsTutorial && RollEvent(forced) is { } roll)
             {
-                (Event, eventDay) = roll;
-                LiveThroughDays(0, eventDay);
+                (Event, EventDay) = roll;
+                LiveThroughDays(0, EventDay);
                 return null; // the rest of the week waits for AnswerEvent
             }
 
@@ -152,16 +156,12 @@ namespace Rozwojowa_Uprawa.src.Game
 
         // Set = the week stopped in the middle, and the player has to answer. Never in a save: the game is only saved on played days.
         public EventKind? Event { get; private set; }
-        private int eventDay;
+        public int EventDay { get; private set; } // 0 = the played day
 
         // Fixed luck like the weeds, so going to sleep again after a reload brings the same event
-        private (EventKind, int)? RollEvent()
+        private (EventKind, int)? RollEvent(EventKind? forced)
         {
-            if (forcedEvent is { } forced)
-            {
-                forcedEvent = null;
-                return (forced, 3);
-            }
+            if (forced is { } kind) return (kind, 3);
             return WeekEvents.Roll(data, Clock.Week, HasField, EventLuck());
         }
 
@@ -185,7 +185,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
             Event = null;
             data.Events.Add(kind);
-            LiveThroughDays(eventDay, DaysInWeek);
+            LiveThroughDays(EventDay, DaysInWeek);
             Clock.AdvanceWeek();
             if (help) Clock.TrySpend(TimeSpan.FromHours(WeekEvents.HoursOf(kind)));
             return number;
@@ -216,7 +216,7 @@ namespace Rozwojowa_Uprawa.src.Game
             return true;
         }
 
-        private const int DaysInWeek = 7;
+        public const int DaysInWeek = 7;
 
         private void LiveThroughDays(int first, int end)
         {

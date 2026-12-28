@@ -13,6 +13,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private static readonly StringFormat Centered = new() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
 
         private List<ForecastDay> days = new();
+        public bool FirstIsToday { get; init; } = true; // the radio starts today, a week that passes starts on Monday
 
         public ForecastView()
         {
@@ -46,7 +47,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             using var ink = new SolidBrush(Color.FromArgb(alpha, 40, 40, 40));
             g.FillRectangle(paper, card);
 
-            string name = index == 0 ? Loc.Get("home.today") : Loc.Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((index + 1) % 7)); // a week starts on Monday
+            string name = index == 0 && FirstIsToday ? Loc.Get("home.today") : Loc.Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((index + 1) % 7)); // a week starts on Monday
             int line = card.Height / 5;
             g.DrawString(name, Font, ink, new RectangleF(card.X, card.Y, card.Width, line), Centered);
             g.DrawString($"{day.Temperature:F0} °C", Font, ink, new RectangleF(card.X, card.Bottom - 2 * line, card.Width, line), Centered);

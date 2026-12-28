@@ -7,7 +7,7 @@ namespace Rozwojowa_Uprawa.src.Game
 
     // Nothing = there was nothing to do here (tile taken, no seeds, bed already full of water...), and it cost no time.
     // PlantsInTheWay, WeedsInTheWay = something has to be cleared first.
-    public enum WorkResult { Done, Nothing, NoTime, PlantsInTheWay, WeedsInTheWay }
+    public enum WorkResult { Done, Nothing, NoTime, PlantsInTheWay, WeedsInTheWay, LooseAlready }
 
     // What the player can do to a plot. Every job costs time on the clock. Knows nothing about the UI.
     public class PlotWork(GameClock clock, Plot plot, SaveData data)
@@ -28,10 +28,13 @@ namespace Rozwojowa_Uprawa.src.Game
         private const int FieldWeedMinutes = 6;    // and in the field, with a bigger fork
         private const int WaterMinutes = 6;        // per WaterStep, for a bed
         private const int TillMinutes = 240;       // for a bed
+        private const int LoosenMinutes = 120;     // for a bed
         public const int FertilizeMinutes = 240;   // per bag, wherever it goes
 
         private const double WaterStep = 0.5;
         public const double TilledCompactness = 20;     // placeholder
+        private const double LoosenedCompactness = 30;  // between the plants nobody gets as deep as with a spade; placeholder
+        private const double WeedLoosening = 0.25;      // digging out weeds on every tile does this share of the work of tilling; placeholder
         public const double FertilizerStrength = 40;    // for a bed; placeholder
         private const double StrongFertilizerStrength = 80; // placeholder
         private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
@@ -49,6 +52,7 @@ namespace Rozwojowa_Uprawa.src.Game
         public Plot Plot => plot;
         // The field is bigger, but so are the tools for it; placeholders
         public int TimeToTill => plot.Kind == PlotKind.Field ? 2 * TillMinutes : TillMinutes;
+        public int TimeToLoosen => plot.Kind == PlotKind.Field ? 2 * LoosenMinutes : LoosenMinutes;
         private int MinutesPerWeed => plot.Kind == PlotKind.Field ? FieldWeedMinutes : WeedMinutes;
 
         public static string SeedKey(string plant) => $"seed:{plant}";
@@ -99,18 +103,28 @@ namespace Rozwojowa_Uprawa.src.Game
             if (!TryPay(Job.Weed, MinutesPerWeed)) return WorkResult.NoTime;
 
             plot.Weeds.Remove(TileNumber(x, y));
-            plot.Compactness -= Math.Max(0, plot.Compactness - TilledCompactness) / TilesOf(plot.Kind);
+            plot.Compactness -= WeedLoosening * Math.Max(0, plot.Compactness - TilledCompactness) / TilesOf(plot.Kind);
             return WorkResult.Done;
         }
 
         public WorkResult Till()
         {
-            if (plot.Compactness <= TilledCompactness) return WorkResult.Nothing;
+            if (plot.Compactness <= TilledCompactness) return WorkResult.LooseAlready;
             if (plot.Crops.Count > 0) return WorkResult.PlantsInTheWay;
             if (plot.Weeds.Count > 0) return WorkResult.WeedsInTheWay;
             if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToTill))) return WorkResult.NoTime;
 
             plot.Compactness = TilledCompactness;
+            return WorkResult.Done;
+        }
+
+        // The hand cultivator, "pazurki": loosens the soil without hurting the plants in it
+        public WorkResult Loosen()
+        {
+            if (plot.Compactness <= LoosenedCompactness) return WorkResult.LooseAlready;
+            if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToLoosen))) return WorkResult.NoTime;
+
+            plot.Compactness = LoosenedCompactness;
             return WorkResult.Done;
         }
 

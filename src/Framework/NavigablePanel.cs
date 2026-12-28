@@ -91,15 +91,16 @@ namespace Rozwojowa_Uprawa.src.Framework
         protected bool EscapeCloses { get; set; }
 
         // backdrop: null = use the panel's UseBackdrop, true/false = force it for this call
-        public void Open(Form host, bool? backdrop = null)
+        // toFront: false for whole screens. They have their fixed place at the bottom, and jumping to the front would flash over the curtain of a transition.
+        public void Open(Form host, bool? backdrop = null, bool toFront = true)
         {
             if (!Visible)
             {
                 previousFocus = DeepActiveControl(host);                 // remember where the user was
                 if (backdrop ?? UseBackdrop) ShowBackdrop(host);         // must happen before Visible = true
-                Visible = true;
             }
-            BringToFront();
+            if (toFront) BringToFront(); // before it is visible, or it is painted behind the others first
+            Visible = true;
             FocusFirst();
         }
 
@@ -150,6 +151,31 @@ namespace Rozwojowa_Uprawa.src.Framework
         }
 
         // ---------- lifecycle ----------
+
+        // Every button and label is a window of its own and normally paints itself on the screen, one after another.
+        // With this style Windows collects the panel and everything in it into one picture first, so nobody sees it being built.
+        // It has to sit on the panels: on the form Windows ignores it.
+        internal const int WS_EX_COMPOSITED = 0x02000000;
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+                cp.ExStyle |= WS_EX_COMPOSITED;
+                return cp;
+            }
+        }
+
+        // Creates the windows of all controls while the panel is still hidden.
+        // Otherwise it happens during the first Open, and a panel with many controls is seen half finished.
+        public void CreateWindows() => CreateWindows(this);
+
+        private static void CreateWindows(Control control)
+        {
+            _ = control.Handle; // asking for it creates it
+            foreach (Control child in control.Controls) CreateWindows(child);
+        }
 
         public NavigablePanel()
         {

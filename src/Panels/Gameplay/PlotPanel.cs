@@ -9,7 +9,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
         private readonly PlotView view = new() { Name = "plotView" };
         private readonly InspectView inspectView = new() { Name = "inspectView", Visible = false };
         private readonly List<(PlantType Plant, Button Button)> seedButtons = new();
-        private readonly Button button_Water, button_Harvest, button_Weed, button_Till, button_Fertilize, button_StrongFertilizer, button_Inspect;
+        private readonly Button button_Water, button_Harvest, button_Weed, button_Till, button_Loosen, button_Fertilize, button_StrongFertilizer, button_Inspect;
 
         private GameState? state;
         private PlotWork? work;
@@ -31,6 +31,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             button_Harvest = AddMenuButton("button_Harvest", () => TakeTool(Job.Harvest));
             button_Weed = AddMenuButton("button_Weed", () => TakeTool(Job.Weed));
             button_Till = AddMenuButton("button_Till", () => { if (work != null) Report(work.Till()); });
+            button_Loosen = AddMenuButton("button_Loosen", () => { if (work != null) Report(work.Loosen()); });
             button_Fertilize = AddMenuButton("button_Fertilize", () => { if (work != null) Report(work.Fertilize()); });
 
             button_StrongFertilizer = AddMenuButton("button_StrongFertilizer", () => { if (work != null) Report(work.Fertilize(PlotWork.StrongFertilizerKey)); });
@@ -155,6 +156,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             LockMenuButton(button_Harvest, tutorial.LockOf(TutorialStep.Harvest));
             LockMenuButton(button_Weed, tutorial.LockOf(TutorialStep.Weed));
             LockMenuButton(button_Till, tutorial.LockOf(TutorialStep.Till));
+            LockMenuButton(button_Loosen, state.IsTutorial ? ButtonLock.Hidden : ButtonLock.Open); // the first season is too short to need it
             LockMenuButton(button_Fertilize, tutorial.LockOf(TutorialStep.Fertilize));
             LockMenuButton(button_Inspect, tutorial.LockOf(TutorialStep.Inspect));
 
@@ -168,6 +170,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             }
             button_Weed.Text = Loc.Format("plot.weed", work.Plot.Weeds.Count);
             button_Till.Text = Loc.Format("plot.till", work.TimeToTill / 60);
+            button_Loosen.Text = Loc.Format("plot.loosen", work.TimeToLoosen / 60);
             int fertilizer = work.CountOf(PlotWork.FertilizerKey);
             if (fertilizer == 0) button_Fertilize.Enabled = false;
             button_Fertilize.Text = Loc.Format("plot.fertilize", PlotWork.FertilizeMinutes / 60, fertilizer);

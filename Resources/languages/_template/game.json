@@ -29,12 +29,14 @@
         "water": "TRANSLATE ME.game.plot.water",
         "harvest": "TRANSLATE ME.game.plot.harvest",
         "till": "TRANSLATE ME.game.plot.till ({0})",
+        "loosen": "TRANSLATE ME.game.plot.loosen ({0})",
         "inspect": "TRANSLATE ME.game.plot.inspect",
         "fertilize": "TRANSLATE ME.game.plot.fertilize ({0}, {1})",
         "weed": "TRANSLATE ME.game.plot.weed {0}",
         "problem": {
             "NoTime": "TRANSLATE ME.game.plot.problem.NoTime",
             "PlantsInTheWay": "TRANSLATE ME.game.plot.problem.PlantsInTheWay",
+            "LooseAlready": "TRANSLATE ME.game.plot.problem.LooseAlready",
             "WeedsInTheWay": "TRANSLATE ME.game.plot.problem.WeedsInTheWay"
         }
     },
@@ -226,6 +228,10 @@
         "seed_lettuce_heat": "TRANSLATE ME.game.item.seed_lettuce_heat",
         "fertilizer": "TRANSLATE ME.game.item.fertilizer",
         "fertilizer_strong": "TRANSLATE ME.game.item.fertilizer_strong"
+    },
+    "transition": {
+        "week": "TRANSLATE ME.game.transition.week {0}",
+        "season": "TRANSLATE ME.game.transition.season {0} {1}"
     },
     "event": {
         "cost": "TRANSLATE ME.game.event.cost {0}",

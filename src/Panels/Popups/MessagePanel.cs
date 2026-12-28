@@ -6,6 +6,9 @@ namespace Rozwojowa_Uprawa.src.Panels
     {
         private const int MaxTextWidth = 18; // in text lines, so it grows when Windows scales the text
 
+        // What Form1 runs once the popup is closed, for example the next message
+        public Action? WhenClosed { get; private set; }
+
         public MessagePanel()
         {
             InitializeComponent();
@@ -33,8 +36,9 @@ namespace Rozwojowa_Uprawa.src.Panels
             panel_Box.Location = new Point(left, top);
         }
 
-        public void Tell(string title, string message)
+        public void Tell(string title, string message, Action? whenClosed = null)
         {
+            WhenClosed = whenClosed;
             label_Title.Text = title;
             label_Title.Visible = title != "";
             label_Message.Text = message;

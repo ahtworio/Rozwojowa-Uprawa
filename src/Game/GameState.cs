@@ -8,7 +8,7 @@ namespace Rozwojowa_Uprawa.src.Game
     public class GameState
     {
         public const int LastCycle = 2; // 0 = the tutorial, 1 and 2 are graded
-        private const double TendWater = 5; // tending never lets the bed get drier than this; placeholder
+        public const double TendWater = 5; // tending never lets the bed get drier than this; placeholder
 
         // Given at the start of a cycle, on top of whatever is left. The tutorial fills the whole bed, later packs only half of it.
         private static readonly (string Key, int Count)[][] StarterPacks =

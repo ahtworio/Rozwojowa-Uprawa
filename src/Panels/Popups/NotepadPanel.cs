@@ -3,83 +3,173 @@ using Rozwojowa_Uprawa.src.Game;
 
 namespace Rozwojowa_Uprawa.src.Panels
 {
-    // The notepad: one page for the soil and one per plant, and the more the player studied it, the more is written there.
+    // The notepad: an open book with bookmarks, drawn after the author's design. NotepadText writes it, BookPainter draws it.
     // Built in code, there is no designer file.
     public class NotepadPanel : NavigablePanel
     {
-        private const int BoxWidth = 540;
-        private const int BoxHeight = 480;
-        private const int Edge = 16;
-        private const int RowHeight = 34;
-        private const int TabWidth = 120;
-        private const int TabGap = 8;
+        private const int DesignHeight = 1080;       // the window height the book was drawn for
+        private const double SmallestScale = 0.65;   // any smaller and the text can't be read, so then the book fills the window instead
+        private const int TagRight = 1231, TagTop = 66, TagStep = 70; // sizes as in the design, see BookPainter
+        private const int CloseTagTop = 660; // above the arrow, or it covers it when it slides out
+        private static readonly Size TagSize = new(74, 62);
+        private static readonly Rectangle BackArrow = new(46, 736, 134, 55), ForwardArrow = new(1014, 736, 134, 55);
 
-        private readonly Panel panel_Box = new() { Size = new Size(BoxWidth, BoxHeight), BackColor = Color.FromArgb(250, 246, 232) };
-        private readonly Label label_Page = new() { Font = new Font("Segoe UI", 11F) };
-        private readonly Button button_Close = new() { Name = "button_Close", BackColor = SystemColors.Control };
-        private readonly List<(string Topic, Button Button)> tabs = new();
+        private readonly Dictionary<NotepadSection, BookTag> tags = new()
+        {
+            [NotepadSection.Garden] = new BookTag(Color.FromArgb(195, 66, 50)),
+            [NotepadSection.Tools] = new BookTag(Color.FromArgb(211, 191, 74)),
+            [NotepadSection.Plants] = new BookTag(Color.FromArgb(110, 173, 66)),
+            [NotepadSection.Market] = new BookTag(Color.FromArgb(59, 135, 176)),
+        };
+        private readonly BookTag closeTag = new(Color.FromArgb(120, 120, 120), "×") { Name = "tag_Close" };
+        private readonly BookArrow button_Back = new(forward: false) { Name = "button_Back" };
+        private readonly BookArrow button_Forward = new(forward: true) { Name = "button_Forward" };
 
         private GameState? state;
-        private string openTopic = GameState.SoilTopic;
+        private List<Spread> spreads = new();
+        private int open; // which spread
+        private BookPainter painter = new(1);
+        private Rectangle book;
 
         public NotepadPanel()
         {
             UseBackdrop = true;
+            EscapeCloses = true;
 
-            foreach (string topic in GameState.Topics)
+            foreach (var (section, tag) in tags)
             {
-                var button = new Button { Name = $"button_Tab_{topic}" };
-                button.Click += (s, e) => TurnTo(topic);
-                tabs.Add((topic, button));
-                panel_Box.Controls.Add(button);
+                tag.Name = $"tag_{section}";
+                tag.Click += (s, e) => TurnTo(spreads.FindIndex(spread => spread.Section == section));
             }
-            label_Page.SetBounds(Edge, Edge + RowHeight + Edge, BoxWidth - 2 * Edge, BoxHeight - 2 * RowHeight - 4 * Edge);
-            button_Close.SetBounds(Edge, BoxHeight - Edge - RowHeight, BoxWidth - 2 * Edge, RowHeight);
-            button_Close.Click += (s, e) => RaiseCloseRequested();
-            panel_Box.Controls.Add(label_Page);
-            panel_Box.Controls.Add(button_Close);
-            Controls.Add(panel_Box);
+            foreach (var tag in AllTags)
+            {
+                tag.GotFocus += (s, e) => PlaceTags(); // the one in focus shows its name
+                tag.LostFocus += (s, e) => PlaceTags();
+                Controls.Add(tag);
+            }
+            closeTag.Click += (s, e) => RaiseCloseRequested();
+            button_Back.Click += (s, e) => TurnTo(open - 1);
+            button_Forward.Click += (s, e) => TurnTo(open + 1);
+            Controls.Add(button_Back);
+            Controls.Add(button_Forward);
 
-            SetGroups(tabs.Select(tab => (Control)tab.Button).ToArray(), [button_Close]);
+            SetGroups([.. AllTags]);
+            SetGroupEntry(0, () => spreads.Count > 0 ? tags[spreads[open].Section] : null);
             ApplyLanguage();
         }
 
-        // Opens on the page the player read last, if the plant is still around. In the tutorial always on the radish.
+        private IEnumerable<BookTag> AllTags => [.. tags.Values, closeTag];
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) painter.Dispose();
+            base.Dispose(disposing);
+        }
+
+        // Opens where the player stopped reading. In the tutorial always on the radish.
         public void Bind(GameState state)
         {
             this.state = state;
-            int x = Edge;
-            foreach (var (topic, button) in tabs)
-            {
-                bool known = state.IsKnown(topic);
-                button.Visible = known;
-                if (!known) continue;
-                button.SetBounds(x, Edge, TabWidth, RowHeight);
-                x += TabWidth + TabGap;
-            }
-            if (state.IsTutorial) openTopic = "radish"; // the page the tutorial asks for
-            else if (!state.IsKnown(openTopic)) openTopic = GameState.SoilTopic;
-            TurnTo(openTopic);
+            WriteBook(state.IsTutorial ? "radish" : null);
         }
 
-        private void TurnTo(string topic)
+        // page: null = stay on the same one, if it is still in the book
+        private void WriteBook(string? page = null)
         {
-            openTopic = topic;
-            foreach (var (tabTopic, button) in tabs) button.BackColor = tabTopic == topic ? Color.Khaki : SystemColors.Control;
-            if (state != null) label_Page.Text = NotepadText.Describe(state, topic);
+            if (state == null) return;
+            page ??= spreads.Count > 0 ? spreads[open].Id : "";
+            spreads = NotepadText.Write(state);
+            foreach (var (section, tag) in tags) tag.Visible = spreads.Any(spread => spread.Section == section);
+            TurnTo(Math.Max(0, spreads.FindIndex(spread => spread.Id == page)));
         }
+
+        private void TurnTo(int spread)
+        {
+            if (spread < 0 || spread >= spreads.Count) return;
+            open = spread;
+
+            // the focus goes along with the pages
+            var tag = tags[spreads[open].Section];
+            if (!tag.Focused && tags.Values.Any(other => other.Focused)) FocusItem(tag);
+
+            button_Back.Visible = open > 0;
+            button_Forward.Visible = open < spreads.Count - 1;
+            PlaceTags();
+            Invalidate();
+        }
+
+        // Left and right turn the pages, up and down go through the bookmarks
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData is not (Keys.Left or Keys.Right)) return base.ProcessCmdKey(ref msg, keyData);
+            TurnTo(keyData == Keys.Left ? open - 1 : open + 1);
+            return true;
+        }
+
+        // A click beside the book closes it
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (!book.Contains(e.Location)) RaiseCloseRequested();
+        }
+
+        // ---------- layout and drawing ----------
 
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (panel_Box != null) panel_Box.Location = new Point((Width - BoxWidth) / 2, (Height - BoxHeight) / 2);
+            if (Width == 0 || Height == 0) return; // minimized
+
+            double wanted = Math.Max((double)Height / DesignHeight, SmallestScale);
+            double fits = Math.Min(0.96 * Width / TagRight, 0.96 * Height / BookPainter.DesignSize.Height);
+            double scale = Math.Min(wanted, fits);
+            painter.Dispose();
+            painter = new BookPainter(scale);
+
+            var size = new Size((int)(BookPainter.DesignSize.Width * scale), (int)(BookPainter.DesignSize.Height * scale));
+            int allWidth = (int)(TagRight * scale); // the bookmarks stick out on the right
+            book = new Rectangle((Width - allWidth) / 2, (Height - size.Height) / 2, size.Width, size.Height);
+
+            button_Back.Bounds = OnBook(BackArrow);
+            button_Forward.Bounds = OnBook(ForwardArrow);
+            PlaceTags();
+        }
+
+        private double BookScale => (double)book.Width / BookPainter.DesignSize.Width;
+        private Rectangle OnBook(Rectangle design) => new(
+            book.X + (int)(design.X * BookScale), book.Y + (int)(design.Y * BookScale),
+            (int)(design.Width * BookScale), (int)(design.Height * BookScale));
+
+        private void PlaceTags()
+        {
+            if (book.Width == 0) return;
+            int top = TagTop;
+            foreach (var (section, tag) in tags)
+            {
+                bool isOpen = spreads.Count > 0 && spreads[open].Section == section;
+                PlaceTag(tag, top, isOpen);
+                top += TagStep;
+            }
+            PlaceTag(closeTag, CloseTagTop, false);
+        }
+
+        private void PlaceTag(BookTag tag, int top, bool isOpen)
+        {
+            var place = OnBook(new Rectangle(TagRight - TagSize.Width, top, TagSize.Width, TagSize.Height));
+            tag.Place(place.Right, place.Top, place.Size, isOpen || tag.Focused);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (spreads.Count > 0) painter.Draw(e.Graphics, book.Location, spreads[open]);
+            base.OnPaint(e); // last, because it draws the frame around the item in focus
         }
 
         protected override void ApplyLanguage()
         {
-            foreach (var (topic, button) in tabs) button.Text = NotepadText.NameOf(topic);
-            button_Close.Text = Loc.Get("notepad.close");
-            TurnTo(openTopic);
+            foreach (var (section, tag) in tags) tag.Text = Loc.Get($"notepad.section.{section}");
+            closeTag.Text = Loc.Get("notepad.close");
+            WriteBook();
         }
     }
 }

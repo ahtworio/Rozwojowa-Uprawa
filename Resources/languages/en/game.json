@@ -100,30 +100,131 @@
       "close": "Close",
       "soil": {
           "basics": "Dark soil is moist, pale soil is dry, and bluish soil holds too much water. Every harvest takes nitrogen out of it. Fertilizer brings it back, and so does rest, slowly. Weeds come back every week, faster when it's warm.\n\nThe better you know the soil, the more you see when you inspect it.",
-          "tips": "Tilled soil packs down again within about five weeks, and wet soil packs down the most. You can only till an empty plot. Between the plants, use the hand cultivator. Digging out weeds helps a little too. In packed soil the roots grow slowly and water drains away slowly.",
+          "tips": "Tilled soil packs down again within about five weeks, and wet soil packs down the most. You can only till an empty plot. Between the plants, use the hand cultivator. Under the furrows the soil dries out slower, until rain washes them away (drizzle can't). Digging out weeds helps a little too. In packed soil the roots grow slowly and water drains away slowly.",
           "numbers": "Plants wilt at {0:0.#}% moisture\nThe soil can't hold more than {1:0.#}%\nPacked harder than {2:0.00} g/cm³, it slows the roots\nFreshly tilled: {3:0.00} g/cm³\nA bag of fertilizer gives the bed {4:0.#} g/m² of nitrogen"
       },
       "radish": {
-          "basics": "It grows fast and likes cool weather and moist soil. It is small, so there is room for one on every tile."
+          "basics": "It grows fast and likes cool weather and moist soil. It is small, so there is room for one on every tile.",
+          "seedling": "Two small leaves, shaped like hearts.",
+          "early": "Rough leaves grow above the soil, a thin root below.",
+          "late": "The root swells and pushes its red top out of the soil.",
+          "ripe": "Round and crisp. Left too long, it turns woody."
       },
       "lettuce": {
           "basics": "It likes cool weather and moist soil. It grows big: leave a free tile on every side, or the plants crowd each other.",
-          "tips": "It eats a lot, so keep the soil rich. Best sown in weeks 3 to 7: before that the cold slows it down, later the heat does."
+          "tips": "It eats a lot, so keep the soil rich. Best sown in weeks 3 to 7: before that the cold slows it down, later the heat does.",
+          "seedling": "Two round leaves, close to the soil.",
+          "early": "New leaves open in a circle, like a rose.",
+          "late": "The inner leaves curl up into a head.",
+          "ripe": "The head is firm. Left too long, it turns bitter."
       },
       "lettuce_heat": "Summer lettuce grows slower, but it doesn't mind the heat. Best sown in weeks 4 to 12.",
       "onion": {
           "basics": "It likes mild weather and moist soil. It is small, so there is room for one on every tile, but it takes most of the season to grow.",
-          "tips": "Best sown in weeks 2 to 4, or it won't be ready in time. When it is almost ripe it wants dry soil, so stop watering it."
+          "tips": "Best sown in weeks 2 to 4, or it won't be ready in time. When it is almost ripe it wants dry soil, so stop watering it.",
+          "seedling": "A small bulb with its first green tip.",
+          "early": "Hollow leaves grow. Each one will be a ring of the onion.",
+          "late": "The bulb swells. From now on it wants dry soil.",
+          "ripe": "The leaves turn yellow and fall over."
       },
       "bean": {
           "basics": "It loves warmth and copes with drier soil than the others. There is room for one on every tile.",
-          "tips": "It doesn't need rich soil. Best sown in weeks 6 to 11: in spring it is far too cold for it."
+          "tips": "It doesn't need rich soil. Best sown in weeks 6 to 11: in spring it is far too cold for it.",
+          "seedling": "Two thick leaves lift the split bean out of the soil.",
+          "early": "The bush grows, three leaves on every stem.",
+          "late": "It has flowered, and thin pods hang down.",
+          "ripe": "The pods are full and snap when you bend them."
       },
       "numbers": "Moisture: {0:0.#} to {1:0.#}%\nTemperature: {2} to {3} °C\nNitrogen: {4:0.#} g/m² or more\nSoil density: {5:0.00} g/cm³ or less\nRipe after {6} good weeks",
       "ripening": "Moisture when almost ripe: {0:0.#} to {1:0.#}%",
       "studyMore": {
           "one": "Study it for {0} more week to learn more.",
           "many": "Study it for {0} more weeks to learn more."
+      },
+      "section": {
+          "Garden": "Garden",
+          "Tools": "Tools",
+          "Plants": "Plants",
+          "Market": "Market"
+      },
+      "info": "Info",
+      "goal": {
+          "title": "Your goal",
+          "text": "Every season ends with a grade from 1 to 5. It counts how much of your garden's space and time turned into good crops.\n\nAn empty tile earns nothing. A plant earns more if it is big, takes long to grow, and has a high quality.\n\nWhat you trade away or keep makes no difference, only what you harvested.\n\nWith an average of {0:0.0} or more over all seasons, you are a real gardener."
+      },
+      "season": {
+          "title": "The season",
+          "text": "A season has {0} weeks. You work on one day of each week, and the other six pass on their own.\n\nOn the last night everything that still grows is brought in for you, but it loses {1:0}% of its quality. Pick it yourself before you go to sleep.\n\nYour garden stays the way you leave it. Weeds, water and hard soil wait for you in the next season, and so does everything in your chest."
+      },
+      "colors": {
+          "title": "What the colors say",
+          "ripe": "A gold ring: ripe, ready to harvest",
+          "Dry": "Thirsty",
+          "Wet": "Too much water",
+          "Cold": "Too cold",
+          "Hot": "Too hot",
+          "Hungry": "The soil is too poor",
+          "Crowded": "No room, another plant is too close",
+          "Packed": "The soil is too hard",
+          "Weeds": "Too many weeds around it"
+      },
+      "reading": {
+          "title": "A sick plant",
+          "text": "The stronger the color, the worse the plant feels. It only shows its biggest problem, because a plant grows only as well as its worst condition allows. Solve that one, and the next one may show up.\n\nTake Inspect and point at a plant to read what bothers it.\n\nUp to {0} weeds right around a plant do no harm. Every one more takes some of its strength.\n\nA ripe plant doesn't grow anymore. It only gets worse, so don't wait too long."
+      },
+      "jobs": {
+          "title": "A day of work",
+          "text": "The day lasts from 6:00 to 22:00. Every kind of job takes {0} minutes to get ready, once a day.\n\nSowing: {1} min per tile\nHarvesting: {2} min per tile\nDigging out a weed: {3} min, in the field {4}\nTilling: {5} h\nHand cultivator: {6} h\nFertilizing: {7} h per bag\nA trip to the market: {8} h\n\nIn the field, tilling and loosening take twice as long, and a bag of fertilizer is spread much thinner."
+      },
+      "handling": {
+          "title": "By hand",
+          "text": "Hold the mouse button and drag to work on many tiles at once.\n\nDragging harvests only ripe plants, so you can't pull out the others by accident. To take an unripe one, click it.\n\nA plant that is less than {0:0}% grown is worth nothing. After that, the closer to ripe, the better.\n\nTilling needs an empty plot without weeds. Between the plants, use the hand cultivator. Weeds don't bother it, it just works around them."
+      },
+      "routine": {
+          "title": "The rest of the week",
+          "text": "Before you sleep, choose what to do on the other six days.\n\nWater the garden bed: every morning it gets enough water for {0:0}% moisture. Sun and heat do the rest, so thirsty plants may want more. Nobody waters the field.\n\nStudy: you learn about the soil or a plant, and more gets written into this notepad. Nobody waters anything."
+      },
+      "radio": {
+          "title": "The radio",
+          "text": "It tells you the weather for two weeks. Today and the next {0} days are certain. After that, the paler the day, the less you can trust it.\n\nDrizzle only wets the surface. Rain and storms bring real water, and sometimes too much of it."
+      },
+      "trading": {
+          "title": "Trading",
+          "text": "There is no money here. You pay with your harvest, for seeds and fertilizer.\n\nThe way there and back takes {0} h, once a day, and only if you trade. Looking around is free.\n\nNobody gives change. But the sellers remember what you paid too much, and what you gave them as a gift. A seller you were generous to brings out something special."
+      },
+      "worth": {
+          "title": "What it is worth",
+          "text": "Quality goes from 1 to 10. In the chest your harvest is sorted by it:\n\nA: {0} or more\nB: {1} or more\nC: everything below\n\nEvery stall has its favorite, and pays much more for it than the other one does.\n\nSeed stall: {2}\nFertilizer stall: {3}"
+      },
+      "stages": {
+          "title": "Stages:",
+          "seedling": "Seedling",
+          "early": "Early",
+          "late": "Late",
+          "ripe": "Ripe"
+      },
+      "weeds": {
+          "title": "Weeds",
+          "alone": {
+              "title": "Uninvited",
+              "text": "Weeds come up anywhere, even under your plants. The warmer, the faster."
+          },
+          "few": {
+              "title": "Still fine",
+              "text": "Up to {0} around a plant do no harm."
+          },
+          "many": {
+              "title": "Too many",
+              "text": "Every one more takes water, food and light from the plant."
+          },
+          "gone": {
+              "title": "Dig them out",
+              "text": "With their roots. It loosens the soil a little, too."
+          }
+      },
+      "weedInfo": {
+          "title": "Info",
+          "text": "In one week at 10 °C, a weed comes up on about {0:0}% of the clean tiles. At 20 °C it is {1:0}%.\n\nNothing can be sown where a weed stands, and a plot can only be tilled when all of them are gone.\n\nShort of time? Only the ones right next to your plants do harm.\n\nWhy dig, and not just chop them off? Many weeds grow back from every piece of root that stays in the ground. Couch grass is the champion: chop it up with a spade, and soon you have a whole meadow of it."
       }
   },
   "home": {

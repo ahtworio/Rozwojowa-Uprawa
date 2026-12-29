@@ -58,13 +58,14 @@
           "delete": "Usuń",
           "saves": "Zapisy",
           "continue": "Kontynuuj",
-          "info": "{0}\n{1}\nTydzień {2}"
+          "info": "{0}\n{1}\n{2}"
         },
         "saves": {
           "title": "Slot {0} - Zapisy",
           "overview": "Przegląd",
           "recent": "Najnowszy",
           "autosave": "Auto Zapis",
+          "finished": "Ukończone! Średnia: {0:0.00}",
           "saveName":"Zapis: Tydzień {0}",
           "manual": "Zapisy Ręczne",
           "page": "Strona {0}/{1}"

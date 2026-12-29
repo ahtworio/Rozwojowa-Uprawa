@@ -104,20 +104,36 @@
             "numbers": "TRANSLATE ME.game.notepad.soil.numbers {0:0.#} {1:0.#} {2:0.00} {3:0.00} {4:0.#}"
         },
         "radish": {
-            "basics": "TRANSLATE ME.game.notepad.radish.basics"
+            "basics": "TRANSLATE ME.game.notepad.radish.basics",
+            "seedling": "TRANSLATE ME.game.notepad.radish.seedling",
+            "early": "TRANSLATE ME.game.notepad.radish.early",
+            "late": "TRANSLATE ME.game.notepad.radish.late",
+            "ripe": "TRANSLATE ME.game.notepad.radish.ripe"
         },
         "lettuce": {
             "basics": "TRANSLATE ME.game.notepad.lettuce.basics",
-            "tips": "TRANSLATE ME.game.notepad.lettuce.tips"
+            "tips": "TRANSLATE ME.game.notepad.lettuce.tips",
+            "seedling": "TRANSLATE ME.game.notepad.lettuce.seedling",
+            "early": "TRANSLATE ME.game.notepad.lettuce.early",
+            "late": "TRANSLATE ME.game.notepad.lettuce.late",
+            "ripe": "TRANSLATE ME.game.notepad.lettuce.ripe"
         },
         "lettuce_heat": "TRANSLATE ME.game.notepad.lettuce_heat",
         "onion": {
             "basics": "TRANSLATE ME.game.notepad.onion.basics",
-            "tips": "TRANSLATE ME.game.notepad.onion.tips"
+            "tips": "TRANSLATE ME.game.notepad.onion.tips",
+            "seedling": "TRANSLATE ME.game.notepad.onion.seedling",
+            "early": "TRANSLATE ME.game.notepad.onion.early",
+            "late": "TRANSLATE ME.game.notepad.onion.late",
+            "ripe": "TRANSLATE ME.game.notepad.onion.ripe"
         },
         "bean": {
             "basics": "TRANSLATE ME.game.notepad.bean.basics",
-            "tips": "TRANSLATE ME.game.notepad.bean.tips"
+            "tips": "TRANSLATE ME.game.notepad.bean.tips",
+            "seedling": "TRANSLATE ME.game.notepad.bean.seedling",
+            "early": "TRANSLATE ME.game.notepad.bean.early",
+            "late": "TRANSLATE ME.game.notepad.bean.late",
+            "ripe": "TRANSLATE ME.game.notepad.bean.ripe"
         },
         "numbers": "TRANSLATE ME.game.notepad.numbers {0:0.#} {1:0.#} {2} {3} {4:0.#} {5:0.00} {6}",
         "ripening": "TRANSLATE ME.game.notepad.ripening {0:0.#} {1:0.#}",
@@ -125,6 +141,91 @@
             "one": "TRANSLATE ME.game.notepad.studyMore.one {0}",
             "few": "TRANSLATE ME.game.notepad.studyMore.few {0}",
             "many": "TRANSLATE ME.game.notepad.studyMore.many {0}"
+        },
+        "section": {
+            "Garden": "TRANSLATE ME.game.notepad.section.Garden",
+            "Tools": "TRANSLATE ME.game.notepad.section.Tools",
+            "Plants": "TRANSLATE ME.game.notepad.section.Plants",
+            "Market": "TRANSLATE ME.game.notepad.section.Market"
+        },
+        "info": "TRANSLATE ME.game.notepad.info",
+        "goal": {
+            "title": "TRANSLATE ME.game.notepad.goal.title",
+            "text": "TRANSLATE ME.game.notepad.goal.text {0:0.0}"
+        },
+        "season": {
+            "title": "TRANSLATE ME.game.notepad.season.title",
+            "text": "TRANSLATE ME.game.notepad.season.text {0} {1:0}"
+        },
+        "colors": {
+            "title": "TRANSLATE ME.game.notepad.colors.title",
+            "ripe": "TRANSLATE ME.game.notepad.colors.ripe",
+            "Dry": "TRANSLATE ME.game.notepad.colors.Dry",
+            "Wet": "TRANSLATE ME.game.notepad.colors.Wet",
+            "Cold": "TRANSLATE ME.game.notepad.colors.Cold",
+            "Hot": "TRANSLATE ME.game.notepad.colors.Hot",
+            "Hungry": "TRANSLATE ME.game.notepad.colors.Hungry",
+            "Crowded": "TRANSLATE ME.game.notepad.colors.Crowded",
+            "Packed": "TRANSLATE ME.game.notepad.colors.Packed",
+            "Weeds": "TRANSLATE ME.game.notepad.colors.Weeds"
+        },
+        "reading": {
+            "title": "TRANSLATE ME.game.notepad.reading.title",
+            "text": "TRANSLATE ME.game.notepad.reading.text {0}"
+        },
+        "jobs": {
+            "title": "TRANSLATE ME.game.notepad.jobs.title",
+            "text": "TRANSLATE ME.game.notepad.jobs.text {0} {1} {2} {3} {4} {5} {6} {7} {8}"
+        },
+        "handling": {
+            "title": "TRANSLATE ME.game.notepad.handling.title",
+            "text": "TRANSLATE ME.game.notepad.handling.text {0:0}"
+        },
+        "routine": {
+            "title": "TRANSLATE ME.game.notepad.routine.title",
+            "text": "TRANSLATE ME.game.notepad.routine.text {0:0}"
+        },
+        "radio": {
+            "title": "TRANSLATE ME.game.notepad.radio.title",
+            "text": "TRANSLATE ME.game.notepad.radio.text {0}"
+        },
+        "trading": {
+            "title": "TRANSLATE ME.game.notepad.trading.title",
+            "text": "TRANSLATE ME.game.notepad.trading.text {0}"
+        },
+        "worth": {
+            "title": "TRANSLATE ME.game.notepad.worth.title",
+            "text": "TRANSLATE ME.game.notepad.worth.text {0} {1} {2} {3}"
+        },
+        "stages": {
+            "title": "TRANSLATE ME.game.notepad.stages.title",
+            "seedling": "TRANSLATE ME.game.notepad.stages.seedling",
+            "early": "TRANSLATE ME.game.notepad.stages.early",
+            "late": "TRANSLATE ME.game.notepad.stages.late",
+            "ripe": "TRANSLATE ME.game.notepad.stages.ripe"
+        },
+        "weeds": {
+            "title": "TRANSLATE ME.game.notepad.weeds.title",
+            "alone": {
+                "title": "TRANSLATE ME.game.notepad.weeds.alone.title",
+                "text": "TRANSLATE ME.game.notepad.weeds.alone.text"
+            },
+            "few": {
+                "title": "TRANSLATE ME.game.notepad.weeds.few.title",
+                "text": "TRANSLATE ME.game.notepad.weeds.few.text {0}"
+            },
+            "many": {
+                "title": "TRANSLATE ME.game.notepad.weeds.many.title",
+                "text": "TRANSLATE ME.game.notepad.weeds.many.text"
+            },
+            "gone": {
+                "title": "TRANSLATE ME.game.notepad.weeds.gone.title",
+                "text": "TRANSLATE ME.game.notepad.weeds.gone.text"
+            }
+        },
+        "weedInfo": {
+            "title": "TRANSLATE ME.game.notepad.weedInfo.title",
+            "text": "TRANSLATE ME.game.notepad.weedInfo.text {0:0} {1:0}"
         }
     },
     "home": {

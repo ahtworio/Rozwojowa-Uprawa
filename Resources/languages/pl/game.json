@@ -99,25 +99,41 @@
   "notepad": {
       "close": "Zamknij",
       "soil": {
-          "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek. Chwasty wracają co tydzień, a gdy jest ciepło, szybciej.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
-          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. Spulchnić można tylko puste miejsce. Między roślinami użyj pazurków. Pielenie też trochę pomaga. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
+          "basics": "Ciemna ziemia jest wilgotna, jasna jest sucha, a w niebieskawej jest za dużo wody. Każdy zbiór zabiera z niej azot. Oddaje go nawóz, a powoli także odpoczynek. Chwasty wracają co tydzień, w cieple szybciej.\n\nIm lepiej znasz ziemię, tym więcej widzisz, gdy się jej przyglądasz.",
+          "tips": "Spulchniona ziemia ubija się znowu w około pięć tygodni, a mokra ubija się najmocniej. Spulchnić można tylko puste miejsce, między roślinami użyj pazurków. Pod bruzdami ziemia wolniej wysycha, aż zmyje je deszcz (mżawka nie da rady). Pielenie też trochę pomaga. W ubitej ziemi korzenie rosną wolniej i woda wolniej odpływa.",
           "numbers": "Rośliny więdną przy wilgotności {0:0.#}%\nZiemia nie utrzyma więcej niż {1:0.#}%\nGęstsza niż {2:0.00} g/cm³ spowalnia korzenie\nŚwieżo spulchniona: {3:0.00} g/cm³\nWorek nawozu daje grządce {4:0.#} g/m² azotu"
       },
       "radish": {
-          "basics": "Rośnie szybko, lubi chłód i wilgotną ziemię. Jest mała, więc zmieści się na każdej kratce."
+          "basics": "Rośnie szybko, lubi chłód i wilgotną ziemię. Jest mała, więc zmieści się na każdej kratce.",
+          "seedling": "Dwa małe listki w kształcie serc.",
+          "early": "Nad ziemią szorstkie liście, pod ziemią cienki korzeń.",
+          "late": "Korzeń grubieje i wystawia z ziemi czerwony czubek.",
+          "ripe": "Okrągła i chrupiąca. Zostawiona zbyt długo twardnieje."
       },
       "lettuce": {
           "basics": "Lubi chłód i wilgotną ziemię. Rośnie duża: zostaw wolną kratkę z każdej strony, inaczej rośliny będą się tłoczyć.",
-          "tips": "Dużo je, więc dbaj o żyzną ziemię. Najlepiej siać od 3. do 7. tygodnia: wcześniej spowalnia ją zimno, później upał."
+          "tips": "Dużo je, więc dbaj o żyzną ziemię. Najlepiej siać od 3. do 7. tygodnia: wcześniej spowalnia ją zimno, później upał.",
+          "seedling": "Dwa okrągłe listki tuż przy ziemi.",
+          "early": "Nowe liście rozkładają się w krąg jak róża.",
+          "late": "Środkowe liście zwijają się w główkę.",
+          "ripe": "Główka jest zwarta. Zostawiona zbyt długo gorzknieje."
       },
       "lettuce_heat": "Sałata letnia rośnie wolniej, ale upał jej nie przeszkadza. Najlepiej siać od 4. do 12. tygodnia.",
       "onion": {
           "basics": "Lubi łagodną pogodę i wilgotną ziemię. Jest mała, więc zmieści się na każdej kratce, ale rośnie przez większość sezonu.",
-          "tips": "Najlepiej sadzić od 2. do 4. tygodnia, inaczej nie zdąży dojrzeć. Gdy jest prawie dojrzała, woli suchą ziemię, więc przestań ją podlewać."
+          "tips": "Najlepiej sadzić od 2. do 4. tygodnia, inaczej nie zdąży dojrzeć. Gdy jest prawie dojrzała, woli suchą ziemię, więc przestań ją podlewać.",
+          "seedling": "Mała cebulka z pierwszym zielonym czubkiem.",
+          "early": "Rosną puste w środku liście. Każdy to jedna warstwa cebuli.",
+          "late": "Cebula grubieje. Od teraz woli suchą ziemię.",
+          "ripe": "Liście żółkną i się kładą."
       },
       "bean": {
           "basics": "Kocha ciepło i lepiej od innych znosi suchszą ziemię. Zmieści się na każdej kratce.",
-          "tips": "Nie potrzebuje żyznej ziemi. Najlepiej siać od 6. do 11. tygodnia: wiosną jest dla niej o wiele za zimno."
+          "tips": "Nie potrzebuje żyznej ziemi. Najlepiej siać od 6. do 11. tygodnia: wiosną jest dla niej o wiele za zimno.",
+          "seedling": "Dwa grube liścienie wynoszą nad ziemię pęknięte ziarno.",
+          "early": "Krzaczek rośnie, na każdej łodyżce są trzy listki.",
+          "late": "Już przekwitła i wiszą na niej cienkie strąki.",
+          "ripe": "Strąki są pełne i pękają przy zginaniu."
       },
       "numbers": "Wilgotność: od {0:0.#} do {1:0.#}%\nTemperatura: od {2} do {3} °C\nAzot: co najmniej {4:0.#} g/m²\nGęstość ziemi: najwyżej {5:0.00} g/cm³\nDojrzewa po {6} dobrych tygodniach",
       "ripening": "Wilgotność pod koniec wzrostu: od {0:0.#} do {1:0.#}%",
@@ -125,6 +141,91 @@
           "one": "Ucz się o niej jeszcze {0} tydzień, aby dowiedzieć się więcej.",
           "few": "Ucz się o niej jeszcze {0} tygodnie, aby dowiedzieć się więcej.",
           "many": "Ucz się o niej jeszcze {0} tygodni, aby dowiedzieć się więcej."
+      },
+      "section": {
+          "Garden": "Ogród",
+          "Tools": "Praca",
+          "Plants": "Rośliny",
+          "Market": "Targ"
+      },
+      "info": "Informacje",
+      "goal": {
+          "title": "Twój cel",
+          "text": "Każdy sezon kończy się oceną od 1 do 5. Liczy się to, jak dużo miejsca i czasu w ogrodzie zamieniło się w dobre plony.\n\nPusta kratka nic nie daje. Roślina daje więcej, gdy jest duża, długo rośnie i ma wysoką jakość.\n\nNie ma znaczenia, co wymienisz na targu, a co zatrzymasz. Liczy się tylko to, co udało się zebrać.\n\nŚrednia {0:0.0} lub więcej ze wszystkich sezonów to znak prawdziwego ogrodnika."
+      },
+      "season": {
+          "title": "Sezon",
+          "text": "Sezon trwa {0} tygodnie. Pracujesz przez jeden dzień w tygodniu, a pozostałe sześć mija samo.\n\nOstatniej nocy wszystko, co jeszcze rośnie, zostanie zebrane za ciebie, ale straci {1:0}% jakości. Zbierz to wcześniej własnymi rękami.\n\nOgród zostaje taki, jaki go zostawisz. Chwasty, woda i twarda ziemia poczekają do następnego sezonu, tak samo jak wszystko w skrzyni."
+      },
+      "colors": {
+          "title": "Co mówią kolory",
+          "ripe": "Złota obwódka: dojrzała, czas na zbiór",
+          "Dry": "Chce jej się pić",
+          "Wet": "Za dużo wody",
+          "Cold": "Za zimno",
+          "Hot": "Za gorąco",
+          "Hungry": "Za uboga ziemia",
+          "Crowded": "Ciasno, inna roślina jest za blisko",
+          "Packed": "Za twarda ziemia",
+          "Weeds": "Za dużo chwastów wokół"
+      },
+      "reading": {
+          "title": "Chora roślina",
+          "text": "Im mocniejszy kolor, tym gorzej czuje się roślina. Pokazuje tylko swój największy problem, bo rośnie tak dobrze, jak pozwala jej najgorszy z warunków. Gdy go usuniesz, może pojawić się następny.\n\nWybierz „Przyjrzyj się” i wskaż roślinę, a przeczytasz, co jej dolega.\n\nDo {0} chwastów tuż przy roślinie nie szkodzi. Każdy kolejny odbiera jej trochę siły.\n\nDojrzała roślina już nie rośnie. Robi się tylko coraz gorsza, więc nie czekaj zbyt długo."
+      },
+      "jobs": {
+          "title": "Dzień pracy",
+          "text": "Dzień trwa od 6:00 do 22:00. Przygotowanie do każdej pracy zajmuje {0} minut, raz dziennie.\n\nSianie: {1} min na kratkę\nZbiór: {2} min na kratkę\nWykopanie chwastu: {3} min, na polu {4}\nSpulchnianie: {5} h\nPazurki: {6} h\nNawożenie: {7} h na worek\nWyprawa na targ: {8} h\n\nNa polu spulchnianie i pazurki zajmują dwa razy więcej czasu, a worek nawozu starcza na dużo mniej."
+      },
+      "handling": {
+          "title": "Praca rąk",
+          "text": "Przytrzymaj przycisk myszy i przeciągnij, aby pracować na wielu kratkach naraz.\n\nPrzeciąganie zbiera tylko dojrzałe rośliny, więc nie wyrwiesz innych przez przypadek. Niedojrzałą zbierzesz kliknięciem.\n\nRoślina, która urosła mniej niż w {0:0}%, nie jest nic warta. Potem im bliżej dojrzałości, tym lepiej.\n\nSpulchnić można tylko puste miejsce bez chwastów. Między roślinami użyj pazurków. Chwasty im nie przeszkadzają, po prostu się je omija."
+      },
+      "routine": {
+          "title": "Reszta tygodnia",
+          "text": "Przed snem wybierz, co robić przez pozostałe sześć dni.\n\nPodlewaj grządkę: każdego ranka dostanie tyle wody, by miała {0:0}% wilgotności. Resztę zrobi słońce i upał, więc spragnione rośliny mogą chcieć więcej. Pola nikt nie podlewa.\n\nUcz się: poznajesz ziemię albo roślinę, a w tym notatniku przybywa zapisków. Nikt niczego nie podlewa."
+      },
+      "radio": {
+          "title": "Radio",
+          "text": "Podaje pogodę na dwa tygodnie. Dziś i następne {0} dni są pewne. Dalej im bledszy dzień, tym mniej można mu ufać.\n\nMżawka zwilża tylko wierzch ziemi. Deszcz i burza przynoszą prawdziwą wodę, a czasem aż za dużo."
+      },
+      "trading": {
+          "title": "Wymiana",
+          "text": "Nikt tu nie używa pieniędzy. Za nasiona i nawóz płacisz tym, co zbierzesz.\n\nDroga tam i z powrotem zajmuje {0} h, raz dziennie i tylko wtedy, gdy coś wymienisz. Oglądanie nic nie kosztuje.\n\nNikt nie wydaje reszty. Sprzedawcy pamiętają jednak, ile dostali za dużo i co było prezentem. Dla hojnych klientów mają coś wyjątkowego."
+      },
+      "worth": {
+          "title": "Ile to jest warte",
+          "text": "Jakość wynosi od 1 do 10. W skrzyni plony są według niej podzielone:\n\nA: co najmniej {0}\nB: co najmniej {1}\nC: wszystko poniżej\n\nKażde stoisko ceni co innego i płaci za to o wiele więcej niż to drugie.\n\nStoisko z nasionami: {2}\nStoisko z nawozem: {3}"
+      },
+      "stages": {
+          "title": "Etapy:",
+          "seedling": "Siewka",
+          "early": "Młoda",
+          "late": "Prawie dorosła",
+          "ripe": "Dojrzała"
+      },
+      "weeds": {
+          "title": "Chwasty",
+          "alone": {
+              "title": "Nieproszeni",
+              "text": "Wyrastają wszędzie, nawet pod roślinami. Im cieplej, tym szybciej."
+          },
+          "few": {
+              "title": "Jeszcze w porządku",
+              "text": "Do {0} wokół rośliny nie szkodzi."
+          },
+          "many": {
+              "title": "Za dużo",
+              "text": "Każdy kolejny zabiera roślinie wodę, jedzenie i światło."
+          },
+          "gone": {
+              "title": "Wykop je",
+              "text": "Razem z korzeniami. Ziemia też robi się od tego trochę luźniejsza."
+          }
+      },
+      "weedInfo": {
+          "title": "Informacje",
+          "text": "W tydzień przy 10 °C chwast wyrasta na około {0:0}% czystych kratek, a przy 20 °C na {1:0}%.\n\nTam, gdzie rośnie chwast, nic nie posiejesz. Spulchnić miejsce można dopiero, gdy znikną wszystkie.\n\nMasz mało czasu? Szkodzą tylko te tuż przy roślinach.\n\nDlaczego kopać, a nie ścinać? Wiele chwastów odrasta z każdego kawałka korzenia, który zostanie w ziemi. Mistrzem jest perz: posiekaj go szpadlem, a wkrótce będziesz mieć całą łąkę perzu."
       }
   },
   "home": {

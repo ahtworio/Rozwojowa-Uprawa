@@ -1,4 +1,5 @@
-using Rozwojowa_Uprawa.src.Framework;
+﻿using Rozwojowa_Uprawa.src.Framework;
+using Rozwojowa_Uprawa.src.Game;
 using System.Text.Json.Serialization;
 
 namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
@@ -17,6 +18,14 @@ namespace Rozwojowa_Uprawa.src.Framework.SaveStruct
         // Where the entry lives on disk. Not written into the file itself.
         [JsonIgnore] public string FilePath { get; set; } = "";
         [JsonIgnore] public int Slot { get; set; }
+
+        // How far this game got. A finished one starts over at week 1 inside, so without this it looks like a new game.
+        public string GetProgress()
+        {
+            if (Data.Cycle > GameState.LastCycle) return Loc.Format("slots.saves.finished", Grades.Average(Data));
+            if (Data.Cycle <= 0) return Loc.Format("transition.week", Data.Week); // the tutorial
+            return Loc.Format("transition.season", Data.Cycle, Data.Week);
+        }
 
         public string GetDisplayName()
         {

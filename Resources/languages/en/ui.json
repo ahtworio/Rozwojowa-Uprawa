@@ -58,13 +58,14 @@
           "delete": "Delete",
           "saves": "Saves",
           "continue": "Continue",
-          "info": "{0}\n{1}\nWeek {2}"
+          "info": "{0}\n{1}\n{2}"
         },
         "saves": {
           "title": "Slot {0} - Saves",
           "overview": "Overview",
           "recent": "Most recent",
           "autosave": "AutoSave",
+          "finished": "Finished! Average: {0:0.00}",
           "saveName":"Save: Week {0}",
           "manual": "Manual Saves",
           "page": "Page {0}/{1}"

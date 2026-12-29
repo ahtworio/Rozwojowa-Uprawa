@@ -21,14 +21,14 @@ namespace Rozwojowa_Uprawa.src.Game
         public const string StrongFertilizerKey = "fertilizer_strong";
 
         // Minutes. Starting values, tune by play-testing.
-        private const int StartMinutes = 30;       // once per job per day
-        private const int SowMinutes = 2;          // per tile
-        private const int HarvestMinutes = 4;      // per tile
-        private const int WeedMinutes = 18;        // per weed in the bed
-        private const int FieldWeedMinutes = 6;    // and in the field, with a bigger fork
+        public const int StartMinutes = 30;       // once per job per day
+        public const int SowMinutes = 2;          // per tile
+        public const int HarvestMinutes = 4;      // per tile
+        public const int WeedMinutes = 18;        // per weed in the bed
+        public const int FieldWeedMinutes = 6;    // and in the field, with a bigger fork
         private const int WaterMinutes = 6;        // per WaterStep, for a bed
-        private const int TillMinutes = 240;       // for a bed
-        private const int LoosenMinutes = 120;     // for a bed
+        public const int TillMinutes = 240;       // for a bed
+        public const int LoosenMinutes = 120;     // for a bed
         public const int FertilizeMinutes = 240;   // per bag, wherever it goes
 
         private const double WaterStep = 0.5;
@@ -38,12 +38,14 @@ namespace Rozwojowa_Uprawa.src.Game
         public const double FertilizerStrength = 40;    // for a bed; placeholder
         private const double StrongFertilizerStrength = 80; // placeholder
         private const double HarvestFertilityShare = 0.5; // a full plot takes this share of the plant's Fertility; placeholder
-        private const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
+        public const double HalfGrown = 0.5;             // pulled earlier, a plant is worth nothing
 
-        private const double LeftoverQuality = 0.8;       // collected by the last sleep instead of by hand; placeholder
+        public const double LeftoverQuality = 0.8;       // collected by the last sleep instead of by hand; placeholder
 
-        // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable
+        // Produce is stored in three quality groups, so the chest doesn't need a row per vegetable. The borders are placeholders.
         public static readonly string[] QualityGroups = ["A", "B", "C"];
+        public const double QualityA = 7;
+        public const double QualityB = 4;
 
         private readonly int bedsBig = TilesOf(plot.Kind) / TilesOf(PlotKind.Bed); // 1 for the bed itself
         private readonly HashSet<Job> startedJobs = new(); // not saved: after a reload the start is simply paid again
@@ -115,16 +117,18 @@ namespace Rozwojowa_Uprawa.src.Game
             if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToTill))) return WorkResult.NoTime;
 
             plot.Compactness = TilledCompactness;
+            plot.LooseTop = true;
             return WorkResult.Done;
         }
 
-        // The hand cultivator, "pazurki": loosens the soil without hurting the plants in it
+        // The hand cultivator, "pazurki": loosens the soil without hurting the plants in it, and the loose top layer keeps the water in
         public WorkResult Loosen()
         {
-            if (plot.Compactness <= LoosenedCompactness) return WorkResult.LooseAlready;
+            if (plot.LooseTop && plot.Compactness <= LoosenedCompactness) return WorkResult.LooseAlready;
             if (!clock.TrySpend(TimeSpan.FromMinutes(TimeToLoosen))) return WorkResult.NoTime;
 
-            plot.Compactness = LoosenedCompactness;
+            plot.Compactness = Math.Min(plot.Compactness, LoosenedCompactness);
+            plot.LooseTop = true;
             return WorkResult.Done;
         }
 
@@ -178,11 +182,10 @@ namespace Rozwojowa_Uprawa.src.Game
             else data.HarvestLog.Add(new HarvestRecord { Cycle = data.Cycle, Week = clock.Week, Plant = plant, Quality = quality, Count = 1 });
         }
 
-        // Placeholder borders
         private static string QualityGroupOf(double quality)
         {
-            if (quality >= 7) return "A";
-            if (quality >= 4) return "B";
+            if (quality >= QualityA) return "A";
+            if (quality >= QualityB) return "B";
             return "C";
         }
 

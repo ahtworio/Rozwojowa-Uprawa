@@ -52,7 +52,7 @@ namespace Rozwojowa_Uprawa.src.Panels.GameSlot.Views
             var bed = data.Plots.Find(plot => plot.Kind == PlotKind.Bed) ?? new Plot(); // a new game has no plots yet
             var weather = data.Weather.ElementAtOrDefault(data.Week - 1) ?? new WeatherWeek(); // and no weather either
             bedPicture.ShowPlot(bed, weather.Temperature);
-            label_SaveData.Text = Loc.Format("slots.overview.info", entry.GetDisplayName(), Loc.Date(entry.SavedAt), entry.Data.Week);
+            label_SaveData.Text = Loc.Format("slots.overview.info", entry.GetDisplayName(), Loc.Date(entry.SavedAt), entry.GetProgress());
         }
         private void btnDelete_Click(object sender, EventArgs e) => DeleteClicked?.Invoke(this, EventArgs.Empty);
         private void btnSaves_Click(object sender, EventArgs e) => SavesClicked?.Invoke(this, EventArgs.Empty);

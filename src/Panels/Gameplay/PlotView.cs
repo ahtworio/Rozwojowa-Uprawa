@@ -165,10 +165,12 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
                 for (int y = 1; y < Tiles.Height; y++) g.DrawLine(line, 0, y * TileSize, width, y * TileSize);
             }
 
+            if (plot.LooseTop) DrawFurrows(g, width, height);
+
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var crop in plot.Crops) DrawCrop(g, crop);
-            using var blade = new Pen(Color.FromArgb(40, 95, 30), TileSize / 12f);
-            foreach (int tile in plot.Weeds) DrawWeed(g, blade, tile % Tiles.Width, tile / Tiles.Width);
+            using var blade = NewBladePen(TileSize);
+            foreach (int tile in plot.Weeds) DrawWeed(g, blade, tile % Tiles.Width * TileSize, tile / Tiles.Width * TileSize, TileSize);
             g.SmoothingMode = SmoothingMode.None;
 
             if (!Enabled) return; // only a picture
@@ -184,33 +186,49 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             return Mix(dry, wet, water / PlotSimulation.FieldCapacity);
         }
 
+        // Freshly loosened soil. A proper rain washes the furrows away, and with them what they do.
+        private void DrawFurrows(Graphics g, int width, int height)
+        {
+            using var furrow = new Pen(Color.FromArgb(70, 0, 0, 0), Math.Max(1, TileSize / 16)) { DashPattern = [3, 2] };
+            for (int y = TileSize / 4; y < height; y += TileSize / 4)
+            {
+                if (y % TileSize != 0) g.DrawLine(furrow, 0, y, width, y); // the grid is there already
+            }
+        }
+
         private void DrawCrop(Graphics g, PlantedCrop crop)
         {
             if (!Plants.All.TryGetValue(crop.Plant, out var type)) return;
 
-            float size = (float)(TileSize * type.Spacing * (0.25 + 0.65 * crop.Growth)); // a sprout is small, a ripe plant fills its space
-            float centerX = (crop.X + 0.5f) * TileSize;
-            float centerY = (crop.Y + 0.5f) * TileSize;
-
             var (problem, factor) = PlotSimulation.FindProblem(plot, crop, temperature);
-            using var body = new SolidBrush(Mix(PlantColor(crop.Plant), ProblemColor(problem), 0.9 * (1 - factor)));
-            g.FillEllipse(body, centerX - size / 2, centerY - size / 2, size, size);
-
-            using var outline = crop.Growth >= 1 ? new Pen(Color.Gold, 3) : new Pen(Color.FromArgb(120, 0, 0, 0)); // gold = ripe
-            g.DrawEllipse(outline, centerX - size / 2, centerY - size / 2, size, size);
+            var color = Mix(PlantColor(crop.Plant), ProblemColor(problem), 0.9 * (1 - factor));
+            DrawPlant(g, color, crop.Growth, new PointF((crop.X + 0.5f) * TileSize, (crop.Y + 0.5f) * TileSize), TileSize * type.Spacing);
         }
 
-        // Three blades of grass, on top of the plants so that none can hide
-        private void DrawWeed(Graphics g, Pen blade, int x, int y)
+        // Also draws the pictures in the notepad. Space: how much room a ripe plant takes, in pixels.
+        public static void DrawPlant(Graphics g, Color color, double growth, PointF center, double space)
         {
-            float left = x * TileSize;
-            float bottom = (y + 0.95f) * TileSize;
-            g.DrawLine(blade, left + 0.25f * TileSize, bottom, left + 0.12f * TileSize, bottom - 0.4f * TileSize);
-            g.DrawLine(blade, left + 0.28f * TileSize, bottom, left + 0.28f * TileSize, bottom - 0.55f * TileSize);
-            g.DrawLine(blade, left + 0.31f * TileSize, bottom, left + 0.46f * TileSize, bottom - 0.4f * TileSize);
+            float size = (float)(space * (0.25 + 0.65 * growth)); // a sprout is small, a ripe plant fills its space
+            var circle = new RectangleF(center.X - size / 2, center.Y - size / 2, size, size);
+            using var body = new SolidBrush(color);
+            g.FillEllipse(body, circle);
+
+            using var outline = growth >= 1 ? new Pen(Color.Gold, 3) : new Pen(Color.FromArgb(120, 0, 0, 0)); // gold = ripe
+            g.DrawEllipse(outline, circle);
         }
 
-        private static Color PlantColor(string plant) => plant switch
+        // Three blades of grass, on top of the plants so that none can hide. Also drawn in the notepad. Size: of the tile, in pixels.
+        public static void DrawWeed(Graphics g, Pen blade, float left, float top, float size)
+        {
+            float bottom = top + 0.95f * size;
+            g.DrawLine(blade, left + 0.25f * size, bottom, left + 0.12f * size, bottom - 0.4f * size);
+            g.DrawLine(blade, left + 0.28f * size, bottom, left + 0.28f * size, bottom - 0.55f * size);
+            g.DrawLine(blade, left + 0.31f * size, bottom, left + 0.46f * size, bottom - 0.4f * size);
+        }
+
+        public static Pen NewBladePen(float tileSize) => new(Color.FromArgb(40, 95, 30), tileSize / 12f);
+
+        public static Color PlantColor(string plant) => plant switch
         {
             "radish" => Color.FromArgb(214, 62, 96),
             "lettuce" => Color.FromArgb(120, 200, 70),
@@ -220,7 +238,7 @@ namespace Rozwojowa_Uprawa.src.Panels.Gameplay
             _ => Color.Magenta
         };
 
-        private static Color ProblemColor(Problem problem) => problem switch
+        public static Color ProblemColor(Problem problem) => problem switch
         {
             Problem.Dry => Color.FromArgb(240, 220, 90),
             Problem.Wet => Color.FromArgb(40, 80, 200),

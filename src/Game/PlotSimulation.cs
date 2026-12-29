@@ -8,13 +8,14 @@ namespace Rozwojowa_Uprawa.src.Game
     // What one day does to a plot: first the soil, then the plants in it. Knows nothing about saves, the clock or the UI.
     public static class PlotSimulation
     {
-        // Water is counted in units of 6 mm. 0 = plants wilt, FieldCapacity = all the water the soil can hold.
+        // Water is counted in units of 4 mm, for the top 20 cm of the soil. 0 = plants wilt, FieldCapacity = all the water the soil can hold.
         public const double DroughtLevel = 3;
         public const double FieldCapacity = 8;
         public const double MaxWater = 10;
         public const double LooseEnough = 45; // soil packed harder than this slows the roots down
 
-        private const double EvaporationPerDegree = 0.03; // 0.18 mm per °C, fitted to Polish monthly averages
+        private const double EvaporationPerDegree = 0.045; // 0.18 mm per °C, fitted to Polish monthly averages
+        private const double LooseTopShare = 0.6;          // of that is still lost under a loose top layer; placeholder
         private const double DrainBase = 1;               // a guess, tune by testing
         private const double SettleRate = 0.02;           // a guess, tune by testing
 
@@ -26,14 +27,16 @@ namespace Rozwojowa_Uprawa.src.Game
         private const double CrowdingPerNeighbour = 0.15; // placeholder
         private const double MinCrowding = 0.2;           // placeholder
 
-        private const double WeedChancePerDegree = 0.004; // per tile and day; placeholder
-        private const int HarmlessWeeds = 2;              // around a plant; placeholder
+        public const double WeedChancePerDegree = 0.004; // per tile and day; placeholder
+        public const int HarmlessWeeds = 2;              // around a plant; placeholder
         private const double WeedLoss = 0.12;             // per weed above that; placeholder
 
         public static void SimulateDay(Plot plot, RainIntensity rain, double temperature)
         {
             plot.Water += RainWater(rain);
-            plot.Water -= Math.Max(0, EvaporationPerDegree * temperature); // a freezing week must not add water
+            if (rain >= RainIntensity.Rain) plot.LooseTop = false; // a proper rain beats the surface smooth again
+            double evaporation = Math.Max(0, EvaporationPerDegree * temperature); // a freezing week must not add water
+            plot.Water -= plot.LooseTop ? evaporation * LooseTopShare : evaporation;
 
             // Soil only lets go of the water it can't hold. Packed soil drains half as fast as loose soil.
             if (plot.Water > FieldCapacity)
@@ -89,7 +92,7 @@ namespace Rozwojowa_Uprawa.src.Game
         // Returns what holds it back and how much: factor 1 = nothing, 0 = it doesn't grow at all. The bed screen tints plants with this.
         public static (Problem Problem, double Factor) FindProblem(Plot plot, PlantedCrop crop, double temperature)
         {
-            if (!Plants.All.TryGetValue(crop.Plant, out var type)) return (Problem.None, 1);
+            if (crop.Growth >= 1 || !Plants.All.TryGetValue(crop.Plant, out var type)) return (Problem.None, 1); // a ripe plant doesn't grow, so nothing holds it back
 
             var water = crop.Growth >= RipeningStart ? type.RipeningWater : type.Water;
             (Problem Problem, double Factor)[] factors =
@@ -122,9 +125,9 @@ namespace Rozwojowa_Uprawa.src.Game
         private static double RainWater(RainIntensity rain) => rain switch
         {
             RainIntensity.None => 0,
-            RainIntensity.Drizzle => 0.4,  // 2.5 mm
-            RainIntensity.Rain => 1.2,     // 7 mm
-            RainIntensity.Storm => 3,      // 18 mm
+            RainIntensity.Drizzle => 0.6,  // 2.5 mm
+            RainIntensity.Rain => 1.8,     // 7 mm
+            RainIntensity.Storm => 4.5,    // 18 mm
             _ => throw new ArgumentOutOfRangeException(nameof(rain), rain, null)
         };
     }

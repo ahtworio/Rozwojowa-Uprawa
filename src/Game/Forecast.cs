@@ -9,7 +9,7 @@ namespace Rozwojowa_Uprawa.src.Game
     public static class Forecast
     {
         public const int Days = 14;             // today and the 13 days after it
-        private const int CertainDays = 4;      // days ahead that are always right
+        public const int CertainDays = 4;      // days ahead that are always right
         private const double DoubtPerDay = 0.08; // every day after that adds this much chance of a wrong forecast
 
         // The rolls depend only on the seed and the day, so reopening the radio or reloading the game never changes its mind.
